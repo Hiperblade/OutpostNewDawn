@@ -1,0 +1,14 @@
+{
+  "size": {"x": 24, "y": 24},
+  "planetRadius": 4,
+  "orbits": {"orbitMicrowave": {"ring": 6, "slots": 3}, "orbitObservation": {"ring": 9, "slots": 3}},
+  "groups": {
+    "orbitalDock": {
+      "slots": [
+        {"type": "shipHullSlot", "x": 20, "y": 3},
+        {"type": "shipEngineSlot", "x": 21, "y": 3},
+        {"type": "shipFuelSlot", "x": 22, "y": 3}
+      ]
+    }
+  }
+}

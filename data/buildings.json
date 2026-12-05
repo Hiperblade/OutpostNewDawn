@@ -1,0 +1,873 @@
+{
+  "landingModule": {
+    "category": "landing",
+    "priority": 10,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "landing_module.gif"}],
+      "levelGround": false,
+      "limit": 1
+    },
+    "construction": {"work": 4, "costPerTurn": {}, "image": "landing_point.gif"},
+    "operation": {"production": {"controlUnit": 4}},
+    "network": {"ports": "nesw", "headquarter": true},
+    "lifecycle": {
+      "deploys": [
+        {"building": "commandCenter", "dx": -1, "dy": -1},
+        {"building": "supportModule", "dx": 1, "dy": 0},
+        {"building": "cargoModule", "dx": 0, "dy": 1},
+        {"building": "launchModule", "dx": 1, "dy": 1},
+        {"building": "pipeSurface", "dx": -1, "dy": 0},
+        {"building": "pipeSurface", "dx": -1, "dy": 1},
+        {"building": "pipeSurface", "dx": 0, "dy": -1},
+        {"building": "pipeSurface", "dx": 1, "dy": -1}
+      ],
+      "deliversCargo": true
+    },
+    "alwaysAvailable": true
+  },
+  "supportModule": {
+    "category": "landing",
+    "priority": 20,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "support_module.gif"}],
+      "levelGround": false
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"production": {"power": 100}},
+    "network": {"ports": "se"},
+    "deployedOnly": true
+  },
+  "launchModule": {
+    "category": "landing",
+    "priority": 30,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "launch_module.gif"}],
+      "levelGround": false
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "landing_point.gif"},
+    "network": {"ports": "sw"},
+    "deployedOnly": true
+  },
+  "cargoModule": {
+    "category": "landing",
+    "priority": 40,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "cargo_module.gif"}],
+      "levelGround": false
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "landing_point.gif"},
+    "operation": {"capacity": {"storage": 20, "garage": 30}},
+    "network": {"ports": "nw"},
+    "deployedOnly": true
+  },
+  "commandCenter": {
+    "category": "management",
+    "priority": 50,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "command_center.gif"}]},
+    "construction": {"work": 12, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 10}, "production": {"repairUnit": 500, "researchElaboration": 4}},
+    "network": {"ports": "nesw", "headquarter": true},
+    "deployedOnly": true
+  },
+  "autoLandingModule": {
+    "category": "landing",
+    "priority": 60,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "auto_landing_module.gif"}],
+      "levelGround": false,
+      "cost": {"autoLandingModule": 1, "propellant": 20},
+      "launch": true
+    },
+    "construction": {"work": 4, "costPerTurn": {}, "image": "landing_point.gif"},
+    "operation": {"production": {"controlUnit": 4, "power": 100, "repairUnit": 300}},
+    "network": {"ports": "nesw", "headquarter": true},
+    "lifecycle": {"delivers": {"roboWorker": 4, "dozer": 1}}
+  },
+  "microwavePlant": {
+    "category": "energy",
+    "priority": 100,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "microwave_plant.gif"}]},
+    "construction": {"work": 4, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"microwaveBeam": 1}, "production": {"power": 500}},
+    "network": {"ports": "nesw"}
+  },
+  "electrostaticCoil": {
+    "category": "energy",
+    "priority": 110,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "electrostatic_coil.gif"}]},
+    "construction": {"work": 12, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"production": {"power": 100}, "environment": "troposphere"},
+    "network": {"ports": "nesw"}
+  },
+  "geothermal": {
+    "category": "energy",
+    "priority": 120,
+    "placement": {
+      "layer": "deep",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "geothermal.gif"}],
+      "requires": "fumarole",
+      "levelGround": false
+    },
+    "construction": {"work": 40, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"production": {"power": 2000}, "environment": "volcanicActivity"},
+    "network": {"ports": "nesw"}
+  },
+  "tokamak": {
+    "category": "energy",
+    "priority": 130,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "tokamak.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "tokamak_reactor.gif"}
+      ]
+    },
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"radioactiveBar": 1}, "production": {"power": 1000}},
+    "network": {"ports": "nesw"},
+    "risk": 1
+  },
+  "tokamakAdv": {
+    "category": "energy",
+    "priority": 140,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "tokamak_adv.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "tokamak_reactor_adv.gif"}
+      ]
+    },
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"radioactiveBar": 1}, "production": {"power": 1500}},
+    "network": {"ports": "nesw"},
+    "risk": 0.3
+  },
+  "capacitor": {
+    "category": "energy",
+    "priority": 150,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "capacitor.gif"}]},
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"capacity": {"power": 1000}},
+    "network": {"ports": "nesw"}
+  },
+  "storageArea": {
+    "category": "energy",
+    "priority": 160,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "storage_area.gif"}]},
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 10}, "capacity": {"radioactive": 100}},
+    "network": {"ports": "nesw"}
+  },
+  "pipeSurface": {
+    "category": "logistics",
+    "priority": 200,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "layer": 0,
+          "image": {"ns": "pipe_ns_surface.gif", "ew": "pipe_ew_surface.gif", "default": "pipe_nesw_surface.gif"}
+        }
+      ]
+    },
+    "construction": {"work": 4, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "pipeUnderground": {
+    "category": "logistics",
+    "priority": 200,
+    "placement": {
+      "layer": "underground",
+      "parts": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "layer": 0,
+          "image": {
+            "ns": "pipe_ns_underground.gif",
+            "ew": "pipe_ew_underground.gif",
+            "default": "pipe_nesw_underground.gif"
+          }
+        }
+      ]
+    },
+    "construction": {"work": 4, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "pipeDeep": {
+    "category": "logistics",
+    "priority": 200,
+    "placement": {
+      "layer": "deep",
+      "parts": [
+        {
+          "dx": 0,
+          "dy": 0,
+          "layer": 0,
+          "image": {"ns": "pipe_ns_deep.gif", "ew": "pipe_ew_deep.gif", "default": "pipe_nesw_deep.gif"}
+        }
+      ]
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 2}},
+    "network": {"ports": "nesw"}
+  },
+  "verticalPipeSurface": {
+    "category": "logistics",
+    "priority": 210,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "pipe_d_surface.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "pipe_u_underground.gif"}
+      ]
+    },
+    "construction": {"work": 12, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 1}},
+    "network": {"ports": "nesw"},
+    "lifecycle": {"revealsNearTiles": 1},
+    "verticalPassage": true
+  },
+  "verticalPipeDeep": {
+    "category": "logistics",
+    "priority": 220,
+    "placement": {
+      "layer": "underground",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "pipe_d_underground.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "pipe_u_deep.gif"}
+      ]
+    },
+    "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 2}},
+    "network": {"ports": "nesw"},
+    "lifecycle": {"revealsNearTiles": 1},
+    "verticalPassage": true
+  },
+  "maintenanceCenter": {
+    "category": "management",
+    "priority": 300,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "maintenance_center.gif"}]},
+    "construction": {"work": 12, "costPerTurn": {"metalOre": 5}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 20}, "production": {"repairUnit": 1000, "emergencyTeamUnit": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "roboRemittance": {
+    "category": "robots",
+    "priority": 310,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "robo_remittance.gif"}]},
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 5}, "capacity": {"garage": 10}},
+    "network": {"ports": "nesw"}
+  },
+  "roboRemittanceAdv": {
+    "category": "robots",
+    "priority": 320,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "robo_remittance_adv.gif"}]},
+    "construction": {"work": 8, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 5}, "capacity": {"garage": 20}},
+    "network": {"ports": "nesw"}
+  },
+  "roboCommander": {
+    "category": "robots",
+    "priority": 330,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "robo_commander.gif"}]},
+    "construction": {"work": 12, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 25}, "production": {"controlUnit": 8}, "environment": "ionosphere"},
+    "network": {"ports": "nesw"}
+  },
+  "roboCommanderAdv": {
+    "category": "robots",
+    "priority": 340,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "robo_commander_adv.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 30}, "production": {"controlUnit": 16}, "environment": "ionosphere"},
+    "network": {"ports": "nesw"}
+  },
+  "mineMetal": {
+    "category": "mining",
+    "priority": 400,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "mine_metal.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "mine.gif"}
+      ],
+      "requires": "metal",
+      "levelGround": false
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 5}, "production": {"metalOre": 10}, "capacity": {"metalOre": 50}},
+    "network": {"ports": "nesw"}
+  },
+  "mineMineral": {
+    "category": "mining",
+    "priority": 410,
+    "placement": {
+      "layer": "underground",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "mine_mineral.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "mine_deep.gif"}
+      ],
+      "requires": "mineral",
+      "levelGround": false
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {
+      "consumption": {"power": 5},
+      "production": {"cristalOre": 6, "mineralOre": 20},
+      "capacity": {"cristalOre": 30, "mineralOre": 80}
+    },
+    "network": {"ports": "nesw"}
+  },
+  "mineRadioactive": {
+    "category": "mining",
+    "priority": 420,
+    "placement": {
+      "layer": "deep",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mine_radioactive.gif"}],
+      "requires": "radioactive",
+      "levelGround": false
+    },
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 5}, "production": {"radioactiveOre": 2}, "capacity": {"radioactiveOre": 4}},
+    "network": {"ports": "nesw"}
+  },
+  "drill": {
+    "category": "mining",
+    "priority": 430,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "drill.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {
+      "consumption": {"power": 10},
+      "production": {"metalOre": 3, "mineralOre": 3},
+      "capacity": {"metalOre": 10, "mineralOre": 10}
+    },
+    "network": {"ports": "nesw"}
+  },
+  "containmentStructure": {
+    "category": "medical",
+    "priority": 440,
+    "placement": {
+      "layer": "underground",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "containment_structure.gif"}],
+      "requires": "alienNest",
+      "levelGround": false
+    },
+    "construction": {"work": 24, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 20}},
+    "network": {"ports": "nesw"}
+  },
+  "environmentalControl": {
+    "category": "subsistence",
+    "priority": 500,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "environmental_control.gif"}]},
+    "construction": {"work": 20, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 80}, "production": {"habitatUnit": 50, "habitatResidentialUnit": 20}},
+    "network": {"ports": "nesw"}
+  },
+  "environmentalControlAdv": {
+    "category": "subsistence",
+    "priority": 510,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "environmental_control_adv.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 80}, "production": {"habitatUnit": 100, "habitatResidentialUnit": 50}},
+    "network": {"ports": "nesw"}
+  },
+  "agridome": {
+    "category": "food",
+    "priority": 520,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "agridome.gif"}]},
+    "construction": {"work": 12, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 5}, "production": {"food": 10}, "capacity": {"food": 50}},
+    "network": {"ports": "nesw"}
+  },
+  "agridomeAdv": {
+    "category": "food",
+    "priority": 530,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "agridome_adv.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 5}, "production": {"food": 20}, "capacity": {"food": 50}},
+    "network": {"ports": "nesw"}
+  },
+  "agridomeIntensive": {
+    "category": "food",
+    "priority": 540,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "agridome_intensive.gif"}]},
+    "construction": {"work": 20, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 15}, "production": {"food": 40}, "capacity": {"food": 50}},
+    "network": {"ports": "nesw"}
+  },
+  "verticalFarm": {
+    "category": "food",
+    "priority": 550,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "vertical_farm.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 15}, "production": {"food": 50}, "capacity": {"food": 100}},
+    "network": {"ports": "nesw"}
+  },
+  "verticalFarmAdv": {
+    "category": "food",
+    "priority": 560,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "vertical_farm_adv.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 20}, "production": {"food": 70}, "capacity": {"food": 100}},
+    "network": {"ports": "nesw"}
+  },
+  "residential": {
+    "category": "housing",
+    "priority": 570,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "residential.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 15, "habitatResidentialUnit": 2}, "production": {"residentialUnit": 16}},
+    "network": {"ports": "nesw"}
+  },
+  "residentialAdv": {
+    "category": "housing",
+    "priority": 580,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "residential_adv.gif"}]},
+    "construction": {"work": 20, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 25, "habitatResidentialUnit": 4}, "production": {"residentialUnit": 32}},
+    "network": {"ports": "nesw"}
+  },
+  "nursery": {
+    "category": "population",
+    "priority": 590,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "nursery.gif"}]},
+    "construction": {"work": 80, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 20}},
+    "arrivals": {"kind": "born", "size": 5, "work": 8, "workPerTurn": 4, "perPerson": {}},
+    "network": {"ports": "nesw"}
+  },
+  "cryoCenter": {
+    "category": "population",
+    "priority": 600,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "cryo_center.gif"}]},
+    "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 50}},
+    "arrivals": {"kind": "awakened", "size": 5, "work": 8, "workPerTurn": 4, "perPerson": {"cryoCapsule": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "cloningFacility": {
+    "category": "population",
+    "priority": 610,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "cloning_facility.gif"}]},
+    "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"consumption": {"power": 50}},
+    "arrivals": {"kind": "clone", "size": 5, "work": 8, "workPerTurn": 4, "perPerson": {"geneticUnit": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "medicalStructure": {
+    "category": "medical",
+    "priority": 620,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "medical_structure.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {
+      "staff": 3,
+      "consumption": {"power": 20, "pharmaceuticalUnit": 5},
+      "production": {"medicalUnit": 15},
+      "cures": 1
+    },
+    "network": {"ports": "nesw"}
+  },
+  "medicalStructureAdv": {
+    "category": "medical",
+    "priority": 630,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "medical_structure_adv.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
+    "operation": {
+      "staff": 3,
+      "consumption": {"power": 30, "pharmaceuticalUnit": 10},
+      "production": {"medicalUnit": 30},
+      "cures": 3
+    },
+    "network": {"ports": "nesw"}
+  },
+  "epidemicResponseCore": {
+    "category": "medical",
+    "priority": 640,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "epidemic_response_core.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 30}, "slowsEpidemic": true},
+    "network": {"ports": "nesw"}
+  },
+  "school": {
+    "category": "education",
+    "priority": 650,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "school.gif"}]},
+    "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 20}, "production": {"educationUnit": 80}},
+    "network": {"ports": "nesw"}
+  },
+  "university": {
+    "category": "education",
+    "priority": 660,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "university.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 30}, "production": {"highEducationUnit": 30}},
+    "network": {"ports": "nesw"}
+  },
+  "universityAdv": {
+    "category": "education",
+    "priority": 670,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "university_adv.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 30}, "production": {"highEducationUnit": 60}},
+    "network": {"ports": "nesw"}
+  },
+  "recreationalFacility": {
+    "category": "leisure",
+    "priority": 680,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "recreational_facility.gif"}]},
+    "construction": {"work": 60, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 80}, "production": {"recreationalUnit": 60}},
+    "network": {"ports": "nesw"}
+  },
+  "park": {
+    "category": "leisure",
+    "priority": 690,
+    "placement": {
+      "layer": "deep",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "park.gif"},
+        {"dx": 0, "dy": -1, "layer": 0, "image": "park_w.gif"},
+        {"dx": 1, "dy": -1, "layer": 0, "image": "park_n.gif"},
+        {"dx": 1, "dy": 0, "layer": 0, "image": "park_e.gif"}
+      ]
+    },
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 80}, "production": {"recreationalUnit": 120}},
+    "network": {"ports": "nesw"}
+  },
+  "wasteTreatment": {
+    "category": "production",
+    "priority": 700,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "waste_treatment.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 30}, "disposal": {"fusionWaste": 5, "toxicWaste": 5}},
+    "network": {"ports": "nesw"}
+  },
+  "warehouse": {
+    "category": "production",
+    "priority": 710,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "warehouse.gif"}]},
+    "construction": {"work": 8, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 5}, "capacity": {"storage": 100}},
+    "network": {"ports": "nesw"}
+  },
+  "smelter": {
+    "category": "production",
+    "priority": 720,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "smelter.gif"}]},
+    "construction": {"work": 24, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 40, "metalOre": 5}, "production": {"ironBar": 3}, "capacity": {"ironBar": 10}},
+    "network": {"ports": "nesw"}
+  },
+  "smelterAdv": {
+    "category": "production",
+    "priority": 730,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "smelter_adv.gif"}]},
+    "construction": {"work": 28, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 40, "metalOre": 10}, "production": {"ironBar": 8}, "capacity": {"ironBar": 10}},
+    "network": {"ports": "nesw"}
+  },
+  "goodsFactory": {
+    "category": "production",
+    "priority": 740,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "goods_factory.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {
+      "staff": 5,
+      "consumption": {"power": 40, "mineralOre": 4, "metalOre": 2},
+      "production": {"goodsUnit": 30},
+      "capacity": {"goodsUnit": 10}
+    },
+    "network": {"ports": "nesw"}
+  },
+  "pharmaceuticalIndustry": {
+    "category": "production",
+    "priority": 750,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "pharmaceutical_industry.gif"}]},
+    "construction": {"work": 80, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {
+      "staff": 5,
+      "consumption": {"power": 40, "mineralOre": 10, "cristalOre": 4},
+      "production": {"pharmaceuticalUnit": 60},
+      "capacity": {"pharmaceuticalUnit": 10}
+    },
+    "network": {"ports": "nesw"}
+  },
+  "depot": {
+    "category": "production",
+    "priority": 760,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "depot.gif"}]},
+    "construction": {"work": 24, "costPerTurn": {"ironBar": 1}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 20}, "capacity": {"ironBar": 5, "pharmaceuticalUnit": 5, "goodsUnit": 5}},
+    "network": {"ports": "nesw"}
+  },
+  "industrialFactory": {
+    "category": "production",
+    "priority": 770,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "industrial_factory.gif"}]},
+    "construction": {"work": 48, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 40}, "production": {"standardUnit": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "chemicalFactory": {
+    "category": "production",
+    "priority": 780,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "chemical_factory.gif"}]},
+    "construction": {"work": 60, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 80}, "production": {"chemicalUnit": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "mainframe": {
+    "category": "research",
+    "priority": 790,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mainframe.gif"}]},
+    "construction": {"work": 48, "costPerTurn": {"ironBar": 2}, "image": "site_deep.gif"},
+    "operation": {"consumption": {"power": 300}, "production": {"computeUnit": 4}},
+    "network": {"ports": "nesw"}
+  },
+  "terraformer": {
+    "category": "terraforming",
+    "priority": 800,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "terraformer.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 300}, "production": {"terraformPoint": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "terraformerAdv": {
+    "category": "terraforming",
+    "priority": 810,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "terraformer_adv.gif"},
+        {"dx": 1, "dy": 0, "layer": 0, "image": "terraformer_adv_e.gif"}
+      ]
+    },
+    "construction": {"work": 48, "costPerTurn": {"ironBar": 2}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 600}, "production": {"terraformPoint": 3}},
+    "network": {"ports": "nesw"}
+  },
+  "hotLab": {
+    "category": "research",
+    "priority": 900,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "hot_lab.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 20}, "production": {"researchSurface": 4}},
+    "network": {"ports": "nesw"}
+  },
+  "hotLabAdv": {
+    "category": "research",
+    "priority": 910,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "hot_lab_adv.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 80}, "production": {"researchSurface": 8, "researchSurfaceAdv": 2}},
+    "network": {"ports": "nesw"}
+  },
+  "lab": {
+    "category": "research",
+    "priority": 920,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "lab.gif"}]},
+    "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 25}, "production": {"researchUnderground": 4}},
+    "network": {"ports": "nesw"}
+  },
+  "labAdv": {
+    "category": "research",
+    "priority": 930,
+    "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "lab_adv.gif"}]},
+    "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
+    "operation": {
+      "staff": 5,
+      "consumption": {"power": 50},
+      "production": {"researchUnderground": 8, "researchUndergroundAdv": 2}
+    },
+    "network": {"ports": "nesw"}
+  },
+  "deepLab": {
+    "category": "research",
+    "priority": 940,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "deep_lab.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {}, "image": "site_deep.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 100}, "production": {"researchDeep": 4}},
+    "network": {"ports": "nesw"}
+  },
+  "deepLabAdv": {
+    "category": "research",
+    "priority": 950,
+    "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "deep_lab_adv.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {"ironBar": 1}, "image": "site_deep.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 150}, "production": {"researchDeep": 8, "researchDeepAdv": 2}},
+    "network": {"ports": "nesw"}
+  },
+  "medicalResearchCenter": {
+    "category": "research",
+    "priority": 960,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "medical_research_center.gif"}]},
+    "construction": {"work": 40, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"staff": 4, "consumption": {"power": 40}, "production": {"researchMedical": 4, "researchSurface": 2}},
+    "network": {"ports": "nesw"}
+  },
+  "autoLab": {
+    "category": "research",
+    "priority": 970,
+    "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "auto_lab.gif"}]},
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"consumption": {"power": 30}, "production": {"researchAuto": 2}},
+    "network": {"ports": "nesw"}
+  },
+  "spacePort": {
+    "category": "space",
+    "priority": 1000,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "spaceport.gif"},
+        {"dx": 0, "dy": -1, "layer": 0, "image": "spaceport_w.gif"},
+        {"dx": 1, "dy": -1, "layer": 0, "image": "spaceport_n.gif"},
+        {"dx": 1, "dy": 0, "layer": 0, "image": "spaceport_e.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "spaceport_u.gif"},
+        {"dx": 0, "dy": -1, "layer": 1, "image": "spaceport_u_w.gif"},
+        {"dx": 1, "dy": -1, "layer": 1, "image": "spaceport_u_n.gif"},
+        {"dx": 1, "dy": 0, "layer": 1, "image": "spaceport_u_e.gif"}
+      ],
+      "limit": 1
+    },
+    "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"staff": 5, "consumption": {"power": 200}, "production": {"dockUnit": 4}},
+    "network": {"ports": "nesw"},
+    "lifecycle": {"opensSlots": "orbitalDock"}
+  },
+  "launchSilo": {
+    "category": "space",
+    "priority": 1010,
+    "placement": {
+      "layer": "surface",
+      "parts": [
+        {"dx": 0, "dy": 0, "layer": 0, "image": "launch_silo.gif"},
+        {"dx": 0, "dy": 0, "layer": 1, "image": "launch_silo_u.gif"}
+      ]
+    },
+    "construction": {"work": 24, "costPerTurn": {"ironBar": 2}, "image": "site_surface.gif"},
+    "operation": {"staff": 3, "consumption": {"power": 100}, "production": {"launch": 1}},
+    "network": {"ports": "nesw"}
+  },
+  "microwaveSatellite": {
+    "category": "orbit",
+    "priority": 1100,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "microwave_satellite.gif"}],
+      "map": "orbit",
+      "requires": "orbitMicrowave",
+      "levelGround": false,
+      "cost": {"microwaveSatellite": 1, "propellant": 5},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"production": {"microwaveBeam": 1}, "environment": "ionosphere"},
+    "lifecycle": {"lifetime": 100}
+  },
+  "miningSatellite": {
+    "category": "orbit",
+    "priority": 1110,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mining_satellite.gif"}],
+      "map": "orbit",
+      "requires": "orbitObservation",
+      "levelGround": false,
+      "cost": {"miningSatellite": 1, "propellant": 5},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"environment": "ionosphere", "detects": ["metal", "mineral"]},
+    "lifecycle": {"lifetime": 80}
+  },
+  "miningSatelliteAdv": {
+    "category": "orbit",
+    "priority": 1120,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mining_satellite_adv.gif"}],
+      "map": "orbit",
+      "requires": "orbitObservation",
+      "levelGround": false,
+      "cost": {"miningSatelliteAdv": 1, "propellant": 5},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"environment": "ionosphere", "detects": ["radioactive"]},
+    "lifecycle": {"lifetime": 80}
+  },
+  "thermalSatelliteAdv": {
+    "category": "orbit",
+    "priority": 1130,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "thermal_satellite_adv.gif"}],
+      "map": "orbit",
+      "requires": "orbitObservation",
+      "levelGround": false,
+      "cost": {"thermalSatelliteAdv": 1, "propellant": 5},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"},
+    "operation": {"environment": "ionosphere", "detects": ["fumarole"]},
+    "lifecycle": {"lifetime": 80}
+  },
+  "shipHull": {
+    "category": "orbit",
+    "priority": 1140,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "ship_hull.gif"}],
+      "map": "orbit",
+      "requires": "shipHullSlot",
+      "levelGround": false,
+      "cost": {"shipHull": 1, "propellant": 10},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"}
+  },
+  "shipEngine": {
+    "category": "orbit",
+    "priority": 1150,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "ship_engine.gif"}],
+      "map": "orbit",
+      "requires": "shipEngineSlot",
+      "levelGround": false,
+      "cost": {"shipEngine": 1, "propellant": 10},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"}
+  },
+  "shipFuel": {
+    "category": "orbit",
+    "priority": 1160,
+    "placement": {
+      "layer": "surface",
+      "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "ship_fuel.gif"}],
+      "map": "orbit",
+      "requires": "shipFuelSlot",
+      "levelGround": false,
+      "cost": {"shipFuel": 1, "propellant": 10},
+      "launch": true
+    },
+    "construction": {"work": 0, "costPerTurn": {}, "image": "site_surface.gif"}
+  }
+}

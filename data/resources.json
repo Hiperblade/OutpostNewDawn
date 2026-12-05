@@ -1,0 +1,56 @@
+{
+  "metal": {
+    "category": "deposit",
+    "layer": "surface",
+    "image": "metal.gif",
+    "color": "#22BBFF",
+    "discovery": "resourceMetal"
+  },
+  "mineral": {
+    "category": "deposit",
+    "layer": "underground",
+    "image": "mineral.gif",
+    "color": "#AAAAFF",
+    "discovery": "resourceMineral"
+  },
+  "radioactive": {
+    "category": "deposit",
+    "layer": "deep",
+    "image": "radioactive.gif",
+    "color": "#77FF77",
+    "discovery": "resourceRadioactive"
+  },
+  "fumarole": {
+    "category": "fumarole",
+    "layer": "deep",
+    "image": "fumarole.gif",
+    "color": "#FF9900",
+    "discovery": "resourceFumarole"
+  },
+  "pointOfInterest": {
+    "category": "pointOfInterest",
+    "layer": "surface",
+    "color": "#E8D27A",
+    "aspects": {
+      "meteorite": "crater.gif",
+      "crashedProbe": "crashed_probe.gif",
+      "crashedShip": "crashed_ship.gif",
+      "alienCarcass": "alien_carcass.gif",
+      "alienRuins": "alien_ruin_structure.gif",
+      "alienCity": "alien_ruin_city.gif",
+      "alienTemple": "alien_ruin_temple.gif"
+    }
+  },
+  "alienNest": {
+    "category": "nest",
+    "layer": "underground",
+    "image": "alien_nest.gif",
+    "color": "#C03030",
+    "discovery": "alienNest"
+  },
+  "orbitMicrowave": {"category": "slot", "map": "orbit", "image": "slot_microwave.png"},
+  "orbitObservation": {"category": "slot", "map": "orbit", "image": "slot_observation.png"},
+  "shipHullSlot": {"category": "slot", "map": "orbit", "image": "slot_hull.png"},
+  "shipEngineSlot": {"category": "slot", "map": "orbit", "image": "slot_engine.png"},
+  "shipFuelSlot": {"category": "slot", "map": "orbit", "image": "slot_fuel.png"}
+}

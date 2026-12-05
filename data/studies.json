@@ -1,0 +1,347 @@
+{
+  "civilEngineering": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {
+      "buildings": [
+        "pipeSurface",
+        "pipeUnderground",
+        "pipeDeep",
+        "verticalPipeSurface",
+        "verticalPipeDeep",
+        "maintenanceCenter"
+      ],
+      "recipes": []
+    }
+  },
+  "electricalEngineering": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["capacitor", "microwavePlant"], "recipes": []}
+  },
+  "managementEngineering": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["warehouse"], "recipes": []}
+  },
+  "hazardousWasteManagement": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": ["managementEngineering"], "discoveries": []},
+    "unlocks": {"buildings": ["wasteTreatment"], "recipes": []}
+  },
+  "radioactiveWasteManagement": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": ["managementEngineering"], "discoveries": ["resourceRadioactive"]},
+    "unlocks": {"buildings": ["storageArea"], "recipes": []}
+  },
+  "basicRobotics": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {
+      "buildings": ["roboRemittance", "roboCommander"],
+      "recipes": ["roboWorker", "dozer", "miner", "digger", "explorer"]
+    }
+  },
+  "lifeSupport": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["environmentalControl", "agridome", "residential"], "recipes": []}
+  },
+  "education": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["school", "university"], "recipes": []}
+  },
+  "basicResearch": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["autoLab", "hotLab", "lab", "deepLab"], "recipes": []}
+  },
+  "basicIndustry": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["smelter", "industrialFactory"], "recipes": []}
+  },
+  "deepDrilling": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "removed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["drill"], "recipes": []}
+  },
+  "electrostaticEnergy": {
+    "points": 4,
+    "costPerPoint": {"researchElaboration": 1},
+    "requires": {"studies": [], "discoveries": ["electrostaticDischarge"]},
+    "unlocks": {"buildings": ["electrostaticCoil"], "recipes": []}
+  },
+  "geothermalEnergy": {
+    "points": 4,
+    "costPerPoint": {"researchDeep": 1},
+    "requires": {"studies": [], "discoveries": ["resourceFumarole"]},
+    "unlocks": {"buildings": ["geothermal"], "recipes": []}
+  },
+  "metallurgy": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": [], "discoveries": ["resourceMetal"]},
+    "unlocks": {"buildings": ["mineMetal"], "recipes": []}
+  },
+  "mineralogy": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": [], "discoveries": ["resourceMineral"]},
+    "unlocks": {"buildings": ["mineMineral"], "recipes": []}
+  },
+  "chemistry": {
+    "points": 8,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": ["metallurgy", "mineralogy"], "discoveries": []},
+    "unlocks": {"buildings": ["chemicalFactory", "goodsFactory"], "recipes": ["goods"]}
+  },
+  "advancedMetallurgy": {
+    "points": 4,
+    "costPerPoint": {"researchUnderground": 1},
+    "requires": {"studies": ["metallurgy", "mineralogy"], "discoveries": []},
+    "unlocks": {"buildings": ["smelterAdv", "roboRemittanceAdv", "residentialAdv", "depot"], "recipes": []}
+  },
+  "nuclearChemistry": {
+    "points": 4,
+    "costPerPoint": {"researchUnderground": 1},
+    "requires": {"studies": ["chemistry"], "discoveries": ["resourceRadioactive"]},
+    "unlocks": {"buildings": ["mineRadioactive"], "recipes": []}
+  },
+  "physics": {
+    "points": 12,
+    "costPerPoint": {"researchSurface": 1},
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "quantumPhysics": {
+    "points": 26,
+    "costPerPoint": {
+      "researchSurface": 2,
+      "researchUnderground": 2,
+      "researchDeep": 2,
+      "researchSurfaceAdv": 1,
+      "researchUndergroundAdv": 1,
+      "researchDeepAdv": 1
+    },
+    "requires": {"studies": ["physics", "advancedMetallurgy", "chemistry", "ai"], "discoveries": []},
+    "unlocks": {
+      "buildings": ["environmentalControlAdv", "spacePort", "shipHull", "shipEngine", "shipFuel"],
+      "recipes": ["shipHull", "shipEngine", "shipFuel"]
+    }
+  },
+  "nuclearPhysics": {
+    "points": 8,
+    "costPerPoint": {"researchDeep": 1},
+    "requires": {"studies": ["nuclearChemistry"], "discoveries": []},
+    "unlocks": {"buildings": ["tokamak"], "recipes": ["radioactiveBar"]}
+  },
+  "particlePhysics": {
+    "points": 6,
+    "costPerPoint": {"researchDeep": 2, "researchDeepAdv": 1},
+    "requires": {"studies": ["nuclearPhysics"], "discoveries": []},
+    "unlocks": {"buildings": ["tokamakAdv"], "recipes": []}
+  },
+  "hydroponics": {
+    "points": 4,
+    "costPerPoint": {"researchSurface": 1},
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["agridomeAdv"], "recipes": []}
+  },
+  "aquaponics": {
+    "points": 4,
+    "costPerPoint": {"researchSurface": 1},
+    "requires": {"studies": ["hydroponics"], "discoveries": []},
+    "unlocks": {"buildings": ["agridomeIntensive"], "recipes": []}
+  },
+  "farming": {
+    "points": 6,
+    "costPerPoint": {"researchUnderground": 1, "researchDeep": 2},
+    "requires": {"studies": ["aquaponics"], "discoveries": []},
+    "unlocks": {"buildings": ["verticalFarm"], "recipes": []}
+  },
+  "verticalFarming": {
+    "points": 8,
+    "costPerPoint": {"researchUnderground": 2, "researchDeep": 2},
+    "requires": {"studies": ["farming"], "discoveries": []},
+    "unlocks": {"buildings": ["verticalFarmAdv"], "recipes": []}
+  },
+  "medicine": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": ["medicalStructure"], "recipes": []}
+  },
+  "cryogenics": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": ["medicine"], "discoveries": ["cryoCapsule"]},
+    "unlocks": {"buildings": ["cryoCenter"], "recipes": []}
+  },
+  "cloning": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": ["medicine"], "discoveries": ["geneticUnit"]},
+    "unlocks": {"buildings": ["cloningFacility"], "recipes": []}
+  },
+  "advancedMedicine": {
+    "points": 4,
+    "costPerPoint": {"researchDeep": 1},
+    "requires": {"studies": ["medicine"], "discoveries": []},
+    "unlocks": {"buildings": ["medicalStructureAdv", "medicalResearchCenter"], "recipes": []}
+  },
+  "virus": {
+    "points": 8,
+    "costPerPoint": {"researchMedical": 1},
+    "requires": {"studies": ["advancedMedicine"], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "triage": {
+    "points": 4,
+    "costPerPoint": {"researchMedical": 1},
+    "requires": {"studies": ["virus"], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "alienPathogen": {
+    "points": 12,
+    "costPerPoint": {"researchMedical": 1},
+    "requires": {"studies": ["virus"], "discoveries": ["alienNest"]},
+    "unlocks": {"buildings": ["epidemicResponseCore"], "recipes": []}
+  },
+  "alienBiomassContainment": {
+    "points": 12,
+    "costPerPoint": {"researchMedical": 1},
+    "requires": {"studies": ["alienPathogen"], "discoveries": []},
+    "unlocks": {"buildings": ["containmentStructure"], "recipes": []}
+  },
+  "vaccine": {
+    "points": 4,
+    "costPerPoint": {"researchMedical": 1},
+    "requires": {"studies": ["medicine"], "discoveries": ["alienNest"]},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "pharmacology": {
+    "points": 4,
+    "costPerPoint": {"researchAuto": 1},
+    "requires": {"studies": ["medicine"], "discoveries": []},
+    "unlocks": {"buildings": ["pharmaceuticalIndustry"], "recipes": ["mediKit"]}
+  },
+  "embryology": {
+    "points": 4,
+    "costPerPoint": {"researchUnderground": 1},
+    "requires": {"studies": ["medicine"], "discoveries": []},
+    "unlocks": {"buildings": ["nursery"], "recipes": []}
+  },
+  "computerScience": {
+    "points": 6,
+    "costPerPoint": {"researchSurface": 2},
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "ai": {
+    "points": 6,
+    "costPerPoint": {"researchSurface": 2},
+    "requires": {"studies": ["computerScience"], "discoveries": []},
+    "unlocks": {"buildings": ["hotLabAdv", "labAdv", "deepLabAdv", "roboCommanderAdv", "universityAdv"], "recipes": []}
+  },
+  "advancedNeuralNetworks": {
+    "points": 8,
+    "costPerPoint": {"researchSurfaceAdv": 1},
+    "requires": {"studies": ["ai"], "discoveries": []},
+    "unlocks": {"buildings": ["mainframe"], "recipes": []}
+  },
+  "artificialConsciousness": {
+    "points": 30,
+    "costPerPoint": {"researchUndergroundAdv": 1, "computeUnit": 1},
+    "requires": {"studies": ["advancedNeuralNetworks"], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "superintelligence": {
+    "points": 40,
+    "costPerPoint": {"researchDeepAdv": 1, "computeUnit": 2},
+    "requires": {"studies": ["artificialConsciousness"], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "terraforming": {
+    "points": 20,
+    "costPerPoint": {"researchSurface": 2, "researchUnderground": 1},
+    "requires": {"studies": ["chemistry", "physics"], "discoveries": []},
+    "unlocks": {"buildings": ["terraformer"], "recipes": []}
+  },
+  "advancedTerraforming": {
+    "points": 16,
+    "costPerPoint": {"researchSurfaceAdv": 1},
+    "requires": {"studies": ["terraforming", "advancedMetallurgy"], "discoveries": []},
+    "unlocks": {"buildings": ["terraformerAdv"], "recipes": []}
+  },
+  "aerospace": {
+    "points": 16,
+    "costPerPoint": {"researchSurface": 2},
+    "requires": {"studies": ["physics", "advancedMetallurgy"], "discoveries": []},
+    "unlocks": {
+      "buildings": ["launchSilo", "microwaveSatellite", "miningSatellite"],
+      "recipes": ["microwaveSatellite", "miningSatellite", "propellant"]
+    }
+  },
+  "remoteSensing": {
+    "points": 4,
+    "costPerPoint": {"researchSurface": 2, "researchDeep": 1},
+    "requires": {"studies": ["aerospace", "nuclearPhysics"], "discoveries": []},
+    "unlocks": {
+      "buildings": ["miningSatelliteAdv", "thermalSatelliteAdv"],
+      "recipes": ["miningSatelliteAdv", "thermalSatelliteAdv"]
+    }
+  },
+  "nanotechnology": {
+    "points": 6,
+    "costPerPoint": {"researchSurfaceAdv": 1, "researchUnderground": 2},
+    "requires": {"studies": ["aerospace", "ai"], "discoveries": []},
+    "unlocks": {"buildings": ["autoLandingModule"], "recipes": ["autoLandingModule"]}
+  },
+  "humanScience": {
+    "points": 8,
+    "costPerPoint": {"researchSurface": 1},
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "psychology": {
+    "points": 32,
+    "costPerPoint": {"researchSurface": 1},
+    "requires": {"studies": ["humanScience"], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
+  "sociology": {
+    "points": 32,
+    "costPerPoint": {"researchSurface": 1},
+    "requires": {"studies": ["psychology"], "discoveries": []},
+    "unlocks": {"buildings": ["recreationalFacility"], "recipes": []}
+  },
+  "socialControl": {
+    "points": 40,
+    "costPerPoint": {"researchSurface": 2},
+    "requires": {"studies": ["sociology"], "discoveries": []},
+    "unlocks": {"buildings": ["park"], "recipes": []}
+  }
+}

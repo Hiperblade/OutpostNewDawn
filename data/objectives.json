@@ -1,0 +1,21 @@
+{
+  "happyPopulation": {
+    "measure": "happyColonists",
+    "params": {"happiness": 0.75},
+    "compare": "atLeast",
+    "value": 200,
+    "forTurns": 20,
+    "outcome": "victory",
+    "showSteps": true
+  },
+  "shipLaunch": {"measure": "shipsLaunched", "compare": "atLeast", "value": 1, "outcome": "victory", "showSteps": true},
+  "superintelligence": {
+    "measure": "study",
+    "params": {"study": "superintelligence"},
+    "compare": "atLeast",
+    "value": 1,
+    "outcome": "victory",
+    "showSteps": true
+  },
+  "terraforming": {"measure": "terraformPoints", "compare": "atLeast", "value": 300, "outcome": "victory", "showSteps": true}
+}

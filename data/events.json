@@ -1,0 +1,122 @@
+{
+  "thaw": {
+    "duration": [2, 4],
+    "trigger": {
+      "probability": 0.01,
+      "scaledBy": "cryosphere",
+      "conditions": [{"measure": "turn", "compare": "atLeast", "value": 30}]
+    },
+    "effects": [{"effect": "stopBuildings", "target": {"layer": "deep"}, "share": 1}]
+  },
+  "earthquake": {
+    "duration": [1, 3],
+    "intensity": [1, 3],
+    "trigger": {
+      "probability": 0.01,
+      "scaledBy": "seismicActivity",
+      "conditions": [{"measure": "turn", "compare": "atLeast", "value": 30}]
+    },
+    "effects": [
+      {
+        "effect": "damageBuildings",
+        "layers": ["surface", "underground", "deep"],
+        "damage": 50,
+        "destroyChance": 0.02
+      }
+    ]
+  },
+  "sandstorm": {
+    "duration": [2, 4],
+    "trigger": {
+      "probability": 0.02,
+      "scaledBy": "troposphere",
+      "conditions": [{"measure": "turn", "compare": "atLeast", "value": 20}]
+    },
+    "effects": [
+      {"effect": "damageBuildings", "layers": ["surface"], "damage": 10, "destroyChance": 0},
+      {"effect": "modifyEnvironment", "modifier": "ionosphere", "change": -30}
+    ]
+  },
+  "electromagneticStorm": {
+    "duration": [2, 4],
+    "trigger": {
+      "probability": 0.01,
+      "scaledBy": "ionosphere",
+      "conditions": [{"measure": "turn", "compare": "atLeast", "value": 20}]
+    },
+    "effects": [{"effect": "modifyEnvironment", "modifier": "troposphere", "change": 40}]
+  },
+  "solarFlare": {
+    "duration": [1, 3],
+    "trigger": {"probability": 0.005, "conditions": [{"measure": "turn", "compare": "atLeast", "value": 50}]},
+    "effects": [{"effect": "modifyEnvironment", "modifier": "ionosphere", "value": 0}]
+  },
+  "epidemic": {
+    "duration": [3, 6],
+    "trigger": {
+      "probability": 0.01,
+      "conditions": [
+        {"measure": "population", "params": {"who": "colonists"}, "compare": "atLeast", "value": 51},
+        {"measure": "wellbeing", "compare": "atMost", "value": 0.49}
+      ]
+    },
+    "effects": [{"effect": "disease", "contagion": 0.1, "alien": false}]
+  },
+  "alienEpidemic": {
+    "duration": [3, 6],
+    "trigger": {
+      "probability": 0.25,
+      "scaledBy": "biosphere",
+      "conditions": [{"measure": "uncontainedNests", "compare": "atLeast", "value": 1}]
+    },
+    "effects": [{"effect": "disease", "contagion": 0.1, "alien": true}]
+  },
+  "strike": {
+    "duration": [1, 3],
+    "trigger": {"probability": 0.02, "conditions": [{"measure": "happiness", "compare": "atMost", "value": 0.5}]},
+    "effects": [{"effect": "stopBuildings", "target": {"staffed": true}, "share": 0.3}]
+  },
+  "radiationLeak": {
+    "duration": 0,
+    "trigger": {
+      "probability": 0.2,
+      "once": true,
+      "conditions": [
+        {
+          "measure": "discovery",
+          "params": {"discovery": "resourceRadioactive"},
+          "compare": "atLeast",
+          "value": 1
+        }
+      ]
+    },
+    "effects": [{"effect": "kill", "people": [1, 3]}]
+  },
+  "meltdown": {
+    "duration": 0,
+    "trigger": {
+      "probability": 0.02,
+      "conditions": [
+        {
+          "measure": "buildings",
+          "params": {"consumes": "radioactiveBar", "state": "active"},
+          "compare": "atLeast",
+          "value": 1
+        }
+      ]
+    },
+    "effects": [{"effect": "destroyInRadius", "target": {"consumes": "radioactiveBar"}, "radius": 3}]
+  },
+  "deepEruption": {
+    "duration": 0,
+    "trigger": {
+      "probability": 0.005,
+      "scaledBy": "volcanicActivity",
+      "conditions": [{"measure": "turn", "compare": "atLeast", "value": 30}]
+    },
+    "effects": [
+      {"effect": "destroyInRadius", "target": {"resource": "fumarole"}, "radius": 2},
+      {"effect": "changeTerrain", "terrain": "impervious"}
+    ]
+  }
+}

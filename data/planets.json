@@ -1,0 +1,143 @@
+{
+  "linkedAbundance": {
+    "fumarole": {"base": 20, "modifier": "volcanicActivity"},
+    "alienNest": {"base": 4, "modifier": "biosphere"}
+  },
+  "planetTypes": {
+    "volcanic": {
+      "color": "#c0392b",
+      "environment": {
+        "volcanicActivity": 90,
+        "seismicActivity": 70,
+        "ionosphere": 50,
+        "troposphere": 60,
+        "cryosphere": 10,
+        "biosphere": 10
+      },
+      "abundance": {"metal": 50, "mineral": 30, "radioactive": 20},
+      "pointOfInterestAspect": "meteorite"
+    },
+    "asteroid": {
+      "color": "#8a8a8a",
+      "environment": {
+        "volcanicActivity": 0,
+        "seismicActivity": 20,
+        "ionosphere": 0,
+        "troposphere": 0,
+        "cryosphere": 40,
+        "biosphere": 0
+      },
+      "abundance": {"metal": 90, "mineral": 30, "radioactive": 10},
+      "pointOfInterestAspect": "crashedProbe"
+    },
+    "ice": {
+      "color": "#a9cce3",
+      "environment": {
+        "volcanicActivity": 20,
+        "seismicActivity": 30,
+        "ionosphere": 60,
+        "troposphere": 40,
+        "cryosphere": 90,
+        "biosphere": 10
+      },
+      "abundance": {"metal": 40, "mineral": 60, "radioactive": 5},
+      "pointOfInterestAspect": "crashedShip"
+    },
+    "desert": {
+      "color": "#d4ac0d",
+      "environment": {
+        "volcanicActivity": 30,
+        "seismicActivity": 50,
+        "ionosphere": 50,
+        "troposphere": 90,
+        "cryosphere": 0,
+        "biosphere": 10
+      },
+      "abundance": {"metal": 50, "mineral": 60, "radioactive": 15},
+      "pointOfInterestAspect": "crashedProbe"
+    },
+    "jungle": {
+      "color": "#27ae60",
+      "environment": {
+        "volcanicActivity": 40,
+        "seismicActivity": 40,
+        "ionosphere": 50,
+        "troposphere": 60,
+        "cryosphere": 10,
+        "biosphere": 90
+      },
+      "abundance": {"metal": 60, "mineral": 40, "radioactive": 5},
+      "pointOfInterestAspect": "alienCarcass"
+    },
+    "rock": {
+      "color": "#a04000",
+      "environment": {
+        "volcanicActivity": 50,
+        "seismicActivity": 60,
+        "ionosphere": 40,
+        "troposphere": 40,
+        "cryosphere": 30,
+        "biosphere": 20
+      },
+      "abundance": {"metal": 70, "mineral": 40, "radioactive": 10},
+      "pointOfInterestAspect": "alienRuins"
+    },
+    "stone": {
+      "color": "#7f8c8d",
+      "environment": {
+        "volcanicActivity": 40,
+        "seismicActivity": 50,
+        "ionosphere": 50,
+        "troposphere": 50,
+        "cryosphere": 30,
+        "biosphere": 20
+      },
+      "abundance": {"metal": 60, "mineral": 50, "radioactive": 10},
+      "pointOfInterestAspect": "meteorite"
+    }
+  },
+  "planets": [
+    {
+      "id": "ignis",
+      "type": "volcanic",
+      "image": "planet_volcanic.png",
+      "sites": ["ignis-caldera", "ignis-colate", "ignis-fumarole", "ignis-crateri", "ignis-lava"]
+    },
+    {
+      "id": "ceres",
+      "type": "asteroid",
+      "image": "planet_asteroid.png",
+      "sites": ["ceres-cratere-maggiore", "ceres-faglia", "ceres-polo", "ceres-regolite", "ceres-massi"]
+    },
+    {
+      "id": "glacies",
+      "type": "ice",
+      "image": "planet_ice.png",
+      "sites": ["glacies-banchisa", "glacies-crepacci", "glacies-altopiano", "glacies-ghiacciaio", "glacies-geyser"]
+    },
+    {
+      "id": "arida",
+      "type": "desert",
+      "image": "planet_desert.png",
+      "sites": ["arida-dune", "arida-canyon", "arida-piana", "arida-oasi", "arida-erg"]
+    },
+    {
+      "id": "silva",
+      "type": "jungle",
+      "image": "planet_jungle.png",
+      "sites": ["silva-foresta", "silva-delta", "silva-rilievi", "silva-palude", "silva-radura"]
+    },
+    {
+      "id": "saxum",
+      "type": "rock",
+      "image": "planet_rock.png",
+      "sites": ["saxum-mesa", "saxum-gola", "saxum-pendici", "saxum-falesie", "saxum-altopiano"]
+    },
+    {
+      "id": "lapis",
+      "type": "stone",
+      "image": "planet_stone.png",
+      "sites": ["lapis-pietraia", "lapis-conca", "lapis-cresta", "lapis-monoliti", "lapis-valle"]
+    }
+  ]
+}

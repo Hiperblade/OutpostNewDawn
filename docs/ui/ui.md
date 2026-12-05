@@ -1,0 +1,199 @@
+# ui
+
+Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [glossario](../../GLOSSARY.md). Prima stesura.
+
+## Cartelle
+
+| Cartella | Contenuto |
+|---|---|
+| `ui/app.js` | ingresso: caricamento, passaggio fra schermate |
+| `ui/start/` | menù iniziale, missioni, campagne, partita libera |
+| `ui/cargo/` | il Carico iniziale (lo usa anche l'editor) |
+| `ui/game/` | la schermata di gioco: tiene la Partita e collega le viste |
+| `ui/isometric/` | la mappa (sito e mappa orbitale), la minimappa |
+| `ui/reports/` | report, pannello degli studi, pannello della produzione |
+| `ui/shared/` | dialoghi, Barra della colonia, avvisi, testi, immagini, suoni, albero degli studi |
+
+## Viste
+
+- DOM puro, niente jQuery né framework.
+- Ogni vista è un modulo: `monta(elemento, contesto)` → `{ aggiorna(vista), smonta() }`. L'HTML di un pannello lo crea la sua vista; `index.html` resta quasi vuoto.
+- Un solo flusso:
+  1. l'utente agisce;
+  2. `ui/game` chiama un comando della Partita (o `avanzaTurno()`);
+  3. riceve stato, previsione e resoconto;
+  4. calcola la **vista della partita**, cioè i dati pronti da mostrare;
+  5. la passa a `aggiorna` di tutte le viste.
+- Le viste non parlano fra loro e non chiamano il core: mandano a `ui/game` solo intenzioni ("piazza X qui", "sposta questo studio in cima").
+
+## Mappa isometrica
+
+Un canvas, in tre parti:
+
+- **coordinate**: casella ↔ pixel, telecamera, zoom. Matematica pura, testata.
+- **disegno**: riceve la vista e la telecamera e disegna, senza decidere niente.
+- **input**: trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
+
+La stessa mappa disegna il sito e la mappa orbitale.
+
+## Testi
+
+- `getText(id, dati)`: una sola funzione. Legge i modelli in `data/texts/it/*.json` e riempie i segnaposto con `dati`, per esempio `"Mancano {quantità} {materiale}"`.
+- Quando un dato è un id del gioco (materiale, edificio, studio), al suo posto va il nome tradotto.
+- I fatti del core (motivi dei comandi, voci del resoconto) hanno come id il loro tipo, quindi passano dalla stessa funzione.
+- Un test controlla che ogni tipo di fatto e ogni id dei dati abbiano un testo.
+
+## Immagini
+
+- L'elenco si ricava dai dati (parti degli edifici, risorse, pianeti) più un piccolo elenco fisso per l'interfaccia. Non c'è più un elenco scritto a mano.
+- Un test controlla che ogni file citato esista.
+
+## Aspetto
+
+Restano la disposizione e la grafica di OutpostTLH:
+
+- mappa e minimappa;
+- Barra della colonia e riquadro degli obiettivi;
+- pannello dell'edificio;
+- barra degli strumenti.
+
+Si rifanno i pannelli delle code e i report.
+
+### Pannello degli studi
+
+- **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Sotto ogni studio, le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
+- Nel gioco si vedono solo gli studi completati, in coda e disponibili. Completato uno studio, compaiono i successivi diventati disponibili, collegati a lui. Uno studio bloccato (requisiti mancanti) non si vede; uno rimosso non si vede mai.
+- **A sinistra: la coda**, che si riordina trascinando le righe. Ogni riga mostra la barra di avanzamento e i turni stimati dalla previsione.
+- **A destra: le informazioni dello studio selezionato**: illustrazione, testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. Requisiti e sblocchi si cliccano per passare a loro.
+- **Sopra le informazioni: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca: unità prodotte e usate nel turno, e laboratori attivi, fermi o a riposo.
+- L'albero sta in `ui/shared/`, perché lo usa anche l'editor (vedi sotto).
+
+### Pannello della produzione
+
+- **A sinistra: una sola lista ordinabile** con tutti gli elementi producibili, cioè le ricette sbloccate. L'ordine della lista è l'ordine della coda; si cambia trascinando le righe. Ogni riga mostra immagine, nome, quantità posseduta, barra di avanzamento e quantità in coda, con i tasti + e −. Un elemento a 0 in coda resta nella lista, fermo.
+- **A destra: le informazioni dell'elemento selezionato**, come per gli studi.
+- **Sopra le informazioni: il riepilogo delle industrie**, per tipo di unità (standard, chimica, scalo).
+
+### Report
+
+Una sola pagina con una sezione per argomento, una sotto l'altra. Ogni sezione è una fascia ad altezza fissa con immagine, nome, breve descrizione e il riepilogo; si espande in verticale per mostrare tutti i dettagli. L'informazione più importante, i totali, si legge senza espandere né scorrere.
+
+- Il riepilogo usa indicatori grafici con i valori scritti. Esempio per l'energia: una barra dove la produzione è grigio chiaro e la differenza col consumo è verde (avanzo) o rossa (mancanza), in percentuale; accanto, le riserve.
+- Ogni edificio citato si clicca: la mappa si centra su di lui, cambiando strato se serve, e si apre il suo pannello.
+- Le sezioni sono in [reports.md](reports.md).
+
+## Menù iniziale
+
+- Voci:
+  - **Continua**, che riprende il salvataggio automatico e c'è solo se esiste;
+  - Partita libera, Missioni, Campagne, Tutorial;
+  - Carica;
+  - Editor, che apre `editor/editor.html`;
+  - il pulsante della musica.
+- **Missioni:** schede con l'immagine del pianeta, titolo, luogo, numero di tappe, limite di turni e presentazione. Avvia porta al Carico se la missione lascia sceglierlo, altrimenti la partita parte subito.
+- **Campagne:** elenco con l'avanzamento salvato. Le missioni si sbloccano una dopo l'altra; quelle chiuse si vedono con il lucchetto.
+- **Tutorial:** una missione come le altre (`tutorial`).
+
+### Partita libera
+
+Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle scelte a lato:
+
+1. **Pianeta e sito**: con un pulsante "a caso"; per ogni pianeta si vedono i modificatori ambientali, ciascuno con una piccola barra. Per il sito, oltre alla foto, c'è la minimappa generata dal seme con le statistiche (quote del terreno, risorse visibili in superficie).
+2. **Obiettivi ed eventi imprevisti**: uno o più dei 4 obiettivi finali; un solo interruttore che accende o spegne tutti gli eventi standard.
+3. **Carico**.
+
+- Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
+- Le scelte diventano una missione nel core, con `missioneLibera(scelte)`, una funzione pura in `core/mission`.
+
+### Carico
+
+- `ui/cargo` è condiviso con l'editor.
+- Una fascia per categoria con la barra del peso usato sul massimo; per ogni voce miniatura, quantità e tasti + e −.
+- Nell'editor la stessa vista imposta per ogni voce disponibilità, minimo, massimo e quantità predefinita, e per ogni categoria se il giocatore può sceglierla.
+- I conti del peso li fa il core.
+
+### Salvataggi
+
+- La finestra si apre dal menù e in partita.
+- **Contenuto:** i 5 slot con nome (pianeta e sito, turno, data e ora) e il salvataggio automatico, che si può solo caricare.
+- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù.
+- **Conferme ed errori:** in un riquadro in sovrimpressione. Un caricamento fallito mostra il motivo dato dal core (dati mancanti, versione troppo nuova).
+
+### Fine della partita
+
+- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continuaDopoVittoria`), Prossima missione (nelle campagne), Menù.
+- **Sconfitta:** finestra con il motivo e due scelte: Ricomincia la partita e Menù. Il salvataggio automatico l'ha già cancellato il core.
+
+## Schermata di gioco
+
+Disposizione di OutpostTLH:
+
+- la mappa occupa tutta la finestra;
+- in alto c'è la Barra della colonia, fino alla minimappa;
+- in alto a destra la minimappa, con sotto il riquadro degli obiettivi;
+- in basso a sinistra il pannello dell'edificio;
+- in fondo la barra degli strumenti, con sopra il selettore degli edifici che si apre a scomparsa.
+
+### Barra degli strumenti
+
+- **A sinistra:** Ruspa, Scavatrice, RoboMiner, Esploratore; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici.
+- **A destra:** Turno successivo; Studi, Produzione, Report; Aiuto, Salvataggi, Musica.
+- Il pulsante Cura non c'è più: curano le Strutture Mediche accese.
+
+### Strati e mappa orbitale
+
+- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale.
+- Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
+- La mappa orbitale si apre con il primo Silos di Lancio completato. Prima il pulsante Orbita è spento e Su dalla superficie non fa niente.
+
+### Selettore degli edifici
+
+- Ha le schede per categoria (`category` dei dati) e mostra gli edifici sbloccati dello strato o della mappa che si sta guardando.
+- Ogni miniatura mostra costo e limite. Se ora non si può piazzare è grigia, con il motivo nel suggerimento.
+
+### Piazzamento
+
+- Sopra la mappa si vede l'anteprima di tutte le parti: verde dove si può, rossa dove no, con il motivo dato da `puòPiazzare`. Un clic piazza; Esc o il tasto destro annullano.
+- Gli edifici escono dalla modalità dopo un piazzamento. Condotti e robot restano in modalità finché non si annulla.
+- I condotti si tracciano trascinando, in linea retta.
+
+### Pannello dell'edificio
+
+- Immagine e nome.
+- Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
+- Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
+- Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci.
+- Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
+- Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
+
+### Barra della colonia e obiettivi
+
+- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, benessere, felicità.
+- Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
+- Il riquadro degli obiettivi apre la sezione Obiettivi.
+
+### Fatti del turno
+
+- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa.
+- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli (inizio di un evento, cibo in esaurimento, satellite in scadenza).
+- **Sezione Notifiche del Report:** tutto il resto.
+- Quale fatto va dove lo decide una tabella in `ui/shared`, non le viste.
+
+### Tastiera
+
+Una sola tabella in `ui/game/keys.js`, comando → tasto. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno.
+
+## Editor e albero degli studi
+
+- Per ogni studio la missione sceglie lo stato iniziale: **completato**, **disponibile** (si potrà studiare quando i requisiti ci sono) o **rimosso**. Gli studi che dipendono da uno rimosso si vedono irraggiungibili.
+- La missione può anche rimuovere singoli edifici, lasciando lo studio completato o disponibile.
+
+## Suoni
+
+- Per ora solo musica di sottofondo, niente musica legata agli eventi.
+- Poi verranno effetti sonori per alcuni fatti del resoconto: vittoria, sconfitta, esplosione, lancio…
+- Solo `ui/shared/sound` sceglie cosa suonare, leggendo il resoconto. Nessuna vista suona da sola.
+
+## Test
+
+Con `node --test` si testano le parti pure: la vista della partita, coordinate e clic della mappa, testi, immagini, e lo stato dell'albero degli studi. Il DOM e il disegno si verificano aprendo la pagina nel browser.

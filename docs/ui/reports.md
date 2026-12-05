@@ -1,0 +1,38 @@
+# La pagina Report
+
+Una sola pagina, con le sezioni una sotto l'altra in ordine fisso (vedi [ui.md](ui.md)). Ogni sezione è una fascia ad altezza fissa con immagine, nome, breve descrizione e riepilogo. Si espande in verticale per mostrare i dettagli. Prima stesura.
+
+## Regole
+
+- Ogni fascia chiusa risponde a una sola domanda: "va tutto bene qui?". I totali si leggono senza espandere né scorrere.
+- I riepiloghi usano indicatori grafici, sempre con i valori scritti accanto.
+- **Barra di bilancio** (energia, cibo, materiali, bisogni): la produzione è grigio chiaro; la differenza col consumo è verde se avanza e rossa se manca, in percentuale; accanto ci sono le riserve.
+- **Barra di riempimento** (spazi, manutenzione, orbite): occupato su capacità.
+- Una sezione con un problema ha il bordo colorato: rosso per un pericolo, giallo per un avviso. Le soglie sono quelle della Barra della colonia.
+- Ogni edificio citato si clicca: la mappa si centra su di lui, cambiando strato se serve, e si apre il suo pannello.
+
+## Sezioni
+
+| Sezione | Riepilogo da chiusa | Espansa |
+|---|---|---|
+| Eventi in corso (solo se ce ne sono) | nome, turni rimasti | effetti |
+| Obiettivi | tappa, requisiti fatti/totali, turni rimasti | requisiti |
+| Notifiche | numero di pericoli, avvisi e informazioni dell'ultimo turno | elenco |
+| Edifici fermi | numero, con le icone dei motivi (energia 3, personale 2…) | elenco per motivo |
+| Energia | barra di bilancio, riserve | chi produce e chi consuma |
+| Manutenzione | barra disponibile/necessaria, squadre di emergenza | edifici danneggiati |
+| Cibo | barra di bilancio, scorte, turni di autonomia | produttori, consumi di coloni e cloni |
+| Popolazione | totale, una barra divisa per fase (bambini, studenti, lavoratori, pensionati, cloni), malati | arrivi in preparazione, morti e nascite del turno |
+| Condizioni di vita | una riga per bisogno (habitat, alloggi, cure, istruzione, università, svago, beni) con la barra disponibile/necessario; sussistenza, benessere, felicità | edifici che li producono |
+| Manodopera e robot | manodopera usata/disponibile, robot al lavoro/totali, unità di controllo | dettaglio per tipo di robot |
+| Materiali | una riga per materiale: barra di bilancio, scorta/capacità | produttori e consumatori |
+| Spazi | tre barre: Magazzino, Rimesse, Aree di Stoccaggio; scarti prodotti/smaltiti | contenuto |
+| Orbite e lanci | posti occupati per orbita, lanci disponibili, satellite che scade per primo | satelliti con vita residua, Scalo orbitale |
+
+## Raggruppamenti
+
+- Habitat, alloggi, cure, istruzione e svago stanno insieme in "Condizioni di vita": sono bisogni per persona, con la stessa barra e la stessa domanda.
+- Il cibo resta a parte, perché ha le scorte e può portare alla fame.
+- Robot e unità di controllo stanno insieme, perché le unità di controllo servono solo ai robot.
+- Rimesse, Magazzini, Aree di Stoccaggio e scarti stanno insieme in "Spazi".
+- Le unità di ricerca e di produzione non sono qui: le riepilogano i pannelli degli studi e della produzione.

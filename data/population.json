@@ -1,0 +1,12 @@
+{
+  "infantsUntil": 6,
+  "educationLevels": {"students": 13, "university": 5},
+  "retireAfter": 80,
+  "work": {"worker": 4, "retiree": 2, "clone": 1},
+  "food": {"colonist": 1, "clone": 0.5},
+  "adultsPerBirth": 2,
+  "goods": {"peoplePerGood": 10, "happinessBonus": 0.25},
+  "happyThreshold": 0.75,
+  "retireeDeathRate": 0.05,
+  "medicalDeathReduction": 0.5
+}
