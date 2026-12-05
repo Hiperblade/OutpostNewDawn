@@ -1,0 +1,11 @@
+{
+  "constructionPointsPerTurn": 4,
+  "maintenance": {"repairPerBuilding": 10, "damageBelowCoverage": 0.8},
+  "terrainDefaults": {
+    "surface": {"rough": 30, "impervious": 25, "inaccessible": 10, "scale": 18, "shape": "patches"},
+    "underground": {"rough": 25, "impervious": 25, "inaccessible": 25, "scale": 8, "shape": "patches"},
+    "deep": {"rough": 25, "impervious": 25, "inaccessible": 25, "scale": 8, "shape": "patches"}
+  },
+  "playableSite": {"landingArea": 3, "metalWithin": 15, "resourceBorder": 1},
+  "warnings": {"foodTurns": 5, "satelliteExpiryTurns": 5}
+}

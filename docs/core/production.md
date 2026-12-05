@@ -1,0 +1,57 @@
+# core/production
+
+Decisioni di progettazione su come edifici, cantieri e code ricevono ciò che serve per lavorare; i termini sono nel [glossario](../../GLOSSARY.md). Prima stesura.
+
+## Un solo passaggio in ordine
+
+Tutti i richiedenti (edifici, cantieri, coda di produzione, coda di ricerca) ricevono personale, robot, manodopera, energia e materiali in **un solo passaggio**, senza secondo tentativo:
+
+1. precedenza: Alta, Normale, Bassa. Il giocatore la sceglie per ogni edificio, cantiere e coda; chi rifornisce qualcuno con precedenza più alta la eredita;
+2. a pari precedenza, chi produce un materiale prima di chi lo consuma;
+3. nei pari merito e nei cicli, la priorità dell'edificio (dato fisso).
+
+Ciò che un edificio produce è subito disponibile per chi viene dopo.
+
+## Rendimento
+
+- Rendimento = il valore più basso fra la parte di personale ottenuta e la parte disponibile di ogni materiale consumato, energia compresa.
+- Consumo, produzione e scarti si moltiplicano per il rendimento. A 0 l'edificio è fermo.
+- L'energia è una sola per tutta la colonia.
+
+## Cantieri
+
+- Al massimo 4 punti a turno ciascuno, dalla manodopera (prima i robot, poi i coloni).
+- Il costo per turno di cantiere è indicato per 4 punti e si paga in proporzione ai punti ricevuti; gli arrotondamenti si compensano, quindi il totale pagato è sempre quello indicato.
+
+## Code di produzione e di ricerca
+
+- Gli elementi avanzano in ordine di coda, ciascuno di un punto ogni volta che il suo costo per punto si può pagare con ciò che resta, senza limite per turno (vedi [research.md](research.md)).
+- Nella produzione il costo per punto comprende la manodopera. Non c'è un'unità di produzione generica: l'Industria produce unità standard, l'Industria chimica unità chimiche, lo Spazioporto unità di scalo, e ogni ricetta chiede quelle del suo tipo.
+- Una produzione finita che non trova posto resta in coda, ferma, e il resoconto lo segnala.
+- La coda di produzione è la lista di **tutte** le ricette sbloccate, in un ordine scelto dal giocatore, ciascuna con la quantità da produrre. Una ricetta con quantità 0 resta nella lista ma non lavora; una nuova ricetta sbloccata entra in fondo. Finito un pezzo, la quantità cala di uno e, se ne restano, il successivo riparte da zero punti.
+
+## Chi non lavora
+
+- **Scollegato** (fuori dalle reti con un Headquarter): non lavora, non avanza, si danneggia.
+- **A riposo**: ciò che produce non serve né agli edifici accesi e collegati né agli elementi delle code. Non consuma energia né personale, ma la sua capacità conta.
+- Un Impianto a Microonde occupa un satellite solo se lavora davvero.
+
+Il resoconto del turno registra, per ogni edificio, **tutti** i motivi per cui non ha lavorato o ha lavorato meno; quale mostrare per primo lo decide l'interfaccia.
+
+## Manutenzione
+
+- Si paga per edifici e cantieri collegati, non per le risorse.
+- Le squadre di emergenza si consumano solo quanto servono.
+
+## Cosa cambia rispetto a OutpostTLH
+
+| Prima | Ora |
+|---|---|
+| secondo tentativo con gli avanzi, motivo del primo perso | un solo passaggio |
+| code sempre dopo edifici e cantieri | code con la loro precedenza |
+| materiali tutto o niente; personale ridotto consuma tutto | rendimento unico, tutto proporzionale |
+| produzioni con costi pieni anche per passi parziali | produzioni a costo per punto, come gli studi |
+| cantieri che pagano tutto il costo anche con 1 punto | cantieri a costo proporzionale ai punti |
+| scollegati che producono; cantieri scollegati che pagano senza avanzare | scollegato = fermo |
+| riposo calcolato anche su consumatori spenti o fermi | solo chi lavorerà davvero |
+| un solo motivo per edificio | tutti i motivi |

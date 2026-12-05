@@ -1,0 +1,32 @@
+{
+  "population": {
+    "maxWeight": 5000,
+    "items": {
+      "geneticUnit": {"weight": 25, "step": 5, "min": 0, "max": 200, "amount": 100},
+      "cryoCapsule": {"weight": 50, "step": 5, "min": 0, "max": 100, "amount": 50}
+    }
+  },
+  "satellites": {
+    "maxWeight": 300,
+    "items": {
+      "microwaveSatellite": {"weight": 150, "step": 1, "min": 0, "max": 2, "amount": 1},
+      "miningSatellite": {"weight": 150, "step": 1, "min": 0, "max": 2, "amount": 1}
+    }
+  },
+  "materials": {
+    "maxWeight": 2000,
+    "items": {
+      "metalOre": {"weight": 20, "step": 5, "min": 0, "max": 100, "amount": 50},
+      "cristalOre": {"weight": 20, "step": 5, "min": 0, "max": 100, "amount": 50}
+    }
+  },
+  "robots": {
+    "maxWeight": 4500,
+    "items": {
+      "roboWorker": {"weight": 100, "step": 5, "min": 5, "max": 25, "amount": 10},
+      "dozer": {"weight": 500, "step": 1, "min": 1, "max": 5, "amount": 3},
+      "digger": {"weight": 500, "step": 1, "min": 1, "max": 5, "amount": 1},
+      "miner": {"weight": 500, "step": 1, "min": 1, "max": 5, "amount": 1}
+    }
+  }
+}

@@ -1,0 +1,56 @@
+# Outpost New Dawn
+
+Gestionale a turni di una colonia spaziale, ricostruito da zero a partire da OutpostTLH. Il linguaggio del gioco è in [GLOSSARY.md](GLOSSARY.md), le decisioni in [docs/adr](docs/adr).
+
+JavaScript puro con moduli ES, senza compilazione e senza librerie esterne. Il core si testa con `node --test`.
+
+## Struttura
+
+```
+index.html            il gioco
+core/                 le regole del gioco, senza browser (ADR 0004); progetto in docs/core/
+  game/               la Partita: avanzaTurno e comandi
+  turn/               i passi del turno
+  map/                sito e mappa orbitale, caselle, risorse, piazzamento
+  buildings/          ciclo di vita e proprietà degli edifici
+  robots/             robot di cantiere al lavoro
+  colony/             materiali e spazi
+  population/         persone, arrivi, censimento
+  production/         il passaggio unico del lavoro, rendimento
+  research/           studi, conoscenza, coda di ricerca
+  mission/            missioni, tappe, obiettivi, misure
+  events/             eventi, inneschi, modificatori ambientali
+  save/               salvataggio e migrazioni
+ui/                   l'interfaccia del gioco; progetto in docs/ui/
+  app.js              ingresso e passaggio fra schermate
+  start/              menù iniziale, missioni, campagne, partita libera
+  cargo/              il Carico iniziale prima della partita
+  game/               la schermata di gioco: tiene la Partita, collega le viste
+  isometric/          la mappa isometrica (sito e mappa orbitale), minimappa
+  reports/            report, pannello degli studi, pannello della produzione
+  shared/             dialoghi, Barra della colonia, avvisi, testi, immagini, suoni, albero degli studi
+editor/               progetto in docs/editor/
+  editor.html         l'editor di missioni e campagne
+  sites.html          lo strumento dei siti: seme e parametri del generatore (sviluppo)
+  core/               la logica propria dell'editor (le regole stanno in core/)
+  ui/
+data/                 solo dati, in JSON: buildings, resources, materials, studies, recipes, discoveries,
+                      planets, orbit, population, cargo, events, objectives, rules (costanti generali)
+  missions/
+  campaigns/
+  texts/it/
+images/
+  buildings/
+  illustrations/
+  interface/
+  resources/
+  planets/
+    sites/
+    terrains/
+sound/
+  music/
+  effects/
+tests/                stessa struttura di core/
+```
+
+Nomi di file e cartelle in inglese e minuscolo.
