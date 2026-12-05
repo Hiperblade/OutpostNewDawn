@@ -1,0 +1,18 @@
+{
+	"id": "saxum-pendici",
+	"photo": "site_rock_3.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 603,
+	"terrain": {
+		"surface": {
+			"rough": 30,
+			"impervious": 30,
+			"inaccessible": 15,
+			"scale": 18,
+			"shape": "patches"
+		}
+	}
+}

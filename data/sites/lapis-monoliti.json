@@ -1,0 +1,18 @@
+{
+	"id": "lapis-monoliti",
+	"photo": "site_stone_4.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 704,
+	"terrain": {
+		"surface": {
+			"rough": 25,
+			"impervious": 20,
+			"inaccessible": 15,
+			"scale": 4,
+			"shape": "patches"
+		}
+	}
+}

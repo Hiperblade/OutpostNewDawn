@@ -1,0 +1,18 @@
+{
+	"id": "glacies-ghiacciaio",
+	"photo": "site_ice_4.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 304,
+	"terrain": {
+		"surface": {
+			"rough": 20,
+			"impervious": 20,
+			"inaccessible": 10,
+			"scale": 22,
+			"shape": "ridges"
+		}
+	}
+}

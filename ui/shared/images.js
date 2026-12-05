@@ -1,7 +1,7 @@
 /**
  * Le immagini da caricare (docs/ui/ui.md, "Immagini").
  *
- * L'elenco si ricava dai dati: parti e cantieri degli edifici, risorse e i loro aspetti, pianeti.
+ * L'elenco si ricava dai dati: parti e cantieri degli edifici, risorse e i loro aspetti, pianeti, foto dei siti.
  * Più un piccolo elenco fisso per l'interfaccia. Non c'è un elenco scritto a mano.
  */
 
@@ -36,6 +36,10 @@ export function imageList(data)
 	for(const planet of data.planets.planets)
 	{
 		add("planets", planet.image);
+	}
+	for(const site of Object.values(data.sites))
+	{
+		add("planets/sites", site.photo);
 	}
 	return [...paths];
 }

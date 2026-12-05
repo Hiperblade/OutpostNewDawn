@@ -1,0 +1,18 @@
+{
+	"id": "saxum-altopiano",
+	"photo": "site_rock_5.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 605,
+	"terrain": {
+		"surface": {
+			"rough": 20,
+			"impervious": 15,
+			"inaccessible": 10,
+			"scale": 24,
+			"shape": "patches"
+		}
+	}
+}

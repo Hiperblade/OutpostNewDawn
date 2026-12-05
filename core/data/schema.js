@@ -8,6 +8,9 @@ export const ITEMS = Symbol("ITEMS");
 
 const AMOUNTS = ANY;
 
+/** I parametri del generatore per uno strato del sito (docs/data/sites.md). */
+const TERRAIN = { rough: ANY, impervious: ANY, inaccessible: ANY, scale: ANY, shape: ANY };
+
 export const SCHEMAS = {
 	buildings: {
 		category: ANY, priority: ANY, indestructible: ANY, verticalPassage: ANY,
@@ -35,14 +38,16 @@ export const SCHEMAS = {
 	},
 	recipes: { points: ANY, costPerPoint: AMOUNTS, result: AMOUNTS },
 	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY },
-	materials: { category: ANY, space: ANY, flow: ANY }
+	materials: { category: ANY, space: ANY, flow: ANY },
+	sites: { id: ANY, photo: ANY, size: { x: ANY, y: ANY }, seed: ANY, terrain: { surface: TERRAIN, underground: TERRAIN, deep: TERRAIN } }
 };
 
 /** I campi che il controllo dei riferimenti dà per scontati: senza, il dato non si può leggere. */
 export const REQUIRED = {
 	buildings: ["placement", "placement.layer", "placement.parts"],
 	studies: ["points", "requires.studies", "requires.discoveries", "unlocks.buildings", "unlocks.recipes"],
-	recipes: ["points", "result"]
+	recipes: ["points", "result"],
+	sites: ["id", "seed"]
 };
 
 /** Segnala ogni campo obbligatorio che manca, indicato come percorso con i punti. */

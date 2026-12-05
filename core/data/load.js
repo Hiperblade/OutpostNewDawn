@@ -16,7 +16,7 @@ export const DATA_FILES = [
 /**
  * Legge e controlla tutti i dati. Se qualcosa non va, fallisce con l'elenco di tutti i problemi.
  * @param {(name: string) => Promise<object>} read
- * @returns {Promise<object>} i dati, un campo per file
+ * @returns {Promise<object>} i dati, un campo per file, più `sites` con i siti per id
  */
 export async function loadData(read)
 {
@@ -24,6 +24,12 @@ export async function loadData(read)
 	for(const name of DATA_FILES)
 	{
 		data[name] = await read(name);
+	}
+	// I siti sono un file ciascuno, quelli elencati dai pianeti.
+	data.sites = {};
+	for(const id of data.planets.planets.flatMap((planet) => planet.sites))
+	{
+		data.sites[id] = await read(`sites/${id}`);
 	}
 	const problems = validateData(data);
 	if(problems.length > 0)

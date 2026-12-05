@@ -25,6 +25,8 @@ test("ogni id dei dati ha un nome in data/texts/it", async () =>
 		ids.push(...Object.keys(await readData(file)));
 	}
 	ids.push(...planets.planets.map((planet) => planet.id), ...Object.keys(planets.planetTypes));
+	ids.push(...planets.planets.flatMap((planet) => planet.sites));
+	ids.push("surface", "underground", "deep", "levelled", "clear", "rough", "impervious", "inaccessible");
 	assert.deepEqual(ids.filter((id) => !(id in names)), []);
 });
 

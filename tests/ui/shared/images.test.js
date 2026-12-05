@@ -17,7 +17,8 @@ test("l'elenco delle immagini si ricava da edifici, risorse e pianeti", () =>
 			park: { placement: { parts: [{ dx: 0, dy: 0, layer: 0, image: "park.gif" }] } }
 		},
 		resources: { metal: { image: "metal.gif" }, pointOfInterest: { aspects: { meteorite: "crater.gif" } } },
-		planets: { planets: [{ id: "ignis", image: "planet_volcanic.png" }] }
+		planets: { planets: [{ id: "ignis", image: "planet_volcanic.png" }] },
+		sites: { "ignis-caldera": { photo: "site_volcanic_1.png" } }
 	};
 	assert.deepEqual(imageList(data).sort(), [
 		"images/buildings/park.gif",
@@ -25,6 +26,7 @@ test("l'elenco delle immagini si ricava da edifici, risorse e pianeti", () =>
 		"images/buildings/pipe_ns.gif",
 		"images/buildings/site.gif",
 		"images/planets/planet_volcanic.png",
+		"images/planets/sites/site_volcanic_1.png",
 		"images/resources/crater.gif",
 		"images/resources/metal.gif"
 	]);

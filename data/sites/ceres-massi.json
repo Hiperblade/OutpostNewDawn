@@ -1,0 +1,18 @@
+{
+	"id": "ceres-massi",
+	"photo": "site_asteroid_5.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 205,
+	"terrain": {
+		"surface": {
+			"rough": 30,
+			"impervious": 30,
+			"inaccessible": 10,
+			"scale": 5,
+			"shape": "patches"
+		}
+	}
+}

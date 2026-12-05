@@ -1,0 +1,18 @@
+{
+	"id": "ignis-fumarole",
+	"photo": "site_volcanic_3.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 103,
+	"terrain": {
+		"surface": {
+			"rough": 30,
+			"impervious": 25,
+			"inaccessible": 10,
+			"scale": 12,
+			"shape": "patches"
+		}
+	}
+}

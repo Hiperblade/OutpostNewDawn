@@ -1,0 +1,18 @@
+{
+	"id": "arida-dune",
+	"photo": "site_desert_1.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 401,
+	"terrain": {
+		"surface": {
+			"rough": 35,
+			"impervious": 15,
+			"inaccessible": 5,
+			"scale": 12,
+			"shape": "ridges"
+		}
+	}
+}

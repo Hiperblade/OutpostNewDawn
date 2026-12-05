@@ -4,6 +4,7 @@
  */
 
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "./schema.js";
+import { SHAPES } from "../map/site-generator.js";
 
 /** Chiavi di `capacity` che indicano uno spazio invece di un materiale. */
 const SPACES = ["storage", "garage", "radioactive"];
@@ -115,10 +116,51 @@ export function validateData(data)
 		}
 	}
 
+	for(const [id, site] of Object.entries(data.sites))
+	{
+		checkSite(`sites.${id}`, id, site, report);
+	}
+
 	checkProducers(data, report);
 	checkStudyCycles(data, report);
 	checkUnlocks(data, report);
 	return problems;
+}
+
+/**
+ * Un sito: l'id è quello del file, le forme sono note, le quote sono fra 0 e 100 e insieme non passano
+ * il 100%, la scala è almeno 1.
+ */
+function checkSite(where, id, site, report)
+{
+	if(site.id !== id)
+	{
+		report(where, `l'id dentro il file è "${site.id}"`);
+	}
+	for(const [layer, params] of Object.entries(site.terrain ?? {}))
+	{
+		const at = `${where}.terrain.${layer}`;
+		if(!(params.shape in SHAPES))
+		{
+			report(at, `forma sconosciuta "${params.shape}"`);
+		}
+		for(const key of ["rough", "impervious", "inaccessible"])
+		{
+			if(!(params[key] >= 0 && params[key] <= 100))
+			{
+				report(at, `"${key}" deve stare fra 0 e 100, vale ${params[key]}`);
+			}
+		}
+		if(!(params.scale >= 1))
+		{
+			report(at, `"scale" deve essere almeno 1, vale ${params.scale}`);
+		}
+		const total = params.rough + params.impervious + params.inaccessible;
+		if(total > 100)
+		{
+			report(at, `le quote fanno ${total}%, più di 100`);
+		}
+	}
 }
 
 /** Chiama `visit` su ogni oggetto `params` che si trova dentro `value`, a qualsiasi profondità. */
