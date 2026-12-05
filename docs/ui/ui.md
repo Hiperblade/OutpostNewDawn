@@ -59,6 +59,8 @@ Restano la disposizione e la grafica di OutpostTLH:
 
 Si rifanno i pannelli delle code e i report.
 
+La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il sito sdraiato come in OutpostTLH. La y del sito corre in orizzontale e la x cresce verso l'alto: la casella (x, y) va nella colonna y e nella riga `size.x − 1 − x`. Così un sito 150×300 appare largo 300 e alto 150, come la sua foto.
+
 ### Pannello degli studi
 
 - **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Sotto ogni studio, le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
