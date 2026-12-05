@@ -19,7 +19,7 @@ Schema di `data/planets.json` e dei file in `data/sites/`. I termini sono nel [g
 ```
 
 - `environment`: i modificatori ambientali predefiniti del tipo (0-100, 50 normale): `volcanicActivity`, `seismicActivity`, `ionosphere`, `troposphere`, `cryosphere`, `biosphere`. Pianeta, sito e missione possono cambiarli.
-- `abundance`: quante risorse di ogni tipo si piazzano a caso nel sito, oltre a quelle disegnate nel suo file. Vale per metallo, minerali e radioattivi. Fumarole e Nidi alieni hanno un'abbondanza di base unica (`linkedAbundance` in cima al file: fumarole 20, Nidi 4) moltiplicata per modificatore / 50: fumarole con l'attività vulcanica, Nidi con la biosfera.
+- `abundance`: quante risorse di ogni tipo si piazzano a caso nel sito. Vale per metallo, minerali e radioattivi. Fumarole e Nidi alieni hanno un'abbondanza di base unica (`linkedAbundance` in cima al file: fumarole 20, Nidi 4) moltiplicata per modificatore / 50: fumarole con l'attività vulcanica, Nidi con la biosfera.
 - `pointOfInterestAspect`: l'aspetto predefinito dei punti di interesse su quel tipo di pianeta.
 - `orbitSlots` (facoltativo): posti per orbita su quel tipo di pianeta, per esempio `{ "orbitMicrowave": 3 }`; se manca vale [`data/orbit.json`](../core/orbit.md).
 - `image` del pianeta: la usa anche la mappa orbitale, al centro.
@@ -43,7 +43,7 @@ Un sito è solo terreno: un seme e i parametri del generatore. Non ci sono righe
 }
 ```
 
-- `size`: predefinita 150×300.
+- `size`: predefinita 150×300 (`siteSize` in `rules.json`).
 - `terrain`: i parametri per ogni strato. Uno strato che manca usa quelli predefiniti di `rules.json` (`terrainDefaults`).
   - `rough`, `impervious`, `inaccessible`: percentuali di accidentata, impervia e inaccessibile; il resto è sgombro.
   - `scale`: la grandezza delle zone, in caselle.
@@ -77,6 +77,25 @@ Il risultato deve rispettare alcune regole, ognuna con il suo test (i valori sta
 - nessuna risorsa sul bordo della mappa.
 
 Se un seme non le rispetta, il generatore prova il seme successivo (seme + 1, poi + 2…). Il risultato è sempre lo stesso per lo stesso sito.
+
+### Scelte del generatore
+
+- L'abbondanza è il numero di giacimenti di quel tipo nel sito, qualunque sia la sua grandezza.
+- Il generatore non crea caselle spianate: il terreno più facile è sgombro.
+- La zona d'atterraggio è un quadrato di lato `landingArea` senza risorse e senza caselle inaccessibili in superficie. Fra quelle buone si sceglie la più vicina al centro della mappa.
+- "Metallo vicino" vuol dire un giacimento di metallo a distanza in linea d'aria non oltre `metalWithin`, contata dal centro della zona.
+- Si provano al massimo 50 semi; se nessuno va bene, il generatore lo dice con un errore.
+- Fumarole e Nidi seguono i modificatori del tipo di pianeta, cambiati da quelli passati al generatore (per ora dalla missione; il file del sito non ne ha).
+- Il risultato contiene il seme usato, la spianatura delle caselle dei tre strati, le risorse (tipo, strato, posizione) e la zona d'atterraggio.
+- Le forme:
+  - `ridges` stira il rumore nel verso della y, il lato lungo della mappa;
+  - `basin` sale dal centro verso i bordi;
+  - `islands` mette i centri delle isole lontani fra loro e fa salire il valore lungo i confini fra un'isola e l'altra; il bordo è sempre mare. Così il mare resta un'unica zona, purché la scala sia almeno 3 e l'inaccessibile almeno il 20% circa: sotto, le linee di mare sono troppo sottili per restare unite.
+- Controllo dei dati:
+  - si caricano i file di tutti i siti elencati dai pianeti;
+  - l'id dentro il file è quello del file;
+  - la forma è una di quelle note;
+  - le tre quote di uno strato non superano insieme il 100%.
 
 ## Alla creazione della partita
 

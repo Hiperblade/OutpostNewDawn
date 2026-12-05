@@ -1,0 +1,18 @@
+{
+	"id": "saxum-mesa",
+	"photo": "site_rock_1.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 601,
+	"terrain": {
+		"surface": {
+			"rough": 15,
+			"impervious": 15,
+			"inaccessible": 35,
+			"scale": 16,
+			"shape": "islands"
+		}
+	}
+}

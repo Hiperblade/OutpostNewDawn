@@ -1,0 +1,9 @@
+{
+  "name": "outpost-new-dawn",
+  "private": true,
+  "type": "module",
+  "description": "Solo per lo sviluppo: il gioco non ha dipendenze.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

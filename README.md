@@ -9,6 +9,7 @@ JavaScript puro con moduli ES, senza compilazione e senza librerie esterne. Il c
 ```
 index.html            il gioco
 core/                 le regole del gioco, senza browser (ADR 0004); progetto in docs/core/
+  data/               caricamento e controllo dei dati di data/
   game/               la Partita: avanzaTurno e comandi
   turn/               i passi del turno
   map/                sito e mappa orbitale, caselle, risorse, piazzamento
@@ -50,7 +51,7 @@ images/
 sound/
   music/
   effects/
-tests/                stessa struttura di core/
+tests/                stessa struttura di core/ e ui/; helpers/ per leggere i file nei test
 ```
 
 Nomi di file e cartelle in inglese e minuscolo.

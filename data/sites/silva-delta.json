@@ -1,0 +1,18 @@
+{
+	"id": "silva-delta",
+	"photo": "site_jungle_2.png",
+	"size": {
+		"x": 150,
+		"y": 300
+	},
+	"seed": 502,
+	"terrain": {
+		"surface": {
+			"rough": 15,
+			"impervious": 10,
+			"inaccessible": 30,
+			"scale": 14,
+			"shape": "islands"
+		}
+	}
+}
