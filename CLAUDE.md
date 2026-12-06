@@ -1,3 +1,7 @@
+## Convenzioni
+
+Il codice è in inglese: identificatori, file, chiavi e id nei dati, segnaposto dei testi. Documenti, glossario, commenti, nomi dei test e messaggi restano in italiano. See `docs/adr/0006-codice-in-inglese.md`.
+
 ## Agent skills
 
 ### Issue tracker

@@ -4,7 +4,7 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## Una sola strada per creare una partita
 
-- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `missioneLibera(scelte)`, senza presentazione né limite di turni.
+- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(choices)`, senza presentazione né limite di turni.
 - Il carico scelto fa parte della partita: "Ricomincia la partita" riparte con lo stesso carico, come con la stessa missione.
 
 ## File della missione

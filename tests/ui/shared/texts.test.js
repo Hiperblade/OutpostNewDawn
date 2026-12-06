@@ -30,7 +30,7 @@ test("ogni id dei dati ha un nome in data/texts/it", async () =>
 	assert.deepEqual(ids.filter((id) => !(id in names)), []);
 });
 
-test("i segnaposto possono avere lettere accentate, come negli esempi di docs/ui/ui.md", () =>
+test("un segnaposto con lettere accentate si riempie lo stesso", () =>
 {
 	useTexts({ names: { ironBar: "Barre di Ferro" }, descriptions: {}, messages: { missing: "Mancano {quantità} {materiale}" } });
 	assert.equal(getText("missing", { quantità: 2, materiale: "ironBar" }), "Mancano 2 Barre di Ferro");

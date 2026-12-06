@@ -1,17 +1,17 @@
 {
-	"id": "silva-rilievi",
-	"photo": "site_jungle_3.png",
+	"id": "ceres-fault",
+	"photo": "site_asteroid_2.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 503,
+	"seed": 202,
 	"terrain": {
 		"surface": {
 			"rough": 25,
-			"impervious": 30,
+			"impervious": 20,
 			"inaccessible": 15,
-			"scale": 14,
+			"scale": 16,
 			"shape": "ridges"
 		}
 	}

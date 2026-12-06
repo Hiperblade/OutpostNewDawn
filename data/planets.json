@@ -101,43 +101,43 @@
       "id": "ignis",
       "type": "volcanic",
       "image": "planet_volcanic.png",
-      "sites": ["ignis-caldera", "ignis-colate", "ignis-fumarole", "ignis-crateri", "ignis-lava"]
+      "sites": ["ignis-caldera", "ignis-lava-flows", "ignis-fumaroles", "ignis-craters", "ignis-lava"]
     },
     {
       "id": "ceres",
       "type": "asteroid",
       "image": "planet_asteroid.png",
-      "sites": ["ceres-cratere-maggiore", "ceres-faglia", "ceres-polo", "ceres-regolite", "ceres-massi"]
+      "sites": ["ceres-great-crater", "ceres-fault", "ceres-pole", "ceres-regolith", "ceres-boulders"]
     },
     {
       "id": "glacies",
       "type": "ice",
       "image": "planet_ice.png",
-      "sites": ["glacies-banchisa", "glacies-crepacci", "glacies-altopiano", "glacies-ghiacciaio", "glacies-geyser"]
+      "sites": ["glacies-pack-ice", "glacies-crevasses", "glacies-plateau", "glacies-glacier", "glacies-geysers"]
     },
     {
       "id": "arida",
       "type": "desert",
       "image": "planet_desert.png",
-      "sites": ["arida-dune", "arida-canyon", "arida-piana", "arida-oasi", "arida-erg"]
+      "sites": ["arida-dunes", "arida-canyon", "arida-plain", "arida-oasis", "arida-erg"]
     },
     {
       "id": "silva",
       "type": "jungle",
       "image": "planet_jungle.png",
-      "sites": ["silva-foresta", "silva-delta", "silva-rilievi", "silva-palude", "silva-radura"]
+      "sites": ["silva-forest", "silva-delta", "silva-hills", "silva-swamp", "silva-clearing"]
     },
     {
       "id": "saxum",
       "type": "rock",
       "image": "planet_rock.png",
-      "sites": ["saxum-mesa", "saxum-gola", "saxum-pendici", "saxum-falesie", "saxum-altopiano"]
+      "sites": ["saxum-mesa", "saxum-gorge", "saxum-slopes", "saxum-cliffs", "saxum-plateau"]
     },
     {
       "id": "lapis",
       "type": "stone",
       "image": "planet_stone.png",
-      "sites": ["lapis-pietraia", "lapis-conca", "lapis-cresta", "lapis-monoliti", "lapis-valle"]
+      "sites": ["lapis-scree", "lapis-hollow", "lapis-ridge", "lapis-monoliths", "lapis-valley"]
     }
   ]
 }

@@ -48,7 +48,7 @@ Lo Spazioporto dichiara il gruppo che apre:
 ## Lancio
 
 - Ogni Silos di Lancio attivo produce un lancio a turno, un flusso come le unità di controllo.
-- Lanciare vuol dire piazzare con `piazza(cosa, casella, "orbit")`. Il piazzamento consuma l'oggetto dalla Rimessa, il propellente e un lancio.
+- Lanciare vuol dire piazzare con `place(item, tile)`: satelliti e componenti hanno `placement.map: "orbit"`, quindi non serve lo strato. Il piazzamento consuma l'oggetto dalla Rimessa, il propellente e un lancio.
 - Il Modulo d'Atterraggio Automatizzato si piazza allo stesso modo, ma sul sito.
 - Gli edifici che si piazzano così dichiarano `"launch": true` in `placement`.
 
@@ -67,4 +67,4 @@ Lo Spazioporto dichiara il gruppo che apre:
 ## La navicella
 
 - **Componenti:** lo Spazioporto produce scafo e motori. Il carburante è una ricetta che usa il propellente. Ogni componente si lancia sul suo posto dello Scalo orbitale.
-- **`lanciaNavicella()`:** è valido solo se tutti i posti del gruppo sono pieni. È istantaneo: i posti si svuotano e la misura `shipsLaunched` sale di uno.
+- **`launchShip()`:** è valido solo se tutti i posti del gruppo sono pieni. È istantaneo: i posti si svuotano e la misura `shipsLaunched` sale di uno.

@@ -48,6 +48,6 @@ Se un giorno servisse un ritocco a mano, si aggiungerà al file un campo `overri
 ## Codice
 
 - **`editor/core`:** la logica propria dell'editor, pura e testata: la bozza con le sue modifiche, annulla e ripeti, gli indici.
-- **`editor/ui`:** le viste, con le stesse regole del gioco (`monta` e `aggiorna`).
+- **`editor/ui`:** le viste, con le stesse regole del gioco (`mount` e `update`).
 - Le regole del gioco restano in `core/`.
 - **Annulla e ripeti:** Ctrl+Z e Ctrl+Y, per missioni e campagne. Ogni modifica salva una copia della bozza.

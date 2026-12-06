@@ -7,7 +7,7 @@ Decisioni di progettazione; i termini sono nel [glossario](../../GLOSSARY.md), i
 Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rivelate, risorse ed edifici piazzati. Il generatore del sito (seme più parametri, regole dei siti giocabili) è descritto in [sites.md](../data/sites.md).
 
 - **Creazione**: dal file del sito (o dal seme) e dall'abbondanza del tipo di pianeta si decidono subito i tre strati e tutte le risorse. Nulla si estrae a caso durante la partita.
-- **Piazzamento**: un solo controllo, usato sia per l'anteprima sia per il comando, che restituisce `ok` oppure `{ motivo, dati }`. Controlla:
+- **Piazzamento**: un solo controllo, usato sia per l'anteprima sia per il comando, che restituisce `ok` oppure `{ reason, data }`. Controlla:
   - punto di piazzamento: la risorsa richiesta (`requires`) è lì;
   - ogni parte: dentro il sito, casella rivelata, nessun edificio né risorsa nel suo strato;
   - parti nello strato più alto: casella spianata, se `levelGround` (vero se non indicato);
@@ -29,4 +29,4 @@ I robot di cantiere al lavoro: tipo, casella, strato, avanzamento. Non sono edif
 | RoboMiner | giacimento, con lo studio di estrazione | piazza subito la miniera | si consuma |
 | Robot Esploratore | punto di interesse non esplorato | viaggia, esplora 3 turni, torna | al rientro; torna disponibile |
 
-La demolizione è un comando della Partita (`demolisci`) che usa una Ruspa. Quanti robot sono disponibili lo dicono le Rimesse; l'usura il deterioramento dei robot.
+La demolizione è un comando della Partita (`demolish`) che usa una Ruspa. Quanti robot sono disponibili lo dicono le Rimesse; l'usura il deterioramento dei robot.

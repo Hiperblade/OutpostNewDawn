@@ -1,17 +1,17 @@
 {
-	"id": "lapis-cresta",
-	"photo": "site_stone_3.png",
+	"id": "silva-hills",
+	"photo": "site_jungle_3.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 703,
+	"seed": 503,
 	"terrain": {
 		"surface": {
 			"rough": 25,
-			"impervious": 25,
+			"impervious": 30,
 			"inaccessible": 15,
-			"scale": 20,
+			"scale": 14,
 			"shape": "ridges"
 		}
 	}

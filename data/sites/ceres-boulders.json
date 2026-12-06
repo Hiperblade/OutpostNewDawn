@@ -1,17 +1,17 @@
 {
-	"id": "lapis-pietraia",
-	"photo": "site_stone_1.png",
+	"id": "ceres-boulders",
+	"photo": "site_asteroid_5.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 701,
+	"seed": 205,
 	"terrain": {
 		"surface": {
-			"rough": 35,
+			"rough": 30,
 			"impervious": 30,
 			"inaccessible": 10,
-			"scale": 6,
+			"scale": 5,
 			"shape": "patches"
 		}
 	}

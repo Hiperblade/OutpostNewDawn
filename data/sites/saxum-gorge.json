@@ -1,17 +1,17 @@
 {
-	"id": "glacies-crepacci",
-	"photo": "site_ice_2.png",
+	"id": "saxum-gorge",
+	"photo": "site_rock_2.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 302,
+	"seed": 602,
 	"terrain": {
 		"surface": {
 			"rough": 25,
 			"impervious": 25,
 			"inaccessible": 20,
-			"scale": 10,
+			"scale": 14,
 			"shape": "ridges"
 		}
 	}

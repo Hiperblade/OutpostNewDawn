@@ -17,13 +17,13 @@ Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [gloss
 ## Viste
 
 - DOM puro, niente jQuery né framework.
-- Ogni vista è un modulo: `monta(elemento, contesto)` → `{ aggiorna(vista), smonta() }`. L'HTML di un pannello lo crea la sua vista; `index.html` resta quasi vuoto.
+- Ogni vista è un modulo: `mount(element, context)` → `{ update(view), unmount() }`. L'HTML di un pannello lo crea la sua vista; `index.html` resta quasi vuoto.
 - Un solo flusso:
   1. l'utente agisce;
-  2. `ui/game` chiama un comando della Partita (o `avanzaTurno()`);
+  2. `ui/game` chiama un comando della Partita (o `advanceTurn()`);
   3. riceve stato, previsione e resoconto;
-  4. calcola la **vista della partita**, cioè i dati pronti da mostrare;
-  5. la passa a `aggiorna` di tutte le viste.
+  4. calcola la **vista della partita** (`gameView`), cioè i dati pronti da mostrare;
+  5. la passa a `update` di tutte le viste.
 - Le viste non parlano fra loro e non chiamano il core: mandano a `ui/game` solo intenzioni ("piazza X qui", "sposta questo studio in cima").
 
 ## Mappa isometrica
@@ -38,7 +38,7 @@ La stessa mappa disegna il sito e la mappa orbitale.
 
 ## Testi
 
-- `getText(id, dati)`: una sola funzione. Legge i modelli in `data/texts/it/*.json` e riempie i segnaposto con `dati`, per esempio `"Mancano {quantità} {materiale}"`.
+- `getText(id, values)`: una sola funzione. Legge i modelli in `data/texts/it/*.json` e riempie i segnaposto con `values`, per esempio `"Mancano {amount} {material}"`. I nomi dei segnaposto sono in inglese, come il codice che li riempie.
 - Quando un dato è un id del gioco (materiale, edificio, studio), al suo posto va il nome tradotto.
 - I fatti del core (motivi dei comandi, voci del resoconto) hanno come id il loro tipo, quindi passano dalla stessa funzione.
 - Un test controlla che ogni tipo di fatto e ogni id dei dati abbiano un testo.
@@ -105,7 +105,7 @@ Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle s
 3. **Carico**.
 
 - Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
-- Le scelte diventano una missione nel core, con `missioneLibera(scelte)`, una funzione pura in `core/mission`.
+- Le scelte diventano una missione nel core, con `freeGameMission(choices)`, una funzione pura in `core/mission`.
 
 ### Carico
 
@@ -123,7 +123,7 @@ Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle s
 
 ### Fine della partita
 
-- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continuaDopoVittoria`), Prossima missione (nelle campagne), Menù.
+- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continueAfterVictory`), Prossima missione (nelle campagne), Menù.
 - **Sconfitta:** finestra con il motivo e due scelte: Ricomincia la partita e Menù. Il salvataggio automatico l'ha già cancellato il core.
 
 ## Schermata di gioco
@@ -155,7 +155,7 @@ Disposizione di OutpostTLH:
 
 ### Piazzamento
 
-- Sopra la mappa si vede l'anteprima di tutte le parti: verde dove si può, rossa dove no, con il motivo dato da `puòPiazzare`. Un clic piazza; Esc o il tasto destro annullano.
+- Sopra la mappa si vede l'anteprima di tutte le parti: verde dove si può, rossa dove no, con il motivo dato da `canPlace`. Un clic piazza; Esc o il tasto destro annullano.
 - Gli edifici escono dalla modalità dopo un piazzamento. Condotti e robot restano in modalità finché non si annulla.
 - I condotti si tracciano trascinando, in linea retta.
 
