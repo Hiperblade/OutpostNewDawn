@@ -6,7 +6,7 @@ Nel codice la Partita è `Game`; i nomi dei comandi sono in inglese ([ADR 0006](
 
 ## La Partita
 
-Il solo punto d'ingresso al core per l'interfaccia e per i test.
+Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia importa dal core solo `core/game/game.js` e il caricamento dei dati (`core/data/load.js`); un test lo controlla. Oltre a `createGame`, `game.js` esporta il vocabolario del sito che anche l'interfaccia usa: `LAYERS`, `LEVELING`, `morphology` e l'esito `OK`.
 
 - `advanceTurn()` gioca il turno ([turn.md](turn.md)) e restituisce il resoconto.
 - Comandi:
@@ -48,7 +48,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `seed` è il seme della partita; quello del sito sta nel file del sito scelto dalla missione. Senza `cargo` vale quello della missione. La partita parte dal turno 0, prima dell'atterraggio |
+| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `storage` arriva con i salvataggi. `seed` è il seme della partita; quello del sito sta nel file del sito scelto dalla missione. Senza `cargo` vale quello della missione. La partita parte dal turno 0, prima dell'atterraggio |
 | `loadGame(name, { data, storage })` | `Game` oppure `{ reason, data }` | dal menù iniziale, senza una partita aperta |
 | `listSaves(storage)` | elenco di `{ name, turn, mission }` | i 5 slot manuali e il salvataggio automatico |
 | `deleteSave(storage, name)` | `ok` | |
@@ -67,6 +67,9 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingItem()` | prima dell'atterraggio `{ item, layer }`, ciò che si piazza (il Modulo d'Atterraggio); dopo `null` |
 | `getNetwork()` | per ogni edificio con condotti `{ connected, sides }` ([map.md](map.md), "Condotti") |
 | `getAvailableRobots(type)` | quanti robot di quel tipo sono liberi |
+| `getParts(item, tile, layer)` | le caselle di `item` messo in `tile`, `[{ x, y, layer, top }]` |
+| `getDeployments(item, tile)` | gli edifici che `item` dispiega se sta in `tile`, `[{ building, tile }]` |
+| `isRobot(item)` | se `item` è un robot di cantiere e non un edificio |
 | `getDetectedResources()` | i giacimenti rilevati dai satelliti, in tutti gli strati: `[{ type, layer, x, y }]` ([map.md](map.md)) |
 | `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |

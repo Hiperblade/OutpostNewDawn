@@ -6,23 +6,8 @@
 import { LEVELING, LAYERS } from "./site-generator.js";
 import { partsOf, deploymentsOf } from "./placement.js";
 import { revealTiles, discoverResources } from "./reveal.js";
-
-function addStock(state, materials)
-{
-	for(const [material, amount] of Object.entries(materials))
-	{
-		state.stock[material] = (state.stock[material] ?? 0) + amount;
-	}
-}
-
-/** Toglie i materiali dalle scorte: chi chiama ha già controllato che ci siano. */
-export function removeStock(state, materials)
-{
-	for(const [material, amount] of Object.entries(materials))
-	{
-		state.stock[material] -= amount;
-	}
-}
+import { tileIndex } from "./tiles.js";
+import { addStock, removeStock } from "../colony/stock.js";
 
 /** Un nuovo edificio, ancora cantiere, con l'integrità piena. */
 function addConstruction(state, data, item, tile, layer)
@@ -72,7 +57,7 @@ export function completeBuilding(state, data, building, addFact)
 		// Si spiana solo lo strato più alto, come chiede il piazzamento.
 		for(const part of partsOf(data, deployment.building, deployment.tile, building.layer).filter((part) => part.top))
 		{
-			layers[part.layer][part.x + part.y * size.x] = LEVELING.levelled;
+			layers[part.layer][tileIndex(size, part.x, part.y)] = LEVELING.levelled;
 		}
 		addConstruction(state, data, deployment.building, deployment.tile, building.layer);
 	}

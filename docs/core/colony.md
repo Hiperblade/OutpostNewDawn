@@ -48,3 +48,5 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `put(state, material, amount)` | | nel turno; il limite di capacità vale alla chiusura |
 | `capacity(state, space)` | la capacità di uno spazio o della scorta interna di un materiale | |
 | `settleStock(state)` | i materiali persi, per il resoconto | a fine turno: conserva fino alla capacità, azzera i flussi |
+| `addStock(state, materials)` / `removeStock(state, materials)` | | per ora le scorte sono solo `state.stock`, senza capacità: `core/colony/stock.js` |
+| `missingMaterials(stock, cost)` | i materiali che mancano, con la quantità; vuoto se c'è tutto | |

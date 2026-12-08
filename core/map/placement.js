@@ -7,6 +7,9 @@
 
 import { LAYERS, LEVELING, morphology } from "./site-generator.js";
 import { isRevealed } from "./reveal.js";
+import { tileIndex, tileKey } from "./tiles.js";
+import { missingMaterials } from "../colony/stock.js";
+import { isUnlocked } from "../research/research.js";
 
 export const OK = "ok";
 
@@ -28,14 +31,6 @@ export function deploymentsOf(data, item, tile)
 {
 	return (data.buildings[item].lifecycle?.deploys ?? [])
 		.map((entry) => ({ building: entry.building, tile: { x: tile.x + entry.dx, y: tile.y + entry.dy } }));
-}
-
-/** I materiali di `cost` che mancano in `stock`, con la quantità mancante; vuoto se c'è tutto. */
-export function missingMaterials(stock, cost)
-{
-	return Object.fromEntries(Object.entries(cost)
-		.map(([material, amount]) => [material, amount - (stock[material] ?? 0)])
-		.filter(([, lack]) => lack > 0));
 }
 
 /**
@@ -64,12 +59,12 @@ export function landingProblem(state, data, item)
 /** Le caselle del sito su cui stanno edifici e robot al lavoro, per strato. */
 export function occupiedTiles(state, data)
 {
-	const occupied = new Set(state.robots.map((robot) => `${robot.layer}:${robot.x}:${robot.y}`));
+	const occupied = new Set(state.robots.map((robot) => tileKey(robot.layer, robot.x, robot.y)));
 	for(const building of state.buildings)
 	{
 		for(const part of partsOf(data, building.building, building, building.layer))
 		{
-			occupied.add(`${part.layer}:${part.x}:${part.y}`);
+			occupied.add(tileKey(part.layer, part.x, part.y));
 		}
 	}
 	return occupied;
@@ -91,7 +86,7 @@ export function freeTileProblem(state, occupied, part, hidden = false)
 	{
 		return { reason: "notRevealed", data: where };
 	}
-	if(occupied.has(`${part.layer}:${part.x}:${part.y}`))
+	if(occupied.has(tileKey(part.layer, part.x, part.y)))
 	{
 		return { reason: "occupied", data: where };
 	}
@@ -116,7 +111,7 @@ function tileProblem(state, occupied, part, { levelled, hidden })
 	}
 	const { size, layers } = state.site;
 	const where = { x: part.x, y: part.y, layer: part.layer };
-	const leveling = layers[part.layer][part.x + part.y * size.x];
+	const leveling = layers[part.layer][tileIndex(size, part.x, part.y)];
 	if(morphology(leveling) === "inaccessible")
 	{
 		return { reason: "inaccessible", data: where };
@@ -128,12 +123,6 @@ function tileProblem(state, occupied, part, { levelled, hidden })
 	return null;
 }
 
-/** Se uno studio completato sblocca l'edificio. */
-function isUnlocked(state, data, item)
-{
-	return state.studies.completed.some((study) => data.studies[study].unlocks.buildings.includes(item));
-}
-
 /** I problemi che non dipendono dalle caselle: disponibilità, strato, limite, costo. */
 function itemProblem(state, data, item, layer)
 {
@@ -143,7 +132,7 @@ function itemProblem(state, data, item, layer)
 		return { reason: "unknownItem", data: { item } };
 	}
 	// Mai ciò che si dispiega; il resto se è sempre disponibile o lo sblocca uno studio completato.
-	if(building.deployedOnly || !(building.alwaysAvailable || isUnlocked(state, data, item)))
+	if(building.deployedOnly || !(building.alwaysAvailable || isUnlocked(state, data, "building", item)))
 	{
 		return { reason: "notAvailable", data: { item } };
 	}

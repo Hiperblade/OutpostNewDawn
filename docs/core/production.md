@@ -63,5 +63,5 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Note |
 |---|---|
-| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca; registra nel resoconto tutti i motivi di chi non lavora |
+| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca; registra nel resoconto tutti i motivi di chi non lavora. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep` |
 | `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni. Per ora solo gli scollegati: ognuno perde `rules.maintenance.disconnectedDamage` di integrità su `maxIntegrity`, con il fatto `disconnected` |

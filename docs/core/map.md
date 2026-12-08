@@ -60,13 +60,16 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `previewPlacement(state, data, item, tile, layer)` | `[{ x, y, layer, problem }]` | ogni casella dell'edificio e di quelli che dispiega, con il suo problema o `null` |
 | `placeItem(state, data, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement`; paga il costo di piazzamento. Con `deliversCargo` scendono anche i RoboWorker del carico |
 | `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`, `opensSlots` |
-| `removeBuilding(state, building)` | | tutte le parti insieme |
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora, `[{ x, y }]` | il quadrato intorno a `center`, dentro il sito |
 | `discoverResources(state, data, tiles, layer, addFact)` | | le scoperte delle risorse sulle caselle appena rivelate |
 | `isRevealed(state, x, y, layer)` | sì/no | la superficie sempre |
 | `detectedResources(state, data)` | `[{ type, layer, x, y }]` | i giacimenti rilevati dai satelliti, in tutti gli strati |
 | `revealedResources(state)` | `[{ type, layer, x, y }]` | le risorse sulle caselle rivelate del sottosuolo e della profondità |
-| `tileAt(state, tile, layer)` | `{ leveling, revealed, resource, building }` | |
+| `tileIndex(size, x, y)` / `tileKey(layer, x, y)` | l'indice della casella negli array di uno strato / la chiave della casella in uno strato | `core/map/tiles.js`: l'unico posto che sa come si indirizza una casella |
+| `freeTileProblem(state, occupied, part, hidden)` | il problema di una casella comune a edifici e robot (fuori dal sito, nascosta, occupata, risorsa), o `null` | `hidden`: la casella può essere nascosta |
+| `occupiedTiles(state, data)` | le chiavi delle caselle occupate da edifici e robot | |
+| `landingProblem(state, data, item)` | `{ reason: "notLanded" }` per ciò che non atterra, prima dell'atterraggio; o `null` | |
+| `deploymentsOf(data, item, tile)` | `[{ building, tile }]` | gli edifici dispiegati da `item` in `tile` |
 | `networkOf(state, data)` | `{ [id]: { connected, sides } }` | per ogni edificio con condotti: se è collegato a un Headquarter e i lati collegati, nell'ordine n, e, s, w |
 | `morphology(leveling)` | `levelled`, `clear`, `rough`, `impervious` o `inaccessible` | la fascia di una spianatura (GLOSSARY.md) |
 | `landingItem(state, data)` | `{ item, layer }` oppure `null` | prima dell'atterraggio, l'edificio sempre disponibile con `deliversCargo` |
@@ -74,13 +77,15 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 ### core/buildings
 
+Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damageBuilding` in `core/map/lifecycle.js`.
+
 | Funzione | Restituisce |
 |---|---|
 | `selectBuildings(state, selector)` | gli edifici che rispettano il selettore |
-| `partsOf(data, item, tile)` | le caselle e gli strati occupati dalle parti |
+| `partsOf(data, item, tile, layer)` | le caselle occupate dalle parti, `[{ x, y, layer, top }]`; `layer` è lo strato della parte più alta |
 | `buildingStatus(state, building)` | `construction`, `active`, `stopped`, `idle` o `disconnected` |
 | `capacityOf(data, building)` | la capacità per spazio o per materiale |
-| `damageBuilding(state, data, building, amount, addFact)` | se l'edificio è stato distrutto: a integrità 0 sparisce, con il fatto `buildingDestroyed`; un edificio indistruttibile non si danneggia |
+| `damageBuilding(state, data, building, amount, addFact)` | se l'edificio è stato distrutto: a integrità 0 sparisce, tutte le parti insieme, con il fatto `buildingDestroyed`; un edificio indistruttibile non si danneggia |
 
 ### core/robots
 

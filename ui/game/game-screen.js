@@ -7,11 +7,11 @@
 
 import { buildGameView } from "./game-view.js";
 import { intentForKey, toolForKey, layerForKey } from "./keys.js";
-import { LAYERS } from "../../core/map/site-generator.js";
+import { LAYERS } from "../shared/layers.js";
 import * as mapView from "../isometric/map-view.js";
 import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
-import * as toolbar from "../shared/toolbar.js";
+import * as toolbar from "./toolbar.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */

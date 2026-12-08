@@ -7,16 +7,21 @@
 
 import { generateSite } from "../map/site-generator.js";
 import { landingZones } from "../map/landing-zones.js";
-import { checkPlacement, previewPlacement, landingItem, OK } from "../map/placement.js";
+import { checkPlacement, previewPlacement, landingItem, partsOf, deploymentsOf, OK } from "../map/placement.js";
 import { placeItem } from "../map/lifecycle.js";
 import { networkOf } from "../map/network.js";
 import { detectedResources, revealedResources } from "../map/reveal.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots } from "../robots/robots.js";
-
-const BUILDING_PLACER = { check: checkPlacement, preview: previewPlacement, place: placeItem };
-const ROBOT_PLACER = { check: checkRobot, preview: previewRobot, place: placeRobot };
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
+
+/** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
+export { LAYERS, LEVELING, morphology } from "../map/site-generator.js";
+export { OK } from "../map/placement.js";
+
+/** Chi controlla, mostra e piazza: gli edifici o i robot di cantiere. */
+const BUILDING_PLACER = { check: checkPlacement, preview: previewPlacement, place: placeItem };
+const ROBOT_PLACER = { check: checkRobot, preview: previewRobot, place: placeRobot };
 
 /**
  * @param {{ mission: object, cargo?: Record<string, number>, data: object, seed: number }} options
@@ -141,6 +146,24 @@ class Game
 	getLandingItem()
 	{
 		return landingItem(this.#state, this.#data);
+	}
+
+	/** Le caselle di `item` messo in `tile`: { x, y, layer, top } per ogni parte. */
+	getParts(item, tile, layer)
+	{
+		return partsOf(this.#data, item, tile, layer);
+	}
+
+	/** Gli edifici che `item` dispiega se sta in `tile`: { building, tile } per ciascuno. */
+	getDeployments(item, tile)
+	{
+		return deploymentsOf(this.#data, item, tile);
+	}
+
+	/** Se `item` è un robot di cantiere e non un edificio. */
+	isRobot(item)
+	{
+		return isRobot(this.#data, item);
 	}
 
 	/** Quanti robot di quel tipo sono liberi. */

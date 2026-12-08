@@ -97,7 +97,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | Funzione | Restituisce | Note |
 |---|---|---|
 | `studyStatus(state, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti |
-| `isUnlocked(state, kind, id)` | sì/no | `kind` è `building` o `recipe`; tiene conto delle rimozioni della missione |
+| `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
 | `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 
 L'avanzamento della coda sta in `workStep` ([production.md](production.md)).

@@ -9,7 +9,7 @@ Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [gloss
 | `ui/app.js` | ingresso: caricamento, passaggio fra schermate |
 | `ui/start/` | menù iniziale, missioni, campagne, partita libera |
 | `ui/cargo/` | il Carico iniziale (lo usa anche l'editor) |
-| `ui/game/` | la schermata di gioco: tiene la Partita e collega le viste |
+| `ui/game/` | la schermata di gioco: tiene la Partita e collega le viste; la barra degli strumenti |
 | `ui/isometric/` | la mappa (sito e mappa orbitale), la minimappa |
 | `ui/reports/` | report, pannello degli studi, pannello della produzione |
 | `ui/shared/` | dialoghi, Barra della colonia, avvisi, testi, immagini, suoni, albero degli studi |
@@ -31,8 +31,8 @@ Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [gloss
 Un canvas, in tre parti:
 
 - **coordinate**: casella ↔ pixel, telecamera, zoom. Matematica pura, testata.
-- **disegno**: riceve la vista e la telecamera e disegna, senza decidere niente.
-- **input**: trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
+- **disegno** (`map-drawing.js`): riceve la vista e la telecamera e disegna, senza decidere niente. Anche le immagini del terreno arrivano pronte nella vista.
+- **input** (`map-view.js`): trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
 
 La stessa mappa disegna il sito e la mappa orbitale.
 
@@ -213,8 +213,8 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
 | `ui/game` | `buildGameView(game, data, { layer, hover, tool, lineStart })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
-| `ui/game` | `layerForKey(key, current)` / `stepLayer(layer, step)` / `LAYER_KEYS` | lo strato scelto con un tasto, o `undefined` / lo strato `step` più giù (più su se negativo) / i tasti degli strati, dalla superficie in giù |
-| `ui/shared` | `STEP_BUTTONS` | i pulsanti Su e Giù: di quanto cambiano lo strato, testo e immagini |
+| `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
+| `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
 | `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
 | `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |

@@ -4,7 +4,7 @@
  * che lavorano nello strato che si guarda; prima dell'atterraggio nessuno.
  */
 
-import { TOOLS, BUTTON_BASES, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, interfaceImage } from "../shared/tools.js";
 
 /**
  * @param {HTMLElement} element

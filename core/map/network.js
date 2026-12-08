@@ -7,6 +7,7 @@
  */
 
 import { partsOf } from "./placement.js";
+import { tileKey } from "./tiles.js";
 
 const SIDES = [
 	{ side: "n", dx: 1, dy: 0, opposite: "s" },
@@ -15,7 +16,6 @@ const SIDES = [
 	{ side: "w", dx: 0, dy: -1, opposite: "e" }
 ];
 
-const cellKey = (layer, x, y) => `${layer}:${x}:${y}`;
 
 /**
  * Per ogni edificio: se è collegato a un Headquarter e quali lati sono collegati, nell'ordine n, e, s, w.
@@ -30,7 +30,7 @@ export function networkOf(state, data)
 	{
 		for(const part of partsOf(data, building.building, building, building.layer))
 		{
-			byCell.set(cellKey(part.layer, part.x, part.y), building);
+			byCell.set(tileKey(part.layer, part.x, part.y), building);
 		}
 	}
 
@@ -45,7 +45,7 @@ export function networkOf(state, data)
 		{
 			for(const { side, dx, dy, opposite } of SIDES)
 			{
-				const other = byCell.get(cellKey(part.layer, part.x + dx, part.y + dy));
+				const other = byCell.get(tileKey(part.layer, part.x + dx, part.y + dy));
 				if(other && other !== building && ports.includes(side) && (data.buildings[other.building].network.ports ?? "").includes(opposite))
 				{
 					sides.get(building.id).add(side);

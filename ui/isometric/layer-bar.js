@@ -3,9 +3,8 @@
  * e Profondità, dove andrà la minimappa; a destra della mappa Su e Giù. L'Orbita arriva con la mappa orbitale.
  */
 
-import { LAYERS } from "../../core/map/site-generator.js";
-import { LAYER_KEYS, stepLayer } from "../game/keys.js";
-import { STEP_BUTTONS, interfaceImage } from "../shared/tools.js";
+import { LAYERS, LAYER_KEYS, STEP_BUTTONS, stepLayer } from "../shared/layers.js";
+import { interfaceImage } from "../shared/tools.js";
 
 /**
  * @param {HTMLElement} element
@@ -29,7 +28,7 @@ export function mount(element, context)
 
 	const steps = document.createElement("div");
 	steps.className = "layer-steps";
-	const stepButtons = Object.entries(STEP_BUTTONS).map(([direction, { step, text, images }]) =>
+	const stepButtons = Object.entries(STEP_BUTTONS).map(([, { step, text, images }]) =>
 	{
 		const button = document.createElement("button");
 		button.className = "layer-step";

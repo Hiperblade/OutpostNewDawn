@@ -3,22 +3,22 @@
  * da ciò che la Partita fa leggere. Le viste ricevono questo e nient'altro.
  */
 
-import { OK, partsOf, deploymentsOf } from "../../core/map/placement.js";
-import { isRobot } from "../../core/robots/robots.js";
-import { LAYERS } from "../../core/map/site-generator.js";
-import { buildingImage, robotImage, resourceImage } from "../shared/images.js";
+import { OK, LEVELING } from "../../core/game/game.js";
+import { LAYERS, stepLayer } from "../shared/layers.js";
+import { buildingImage, robotImage, resourceImage, terrainImage } from "../shared/images.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
-import { stepLayer } from "./keys.js";
 
 /**
- * Le immagini di un edificio, una per parte nello strato `shown`. Un cantiere ha l'immagine del cantiere
- * sulla parte di sopra; un condotto quella dei suoi lati collegati.
+ * Le immagini di un edificio, una per parte nello strato `shown`.
+ * @param {{ building: string, x: number, y: number, layer: string, construction?: object | null }} placed
+ *   l'edificio com'è nello stato, o come sarebbe piazzato: un cantiere ha l'immagine del cantiere sulla parte di sopra
+ * @param {string} [sides] i lati collegati: un condotto ha l'immagine della sua forma
  */
-function spritesOf(data, item, tile, layer, shown, { underConstruction = false, sides = "" } = {})
+function spritesOf(game, data, placed, shown, sides = "")
 {
-	const { placement, construction } = data.buildings[item];
-	return partsOf(data, item, tile, layer)
-		.map((part, index) => ({ part, image: underConstruction && part.top ? construction.image : placement.parts[index].image }))
+	const { placement, construction } = data.buildings[placed.building];
+	return game.getParts(placed.building, placed, placed.layer)
+		.map((part, index) => ({ part, image: placed.construction && part.top ? construction.image : placement.parts[index].image }))
 		.filter(({ part }) => part.layer === shown)
 		.map(({ part, image }) => ({ x: part.x, y: part.y, image: buildingImage(image, sides) }));
 }
@@ -51,18 +51,16 @@ function previewAt(game, data, { item, layer }, tile)
 {
 	const result = game.canPlace(item, tile, layer);
 	const tiles = game.previewPlacement(item, tile, layer).map((part) => ({ x: part.x, y: part.y, ok: !part.problem }));
-	if(isRobot(data, item))
+	const problem = result === OK ? null : result;
+	if(game.isRobot(item))
 	{
-		return { tiles, problem: result === OK ? null : result, sprites: [{ ...tile, image: robotImage(item) }] };
+		return { tiles, problem, sprites: [{ ...tile, image: robotImage(item) }] };
 	}
-	return {
-		tiles,
-		problem: result === OK ? null : result,
-		sprites: [
-			...spritesOf(data, item, tile, layer, layer),
-			...deploymentsOf(data, item, tile).flatMap((deployment) => spritesOf(data, deployment.building, deployment.tile, layer, layer))
-		]
-	};
+	const placed = [
+		{ building: item, ...tile, layer },
+		...game.getDeployments(item, tile).map((deployment) => ({ building: deployment.building, ...deployment.tile, layer }))
+	];
+	return { tiles, problem, sprites: placed.flatMap((each) => spritesOf(game, data, each, layer)) };
 }
 
 /** L'anteprima di una linea di condotti: una casella per elemento, il primo motivo. */
@@ -123,6 +121,8 @@ export function buildGameView(game, data, pointer = {})
 			layer,
 			size: state.site.size,
 			cells: state.site.layers[layer],
+			// L'immagine del terreno per ogni valore di spianatura delle caselle.
+			terrainImages: Array.from({ length: LEVELING.inaccessible + 1 }, (_, leveling) => terrainImage(planet.type, layer, leveling)),
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
 			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
 		},
@@ -132,13 +132,12 @@ export function buildGameView(game, data, pointer = {})
 			.map((resource) => ({ x: resource.x, y: resource.y, image: resourceImage(data.resources[resource.type].image) })),
 		buildings: state.buildings.flatMap((building) =>
 		{
-			const underConstruction = Boolean(building.construction);
 			const link = network[building.id];
-			return spritesOf(data, building.building, building, building.layer, layer, { underConstruction, sides: link?.sides })
+			return spritesOf(game, data, building, layer, link?.sides)
 				.map((sprite) => ({
 					id: building.id,
 					...sprite,
-					site: underConstruction,
+					site: Boolean(building.construction),
 					disconnected: link ? !link.connected : false,
 					...passageOf(data, building, layer)
 				}));

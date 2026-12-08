@@ -9,8 +9,8 @@
  * - un cantiere scollegato non lavora.
  */
 
-import { completeBuilding, removeStock } from "../map/lifecycle.js";
-import { missingMaterials } from "../map/placement.js";
+import { completeBuilding } from "../map/lifecycle.js";
+import { removeStock, missingMaterials } from "../colony/stock.js";
 import { networkOf } from "../map/network.js";
 
 /** Quanto di un costo per turno si è pagato dopo `points` punti. */

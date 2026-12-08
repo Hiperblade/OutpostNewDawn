@@ -6,8 +6,9 @@
  * Più un piccolo elenco fisso per l'interfaccia. Non c'è un elenco scritto a mano.
  */
 
-import { LAYERS, LEVELING, morphology } from "../../core/map/site-generator.js";
-import { TOOLS, BUTTON_BASES, STEP_BUTTONS, interfaceImage } from "./tools.js";
+import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
+import { TOOLS, BUTTON_BASES, interfaceImage } from "./tools.js";
+import { STEP_BUTTONS } from "./layers.js";
 
 /**
  * L'immagine di una casella: tipo di pianeta, strato e spianatura (il numero di core/map, LEVELING).
@@ -18,17 +19,25 @@ export function terrainImage(planetType, layer, leveling)
 	return `images/planets/terrains/terrain_${planetType}_${layer}_${morphology(leveling)}.png`;
 }
 
+/** I file di un'immagine scritta nei dati: uno solo, o tutte le varianti ({ default, ns, ew }, come i condotti). */
+const imageFiles = (image) => (typeof image === "string" ? [image] : Object.values(image ?? {}));
+
 /**
  * L'immagine di un edificio o di un cantiere, dal nome scritto nei dati (docs/data/buildings.md).
- * Un'immagine con varianti ({ default, ns, ew }, come i condotti) usa quella dei lati collegati, se c'è,
- * altrimenti quella di base.
+ * Un'immagine con varianti ({ default, ns, ew }, come i condotti) usa la prima variante che comprende
+ * tutti i lati collegati: la fine di una linea nord-sud ha l'immagine `ns`. Altrimenti quella di base.
  * @param {string | Record<string, string>} image
  * @param {string} [sides] i lati collegati, nell'ordine n, e, s, w
  * @returns {string}
  */
 export function buildingImage(image, sides = "")
 {
-	return `images/buildings/${typeof image === "string" ? image : image[sides] ?? image.default}`;
+	if(typeof image === "string")
+	{
+		return `images/buildings/${image}`;
+	}
+	const variant = sides && Object.keys(image).find((name) => name !== "default" && [...sides].every((side) => name.includes(side)));
+	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
 /** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
@@ -61,9 +70,7 @@ export function imageList(data)
 	const paths = new Set(INTERFACE_IMAGES.map(interfaceImage));
 	const add = (folder, image) =>
 	{
-		// Un'immagine può avere varianti, come i condotti: { default, ns, ew }.
-		const files = typeof image === "string" ? [image] : Object.values(image ?? {});
-		files.forEach((file) => paths.add(`images/${folder}/${file}`));
+		imageFiles(image).forEach((file) => paths.add(`images/${folder}/${file}`));
 	};
 
 	for(const building of Object.values(data.buildings))

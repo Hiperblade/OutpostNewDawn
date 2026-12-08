@@ -56,6 +56,9 @@ test("l'immagine di un condotto è la variante dei suoi lati collegati, se c'è;
 {
 	const image = { ns: "pipe_ns.gif", ew: "pipe_ew.gif", default: "pipe_nesw.gif" };
 	assert.equal(buildingImage(image, "ns"), "images/buildings/pipe_ns.gif");
+	assert.equal(buildingImage(image, "n"), "images/buildings/pipe_ns.gif", "la fine di una linea nord-sud");
+	assert.equal(buildingImage(image, "w"), "images/buildings/pipe_ew.gif", "la fine di una linea est-ovest");
+	assert.equal(buildingImage(image, "ne"), "images/buildings/pipe_nesw.gif", "un angolo non ha un'immagine sua");
 	assert.equal(buildingImage(image, "nes"), "images/buildings/pipe_nesw.gif");
 	assert.equal(buildingImage(image), "images/buildings/pipe_nesw.gif");
 	assert.equal(buildingImage("module.gif", "ns"), "images/buildings/module.gif");

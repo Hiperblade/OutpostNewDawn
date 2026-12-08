@@ -1,21 +1,14 @@
 /**
  * La tastiera (docs/ui/ui.md, "Tastiera"): una tabella per i comandi della Partita; i tasti degli strumenti
- * stanno con gli strumenti (ui/shared/tools.js).
+ * stanno con gli strumenti (ui/shared/tools.js), quelli degli strati con gli strati (ui/shared/layers.js).
  */
 
 import { TOOLS } from "../shared/tools.js";
-import { LAYERS } from "../../core/map/site-generator.js";
+import { LAYERS, LAYER_KEYS, STEP_BUTTONS, stepLayer } from "../shared/layers.js";
 
 export const KEYS = {
 	advanceTurn: "Enter"
 };
-
-/** I tasti degli strati, in ordine dalla superficie in giù; Su e Giù salgono e scendono di uno. */
-export const LAYER_KEYS = ["1", "2", "3"];
-const LAYER_STEP_KEYS = { PageUp: -1, PageDown: 1 };
-
-/** Lo strato `step` sotto `layer` (sopra se negativo), o undefined oltre gli estremi. */
-export const stepLayer = (layer, step) => LAYERS[LAYERS.indexOf(layer) + step];
 
 /** Esc annulla lo strumento. */
 export const CANCEL_KEY = "Escape";
@@ -56,6 +49,6 @@ export function layerForKey(key, current)
 	{
 		return LAYERS[index];
 	}
-	const step = LAYER_STEP_KEYS[key];
-	return step ? stepLayer(current, step) : undefined;
+	const button = Object.values(STEP_BUTTONS).find((each) => each.key === key);
+	return button ? stepLayer(current, button.step) : undefined;
 }

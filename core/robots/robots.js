@@ -8,6 +8,7 @@
 
 import { OK, freeTileProblem, occupiedTiles, landingProblem } from "../map/placement.js";
 import { LEVELING } from "../map/site-generator.js";
+import { tileIndex } from "../map/tiles.js";
 
 /** I robot che si sanno già usare. */
 const WORKING_ROBOTS = ["dozer"];
@@ -46,7 +47,7 @@ export function checkRobot(state, data, item, tile, layer)
 	{
 		return problem;
 	}
-	if(state.site.layers[layer][tile.x + tile.y * state.site.size.x] === LEVELING.levelled)
+	if(state.site.layers[layer][tileIndex(state.site.size, tile.x, tile.y)] === LEVELING.levelled)
 	{
 		return { reason: "alreadyLevelled", data: where };
 	}
@@ -72,7 +73,7 @@ export function robotsStep(state, context)
 	const { size, layers } = state.site;
 	for(const robot of state.robots.filter((each) => each.type === "dozer"))
 	{
-		const index = robot.x + robot.y * size.x;
+		const index = tileIndex(size, robot.x, robot.y);
 		layers[robot.layer][index] = Math.max(LEVELING.levelled, layers[robot.layer][index] - 1);
 		if(layers[robot.layer][index] === LEVELING.levelled)
 		{

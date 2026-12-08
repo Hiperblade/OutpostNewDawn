@@ -5,11 +5,12 @@
 
 import { addDiscovery } from "../research/research.js";
 import { LAYERS } from "./site-generator.js";
+import { tileIndex } from "./tiles.js";
 
 /** Se la casella è rivelata: la superficie sempre, sottosuolo e profondità solo le caselle elencate. */
 export function isRevealed(state, x, y, layer)
 {
-	return layer === LAYERS[0] || state.site.revealed[layer].includes(x + y * state.site.size.x);
+	return layer === LAYERS[0] || state.site.revealed[layer].includes(tileIndex(state.site.size, x, y));
 }
 
 /**
@@ -44,7 +45,7 @@ export function revealTiles(state, center, radius, layer)
 	{
 		for(let x = Math.max(0, center.x - radius); x <= Math.min(size.x - 1, center.x + radius); x++)
 		{
-			const index = x + y * size.x;
+			const index = tileIndex(size, x, y);
 			if(!revealed[layer].includes(index))
 			{
 				revealed[layer].push(index);
