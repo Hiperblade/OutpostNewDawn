@@ -6,6 +6,7 @@ import { buildGameView } from "../../../ui/game/game-view.js";
 import { KEYS, intentForKey } from "../../../ui/game/keys.js";
 import { COMMANDS } from "../../../ui/game/game-screen.js";
 import { readData } from "../../helpers/files.js";
+import { landedGame, clearRow, offset } from "../../helpers/game.js";
 
 const data = await loadData(readData);
 const mission = await readData("missions/trial");
@@ -56,7 +57,7 @@ test("ogni comando che l'interfaccia può mandare, tasti compresi, è un comando
 test("prima dell'atterraggio la mappa è in modalità di piazzamento del Modulo d'Atterraggio, senza anteprima finché il puntatore non è sul sito", () =>
 {
 	const view = buildGameView(newGame(), data);
-	assert.deepEqual(view.placement, { item: "landingModule", layer: "surface", preview: null });
+	assert.deepEqual(view.placement, { item: "landingModule", layer: "surface", mode: "single", preview: null });
 	assert.deepEqual(view.buildings, []);
 });
 
@@ -85,10 +86,68 @@ test("il clic sulla casella buona piazza il Modulo: la vista mostra il cantiere 
 	const view = buildGameView(game, data, { hover: center });
 	assert.equal(view.placement, null);
 	assert.deepEqual(view.landingZones, []);
-	assert.deepEqual(view.buildings, [{ id: 1, x: center.x, y: center.y, image: "images/buildings/landing_point.gif", site: true }]);
+	assert.deepEqual(view.buildings, [{ id: 1, x: center.x, y: center.y, image: "images/buildings/landing_point.gif", site: true, disconnected: false }]);
 
 	game.advanceTurn();
 	const built = buildGameView(game, data).buildings;
-	assert.deepEqual(built.find((b) => b.id === 1), { id: 1, x: center.x, y: center.y, image: "images/buildings/landing_module.gif", site: false });
+	assert.deepEqual(built.find((b) => b.id === 1), { id: 1, x: center.x, y: center.y, image: "images/buildings/landing_module.gif", site: false, disconnected: false });
 	assert.equal(built.length, 9);
+});
+
+/** Una partita atterrata, con il carico che porta le Ruspe. */
+function landedView()
+{
+	const { game, center } = landedGame({ mission, data });
+	return { game, center };
+}
+
+test("dopo l'atterraggio non c'è piazzamento finché non si sceglie uno strumento; i robot al lavoro si vedono", () =>
+{
+	const { game, center } = landedView();
+	assert.equal(buildGameView(game, data).placement, null);
+	const [tile] = clearRow(game, center, 1);
+	game.place("dozer", tile, "surface");
+	assert.deepEqual(buildGameView(game, data).robots, [{ x: tile.x, y: tile.y, image: "images/interface/RoboDozer.gif" }]);
+});
+
+test("con la Ruspa l'anteprima è la casella sotto il puntatore, verde o rossa con il motivo", () =>
+{
+	const { game, center } = landedView();
+	const [tile] = clearRow(game, center, 1);
+	const good = buildGameView(game, data, { tool: "dozer", hover: tile }).placement;
+	assert.equal(good.item, "dozer");
+	assert.equal(good.mode, "single");
+	assert.deepEqual(good.preview.tiles, [{ x: tile.x, y: tile.y, ok: true }]);
+	assert.deepEqual(good.preview.sprites, [{ x: tile.x, y: tile.y, image: "images/interface/RoboDozer.gif" }]);
+
+	const bad = buildGameView(game, data, { tool: "dozer", hover: center }).placement.preview;
+	assert.equal(bad.problem.reason, "occupied");
+});
+
+test("con il Condotto si traccia una linea retta lungo l'asse più lungo del trascinamento", () =>
+{
+	const { game, center } = landedView();
+	const from = offset(center, 20, 0);
+	const view = buildGameView(game, data, { tool: "pipeSurface", lineStart: from, hover: offset(from, 3, 1) }).placement;
+	assert.equal(view.mode, "line");
+	assert.deepEqual(view.preview.tiles.map(({ x, y }) => [x - from.x, y - from.y]), [[0, 0], [1, 0], [2, 0], [3, 0]]);
+
+	const vertical = buildGameView(game, data, { tool: "pipeSurface", lineStart: from, hover: offset(from, -1, -2) }).placement.preview;
+	assert.deepEqual(vertical.tiles.map(({ x, y }) => [x - from.x, y - from.y]), [[0, 0], [0, -1], [0, -2]]);
+});
+
+test("un condotto completato ha l'immagine dei suoi lati collegati; gli edifici scollegati sono segnati", () =>
+{
+	const { game, center } = landedView();
+	game.advanceTurn(); // i condotti dispiegati si completano
+	const view = buildGameView(game, data);
+	const pipe = view.buildings.find((b) => b.x === center.x - 1 && b.y === center.y);
+	assert.equal(pipe.image, "images/buildings/pipe_nesw_surface.gif");
+	assert.ok(view.buildings.every((b) => !b.disconnected));
+
+	const [tile] = clearRow(game, center, 1);
+	game.place("dozer", tile, "surface");
+	game.advanceTurn();
+	game.place("pipeSurface", tile, "surface");
+	assert.equal(buildGameView(game, data).buildings.find((b) => b.x === tile.x && b.y === tile.y).disconnected, true);
 });

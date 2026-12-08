@@ -6,9 +6,8 @@
  * Più un piccolo elenco fisso per l'interfaccia. Non c'è un elenco scritto a mano.
  */
 
-import { LAYERS, LEVELING } from "../../core/map/site-generator.js";
-
-const LEVELING_NAMES = Object.fromEntries(Object.entries(LEVELING).map(([name, value]) => [value, name]));
+import { LAYERS, LEVELING, morphology } from "../../core/map/site-generator.js";
+import { TOOLS, BUTTON_BASES, interfaceImage } from "./tools.js";
 
 /**
  * L'immagine di una casella: tipo di pianeta, strato e spianatura (il numero di core/map, LEVELING).
@@ -16,21 +15,33 @@ const LEVELING_NAMES = Object.fromEntries(Object.entries(LEVELING).map(([name, v
  */
 export function terrainImage(planetType, layer, leveling)
 {
-	return `images/planets/terrains/terrain_${planetType}_${layer}_${LEVELING_NAMES[leveling]}.png`;
+	return `images/planets/terrains/terrain_${planetType}_${layer}_${morphology(leveling)}.png`;
 }
 
 /**
- * L'immagine di un edificio o di un cantiere, dal nome scritto nei dati.
- * Un'immagine con varianti ({ default, ns, ew }, come i condotti) usa quella di base.
+ * L'immagine di un edificio o di un cantiere, dal nome scritto nei dati (docs/data/buildings.md).
+ * Un'immagine con varianti ({ default, ns, ew }, come i condotti) usa quella dei lati collegati, se c'è,
+ * altrimenti quella di base.
+ * @param {string | Record<string, string>} image
+ * @param {string} [sides] i lati collegati, nell'ordine n, e, s, w
  * @returns {string}
  */
-export function buildingImage(image)
+export function buildingImage(image, sides = "")
 {
-	return `images/buildings/${typeof image === "string" ? image : image.default}`;
+	return `images/buildings/${typeof image === "string" ? image : image[sides] ?? image.default}`;
 }
 
-/** Immagini dell'interfaccia che non dipendono dai dati. */
-const INTERFACE_IMAGES = [];
+/** Le immagini dei robot al lavoro. */
+const ROBOT_IMAGES = { dozer: "RoboDozer.gif" };
+
+/** L'immagine di un robot al lavoro. */
+export function robotImage(type)
+{
+	return interfaceImage(ROBOT_IMAGES[type]);
+}
+
+/** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti. */
+const INTERFACE_IMAGES = [...Object.values(ROBOT_IMAGES), ...BUTTON_BASES, ...Object.values(TOOLS).map((tool) => tool.icon)];
 
 /**
  * Tutti i percorsi delle immagini, senza ripetizioni.
@@ -39,7 +50,7 @@ const INTERFACE_IMAGES = [];
  */
 export function imageList(data)
 {
-	const paths = new Set(INTERFACE_IMAGES.map((file) => `images/interface/${file}`));
+	const paths = new Set(INTERFACE_IMAGES.map(interfaceImage));
 	const add = (folder, image) =>
 	{
 		// Un'immagine può avere varianti, come i condotti: { default, ns, ew }.

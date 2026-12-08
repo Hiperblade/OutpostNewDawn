@@ -6,9 +6,10 @@
  */
 
 import { buildGameView } from "./game-view.js";
-import { intentForKey } from "./keys.js";
+import { intentForKey, toolForKey } from "./keys.js";
 import * as mapView from "../isometric/map-view.js";
 import * as colonyBar from "../shared/colony-bar.js";
+import * as toolbar from "../shared/toolbar.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
@@ -24,10 +25,13 @@ export function mount(element, { game, data, images })
 	screen.className = "game-screen";
 	element.append(screen);
 
-	/** La casella sotto il puntatore: serve alla vista della partita per l'anteprima del piazzamento. */
-	let hovered = null;
-	const context = { data, images, getText, send, hover };
-	const views = [mapView, colonyBar].map((view) => view.mount(screen, context));
+	/**
+	 * Lo stato del puntatore, che serve alla vista della partita per l'anteprima: la casella sotto il puntatore,
+	 * lo strumento scelto e, mentre si traccia una linea di condotti, la casella dove è cominciata.
+	 */
+	const pointer = { hover: null, tool: null, lineStart: null };
+	const context = { data, images, getText, send, hover, selectTool, setLineStart };
+	const views = [mapView, colonyBar, toolbar].map((view) => view.mount(screen, context));
 
 	/** Un'intenzione è { command, args } con il nome di un comando della Partita. */
 	function send(intent)
@@ -42,18 +46,38 @@ export function mount(element, { game, data, images })
 
 	function hover(tile)
 	{
-		hovered = tile;
+		pointer.hover = tile;
+		refresh();
+	}
+
+	/** Sceglie uno strumento della barra, o lo annulla con null. */
+	function selectTool(tool)
+	{
+		Object.assign(pointer, { tool, lineStart: null });
+		refresh();
+	}
+
+	/** La casella dove comincia la linea di condotti; null quando la linea è finita. */
+	function setLineStart(tile)
+	{
+		pointer.lineStart = tile;
 		refresh();
 	}
 
 	function refresh()
 	{
-		const view = buildGameView(game, data, { hover: hovered });
+		const view = buildGameView(game, data, pointer);
 		views.forEach((each) => each.update(view));
 	}
 
 	function onKeyDown(event)
 	{
+		const tool = toolForKey(event.key);
+		if(tool !== undefined)
+		{
+			selectTool(tool);
+			return;
+		}
 		const intent = intentForKey(event.key);
 		// Tenere premuto il tasto non ripete il comando: un turno per pressione.
 		if(intent && !event.repeat)

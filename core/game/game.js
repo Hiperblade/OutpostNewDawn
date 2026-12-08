@@ -9,6 +9,11 @@ import { generateSite } from "../map/site-generator.js";
 import { landingZones } from "../map/landing-zones.js";
 import { checkPlacement, previewPlacement, landingItem, OK } from "../map/placement.js";
 import { placeItem } from "../map/lifecycle.js";
+import { networkOf } from "../map/network.js";
+import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots } from "../robots/robots.js";
+
+const BUILDING_PLACER = { check: checkPlacement, preview: previewPlacement, place: placeItem };
+const ROBOT_PLACER = { check: checkRobot, preview: previewRobot, place: placeRobot };
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -37,8 +42,11 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 			revealed: { underground: [], deep: [] }
 		},
 		orbit: { satellites: satellitesInCargo(cargo, data) },
+		// Per ora la ricerca è solo questo: gli studi di base completati a inizio partita.
+		studies: { completed: Object.keys(data.studies).filter((study) => data.studies[study].startState === "completed") },
 		buildings: [],
 		nextBuildingId: 1,
+		robots: [],
 		stock: {},
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
 		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit"))
@@ -101,13 +109,13 @@ class Game
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
 	canPlace(item, tile, layer)
 	{
-		return checkPlacement(this.#state, this.#data, item, tile, layer);
+		return this.#placer(item).check(this.#state, this.#data, item, tile, layer);
 	}
 
 	/** Ogni casella dell'edificio e di quelli che dispiega, con il suo problema o null. */
 	previewPlacement(item, tile, layer)
 	{
-		return previewPlacement(this.#state, this.#data, item, tile, layer);
+		return this.#placer(item).preview(this.#state, this.#data, item, tile, layer);
 	}
 
 	/** Piazza un edificio: apre il cantiere. "ok" oppure { reason, data }, e allora lo stato non cambia. */
@@ -116,7 +124,7 @@ class Game
 		const result = this.canPlace(item, tile, layer);
 		if(result === OK)
 		{
-			this.#change((state) => placeItem(state, this.#data, item, { x: tile.x, y: tile.y }, layer));
+			this.#change((state) => this.#placer(item).place(state, this.#data, item, { x: tile.x, y: tile.y }, layer));
 		}
 		return result;
 	}
@@ -132,9 +140,27 @@ class Game
 		return landingItem(this.#state, this.#data);
 	}
 
+	/** Quanti robot di quel tipo sono liberi. */
+	getAvailableRobots(type)
+	{
+		return availableRobots(this.#state, type);
+	}
+
+	/** Per ogni edificio con condotti: { connected, sides }, i lati collegati nell'ordine n, e, s, w. */
+	getNetwork()
+	{
+		return networkOf(this.#state, this.#data);
+	}
+
 	getLandingZones()
 	{
 		return landingZones(this.#state, this.#data);
+	}
+
+	/** Chi controlla, mostra e piazza `item`: i robot di cantiere o gli edifici. */
+	#placer(item)
+	{
+		return isRobot(this.#data, item) ? ROBOT_PLACER : BUILDING_PLACER;
 	}
 
 	/** Cambia lo stato su una copia, poi la congela; la previsione va ricalcolata. */

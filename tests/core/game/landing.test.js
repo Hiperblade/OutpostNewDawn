@@ -36,7 +36,7 @@ test("il Modulo d'Atterraggio si piazza dove c'è spazio per lui e per i moduli 
 	assert.equal(game.place("landingModule", landing(game), "surface"), "ok");
 	const placed = game.getState().buildings;
 	assert.equal(placed.length, 1);
-	assert.deepEqual({ ...placed[0], id: undefined }, { id: undefined, building: "landingModule", ...landing(game), layer: "surface", construction: { points: 0 } });
+	assert.deepEqual({ ...placed[0], id: undefined }, { id: undefined, building: "landingModule", ...landing(game), layer: "surface", construction: { points: 0 }, integrity: 1000 });
 });
 
 test("vicino al bordo, su una risorsa o accanto a una risorsa il Modulo non si piazza, con il motivo", () =>
@@ -78,7 +78,7 @@ test("il Modulo e le parti dispiegate non chiedono terreno spianato, ma non vann
 test("prima dell'atterraggio si piazza solo il Modulo d'Atterraggio, e uno solo", () =>
 {
 	const game = newGame();
-	assert.deepEqual(game.canPlace("pipeSurface", landing(game), "surface"), { reason: "notAvailable", data: { item: "pipeSurface" } });
+	assert.deepEqual(game.canPlace("pipeSurface", landing(game), "surface"), { reason: "notLanded", data: { item: "pipeSurface" } });
 	assert.deepEqual(game.canPlace("commandCenter", landing(game), "surface"), { reason: "notAvailable", data: { item: "commandCenter" } });
 	assert.equal(game.canPlace("landingModule", landing(game), "underground").reason, "wrongLayer");
 

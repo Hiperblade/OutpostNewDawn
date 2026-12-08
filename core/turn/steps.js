@@ -6,5 +6,7 @@
  */
 
 import { workStep } from "../production/work.js";
+import { maintenanceStep } from "../production/maintenance.js";
+import { robotsStep } from "../robots/robots.js";
 
-export const STEPS = [workStep];
+export const STEPS = [workStep, maintenanceStep, robotsStep];

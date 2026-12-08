@@ -23,10 +23,18 @@ export function removeStock(state, materials)
 	}
 }
 
-/** Un nuovo edificio, ancora cantiere. */
-function addConstruction(state, item, tile, layer)
+/** Un nuovo edificio, ancora cantiere, con l'integrità piena. */
+function addConstruction(state, data, item, tile, layer)
 {
-	const building = { id: state.nextBuildingId++, building: item, x: tile.x, y: tile.y, layer, construction: { points: 0 } };
+	const building = {
+		id: state.nextBuildingId++,
+		building: item,
+		x: tile.x,
+		y: tile.y,
+		layer,
+		construction: { points: 0 },
+		integrity: data.rules.maintenance.maxIntegrity
+	};
 	state.buildings.push(building);
 	return building;
 }
@@ -45,7 +53,7 @@ export function placeItem(state, data, item, tile, layer)
 		addStock(state, { roboWorker: state.cargo.roboWorker });
 		delete state.cargo.roboWorker;
 	}
-	return addConstruction(state, item, tile, layer);
+	return addConstruction(state, data, item, tile, layer);
 }
 
 /**
@@ -65,7 +73,7 @@ export function completeBuilding(state, data, building, addFact)
 		{
 			layers[part.layer][part.x + part.y * size.x] = LEVELING.levelled;
 		}
-		addConstruction(state, deployment.building, deployment.tile, building.layer);
+		addConstruction(state, data, deployment.building, deployment.tile, building.layer);
 	}
 	addStock(state, lifecycle?.delivers ?? {});
 	if(lifecycle?.deliversCargo)
@@ -75,4 +83,26 @@ export function completeBuilding(state, data, building, addFact)
 		state.cargo = {};
 	}
 	addFact({ type: "buildingCompleted", building: building.id, item: building.building });
+}
+
+/**
+ * Toglie integrità a un edificio; a 0 l'edificio è distrutto, tutte le parti insieme.
+ * Un edificio indistruttibile non si danneggia.
+ * @param {(fact: object) => void} addFact
+ * @returns {boolean} se l'edificio è stato distrutto
+ */
+export function damageBuilding(state, data, building, amount, addFact)
+{
+	if(data.buildings[building.building].indestructible)
+	{
+		return false;
+	}
+	building.integrity = Math.max(0, building.integrity - amount);
+	if(building.integrity > 0)
+	{
+		return false;
+	}
+	state.buildings.splice(state.buildings.indexOf(building), 1);
+	addFact({ type: "buildingDestroyed", building: building.id, item: building.building });
+	return true;
 }

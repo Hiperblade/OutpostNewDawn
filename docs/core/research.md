@@ -59,6 +59,8 @@ Ogni edificio e ogni ricetta li sblocca uno studio, anche quelli disponibili dal
 
 Satelliti e componenti della navicella (edifici della mappa orbitale) li sblocca lo stesso studio della loro ricetta.
 
+Finché non c'è la coda di ricerca, `createGame` scrive in `state.studies.completed` gli studi con `startState: "completed"`, e il piazzamento accetta gli edifici che sbloccano.
+
 ## Unità di ricerca
 
 Ogni laboratorio produce unità di ricerca del suo tipo (superficie, sottosuolo, profondità, automatica, medica, avanzate). Il tipo richiesto da uno studio decide quali laboratori lo fanno avanzare.

@@ -14,10 +14,14 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
   - nessuna parte su una casella inaccessibile;
   - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati, tranne la spianatura: al completamento il dispiegamento spiana le loro caselle;
   - limite per colonia, costo di piazzamento, lancio da un Silos quando serve.
-  I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `notLevelled`, `inaccessible` (di una casella, con `{ x, y, layer }`). Quali mostrare al giocatore lo decide l'interfaccia.
-  Finché non c'è la ricerca si piazza solo ciò che è `alwaysAvailable`, mai ciò che è `deployedOnly`: prima dell'atterraggio, quindi, solo il Modulo d'Atterraggio.
+  I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
+  Non si piazza mai ciò che è `deployedOnly`; ciò che è `alwaysAvailable` si piazza sempre.
 - **Ciclo di vita dell'edificio**: piazzamento, completamento (`deploys`, `revealsNearTiles`), distruzione di tutte le parti insieme.
 - **Condotti**: un edificio per strato; il core conosce solo i collegamenti, la forma la sceglie l'interfaccia.
+  - Due edifici vicini nello stesso strato sono collegati se le loro porte (`network.ports`) si fronteggiano. Lati: nord = x+1, est = y+1, sud = x−1, ovest = y−1, come in OutpostTLH.
+  - Una rete è attiva se contiene un Headquarter (`network.headquarter`), anche ancora cantiere. I cantieri conducono come gli edifici finiti: una linea di condotti si costruisce dalla rete in fuori.
+  - Gli edifici indistruttibili non risultano mai scollegati.
+  - Il collegamento non si salva: si ricalcola dallo stato.
 - **Zone di atterraggio consigliate**: calcolate dalle risorse visibili.
 
 ## core/buildings
@@ -57,7 +61,8 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `removeBuilding(state, building)` | | tutte le parti insieme |
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora | |
 | `tileAt(state, tile, layer)` | `{ leveling, revealed, resource, building }` | |
-| `isConnected(state, building)` | sì/no | collegato a un Headquarter attraverso i condotti |
+| `networkOf(state, data)` | `{ [id]: { connected, sides } }` | per ogni edificio con condotti: se è collegato a un Headquarter e i lati collegati, nell'ordine n, e, s, w |
+| `morphology(leveling)` | `levelled`, `clear`, `rough`, `impervious` o `inaccessible` | la fascia di una spianatura (GLOSSARY.md) |
 | `landingItem(state, data)` | `{ item, layer }` oppure `null` | prima dell'atterraggio, l'edificio sempre disponibile con `deliversCargo` |
 | `landingZones(state, data)` | le zone consigliate, `{ rank, x, y, distance, metal, mineral, radioactive, fumarole }` | dalle risorse visibili (per ora quelle rilevate dai satelliti); i valori in `rules.json`, `landingZones` |
 
@@ -69,11 +74,14 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `partsOf(data, item, tile)` | le caselle e gli strati occupati dalle parti |
 | `buildingStatus(state, building)` | `construction`, `active`, `stopped`, `idle` o `disconnected` |
 | `capacityOf(data, building)` | la capacità per spazio o per materiale |
-| `damageBuilding(state, building, amount)` | se l'edificio è stato distrutto |
+| `damageBuilding(state, data, building, amount, addFact)` | se l'edificio è stato distrutto: a integrità 0 sparisce, con il fatto `buildingDestroyed`; un edificio indistruttibile non si danneggia |
 
 ### core/robots
 
 | Funzione | Restituisce |
 |---|---|
 | `robotsStep(state, context)` | passo del turno: usura e lavoro di Ruspa, Scavatrice, Esploratore |
-| `availableRobots(state, type)` | quanti robot di quel tipo sono liberi |
+| `availableRobots(state, type)` | quanti robot di quel tipo sono liberi: le scorte meno quelli al lavoro |
+| `checkRobot` / `previewRobot` / `placeRobot(state, data, item, tile, layer)` | il controllo e il comando per mettere al lavoro un robot, chiamati da `canPlace` e `place` |
+
+Per ora c'è solo la Ruspa, e solo per spianare: toglie un punto di spianatura a turno e a 0 torna libera (fatto `tileLevelled`). Motivi: `notLanded`, `noRobots`, `alreadyLevelled` e quelli comuni delle caselle (fuori dal sito, nascosta, occupata, risorsa). Demolizione, unità di controllo, Rimesse e gli altri robot arrivano con il loro ticket.

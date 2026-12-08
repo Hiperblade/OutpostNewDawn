@@ -42,3 +42,43 @@ html, body, #app
 	font-size: 16px;
 	pointer-events: none;
 }
+
+.map.tracing
+{
+	cursor: crosshair;
+}
+
+.toolbar
+{
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	display: flex;
+	gap: 4px;
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.75);
+	border-top: 1px solid rgb(119, 207, 60);
+	border-right: 1px solid rgb(119, 207, 60);
+}
+
+.toolbar-button
+{
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+
+.toolbar-button.pressed
+{
+	outline: 2px solid rgb(119, 207, 60);
+}
+
+.toolbar-button:disabled
+{
+	opacity: 0.4;
+	cursor: default;
+}

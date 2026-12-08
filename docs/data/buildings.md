@@ -75,7 +75,7 @@ Tutte le parti devono essere libere da ostacoli (altri edifici, risorse) nel pro
 
 `arrivals`: `kind`, `size`, `work`, `workPerTurn` (punti accumulati a turno a pieno rendimento), `perPerson`; vedi [population.md](../core/population.md).
 
-`network`: `ports` (lati collegati ai condotti: n, e, s, w), `headquarter`.
+`network`: `ports` (lati collegati ai condotti: n, e, s, w; nord = x+1, est = y+1, sud = x−1, ovest = y−1), `headquarter`.
 
 `lifecycle`: `deploys` (`[{ "building": "commandCenter", "dx": -1, "dy": -1 }]`), `revealsNearTiles` (raggio in caselle intorno alla parte più bassa, rivelate al completamento; 0 = nessuna, 1 = le 8 vicine), `delivers` (materiali consegnati al completamento), `deliversCargo` (consegna il carico iniziale: solo il Modulo d'Atterraggio), `lifetime` (turni di vita dopo il completamento: satelliti), `opensSlots` (gruppo di posti della mappa orbitale aperto al completamento, vedi [orbit.md](../core/orbit.md)). Le coordinate di `deploys` sono sempre relative all'edificio e sulla sua stessa mappa.
 

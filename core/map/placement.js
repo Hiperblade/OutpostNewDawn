@@ -5,7 +5,7 @@
  * comprese, con il suo problema; il controllo è il primo problema dell'anteprima.
  */
 
-import { LAYERS, LEVELING } from "./site-generator.js";
+import { LAYERS, LEVELING, morphology } from "./site-generator.js";
 
 export const OK = "ok";
 
@@ -53,10 +53,17 @@ export function landingItem(state, data)
 	return entry ? { item: entry[0], layer: entry[1].placement.layer } : null;
 }
 
-/** Le caselle del sito su cui stanno gli edifici, per strato. */
-function occupiedTiles(state, data)
+/** Prima dell'atterraggio si mette sul sito solo ciò che atterra: per il resto il motivo `notLanded`, altrimenti null. */
+export function landingProblem(state, data, item)
 {
-	const occupied = new Set();
+	const landing = landingItem(state, data);
+	return landing && landing.item !== item ? { reason: "notLanded", data: { item } } : null;
+}
+
+/** Le caselle del sito su cui stanno edifici e robot al lavoro, per strato. */
+export function occupiedTiles(state, data)
+{
+	const occupied = new Set(state.robots.map((robot) => `${robot.layer}:${robot.x}:${robot.y}`));
 	for(const building of state.buildings)
 	{
 		for(const part of partsOf(data, building.building, building, building.layer))
@@ -73,10 +80,10 @@ export function isRevealed(state, x, y, layer)
 	return layer === "surface" || state.site.revealed[layer].includes(x + y * state.site.size.x);
 }
 
-/** Il problema di una casella, o null. `levelled`: la casella deve essere spianata. */
-function tileProblem(state, occupied, part, levelled)
+/** I problemi di una casella comuni a edifici e robot: fuori dal sito, nascosta, occupata, con una risorsa; o null. */
+export function freeTileProblem(state, occupied, part)
 {
-	const { size, layers, resources } = state.site;
+	const { size, resources } = state.site;
 	const where = { x: part.x, y: part.y, layer: part.layer };
 	if(part.x < 0 || part.y < 0 || part.x >= size.x || part.y >= size.y)
 	{
@@ -95,8 +102,21 @@ function tileProblem(state, occupied, part, levelled)
 	{
 		return { reason: "resource", data: { ...where, resource: resource.type } };
 	}
+	return null;
+}
+
+/** Il problema di una casella per un edificio, o null. `levelled`: la casella deve essere spianata. */
+function tileProblem(state, occupied, part, levelled)
+{
+	const problem = freeTileProblem(state, occupied, part);
+	if(problem)
+	{
+		return problem;
+	}
+	const { size, layers } = state.site;
+	const where = { x: part.x, y: part.y, layer: part.layer };
 	const leveling = layers[part.layer][part.x + part.y * size.x];
-	if(leveling === LEVELING.inaccessible)
+	if(morphology(leveling) === "inaccessible")
 	{
 		return { reason: "inaccessible", data: where };
 	}
@@ -107,6 +127,12 @@ function tileProblem(state, occupied, part, levelled)
 	return null;
 }
 
+/** Se uno studio completato sblocca l'edificio. */
+function isUnlocked(state, data, item)
+{
+	return state.studies.completed.some((study) => data.studies[study].unlocks.buildings.includes(item));
+}
+
 /** I problemi che non dipendono dalle caselle: disponibilità, strato, limite, costo. */
 function itemProblem(state, data, item, layer)
 {
@@ -115,10 +141,15 @@ function itemProblem(state, data, item, layer)
 	{
 		return { reason: "unknownItem", data: { item } };
 	}
-	// Finché non c'è la ricerca si piazza solo ciò che è sempre disponibile; mai ciò che si dispiega.
-	if(building.deployedOnly || !building.alwaysAvailable)
+	// Mai ciò che si dispiega; il resto se è sempre disponibile o lo sblocca uno studio completato.
+	if(building.deployedOnly || !(building.alwaysAvailable || isUnlocked(state, data, item)))
 	{
 		return { reason: "notAvailable", data: { item } };
+	}
+	const notLanded = landingProblem(state, data, item);
+	if(notLanded)
+	{
+		return notLanded;
 	}
 	if(layer !== building.placement.layer)
 	{

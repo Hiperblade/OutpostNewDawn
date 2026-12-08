@@ -5,11 +5,13 @@
  * - i cantieri lavorano in ordine di priorità dei dati, ciascuno al massimo di `rules.constructionPointsPerTurn`;
  * - il costo per turno è indicato per i punti pieni e si paga in proporzione ai punti ricevuti; gli arrotondamenti
  *   si compensano, quindi alla fine il totale pagato è quello indicato;
- * - senza i materiali il cantiere resta fermo quel turno e la manodopera va al cantiere successivo.
+ * - senza i materiali il cantiere resta fermo quel turno e la manodopera va al cantiere successivo;
+ * - un cantiere scollegato non lavora.
  */
 
 import { completeBuilding, removeStock } from "../map/lifecycle.js";
 import { missingMaterials } from "../map/placement.js";
+import { networkOf } from "../map/network.js";
 
 /** Quanto di un costo per turno si è pagato dopo `points` punti. */
 function paidAfter(costPerTurn, points, full)
@@ -22,8 +24,10 @@ export function workStep(state, context)
 	const { data, report } = context;
 	const full = data.rules.constructionPointsPerTurn;
 	let labor = (state.stock.roboWorker ?? 0) * data.population.work.roboWorker;
+	const network = networkOf(state, data);
+	// Un cantiere scollegato non riceve punti e non paga: il danno lo dà la manutenzione.
 	const constructions = state.buildings
-		.filter((building) => building.construction)
+		.filter((building) => building.construction && network[building.id]?.connected !== false)
 		.sort((a, b) => data.buildings[a.building].priority - data.buildings[b.building].priority || a.id - b.id);
 
 	for(const site of constructions)

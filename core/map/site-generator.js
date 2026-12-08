@@ -11,6 +11,16 @@ export const LEVELING = { levelled: 0, clear: 1, rough: 2, impervious: 4, inacce
 export const LAYERS = ["surface", "underground", "deep"];
 
 /**
+ * La morfologia di una spianatura: il nome della fascia in cui cade (GLOSSARY.md, "Spianatura").
+ * 0 spianata, 1 sgombra, 2 accidentata, 3-4 impervia, 5-8 inaccessibile.
+ * @returns {"levelled" | "clear" | "rough" | "impervious" | "inaccessible"}
+ */
+export function morphology(leveling)
+{
+	return leveling <= 2 ? ["levelled", "clear", "rough"][leveling] : leveling <= 4 ? "impervious" : "inaccessible";
+}
+
+/**
  * Genera un sito.
  * @param {{ id: string, size?: { x: number, y: number }, seed: number, terrain?: object }} site il file del sito
  * @param {object} data i dati del gioco

@@ -11,5 +11,16 @@
 	"occupied": "Casella già occupata",
 	"resource": "C'è un giacimento: {resource}",
 	"notLevelled": "Il terreno va spianato",
-	"inaccessible": "Terreno inaccessibile"
+	"inaccessible": "Terreno inaccessibile",
+	"notLanded": "Prima bisogna atterrare",
+	"noRobots": "Nessun {item} libero",
+	"alreadyLevelled": "Il terreno è già spianato",
+	"toolDozer": "Ruspa (R)",
+	"toolPipe": "Condotto (C)",
+	"disconnected": "{item} è scollegato da un Headquarter: perde {damage} di integrità",
+	"buildingDestroyed": "{item} è stato distrutto",
+	"tileLevelled": "Una Ruspa ha finito di spianare",
+	"buildingCompleted": "{item} è completato",
+	"cargoDelivered": "Il carico iniziale è stato consegnato",
+	"constructionStalled": "Il cantiere di {item} è fermo: mancano materiali"
 }

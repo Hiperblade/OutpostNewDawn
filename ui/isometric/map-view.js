@@ -2,9 +2,10 @@
  * La mappa isometrica (docs/ui/ui.md, "Mappa isometrica"): disegno e input.
  *
  * Disegna la vista che riceve, senza decidere niente; le coordinate stanno in coordinates.js.
- * Si trascina per scorrere, la rotellina cambia lo zoom intorno al puntatore. Passando sopra il sito
- * la mappa dice alla schermata quale casella è sotto il puntatore; un clic senza trascinare piazza
- * l'edificio in anteprima, se si può.
+ * Si trascina per scorrere (col tasto centrale sempre, col sinistro se non si sta tracciando una linea),
+ * la rotellina cambia lo zoom intorno al puntatore. Passando sopra il sito la mappa dice alla schermata
+ * quale casella è sotto il puntatore; un clic senza trascinare piazza ciò che è in anteprima. Con il Condotto
+ * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla lo strumento.
  */
 
 import { TILE, tileToWorld, toScreen, toTile, visibleTiles, zoomAt, centerOn } from "./coordinates.js";
@@ -21,6 +22,9 @@ const MISSING_TERRAIN = "rgb(10, 10, 10)";
 const PREVIEW_OK = "rgba(119, 207, 60, 0.45)";
 const PREVIEW_BAD = "rgba(220, 40, 30, 0.5)";
 const PREVIEW_ALPHA = 0.7;
+const DISCONNECTED_COLOR = "rgb(230, 40, 30)";
+const LEFT_BUTTON = 0;
+const MIDDLE_BUTTON = 1;
 /** Oltre questi pixel il gesto è un trascinamento, non un clic. */
 const CLICK_TOLERANCE = 4;
 
@@ -39,7 +43,8 @@ const byDepth = (a, b) => (a.y - a.x) - (b.y - b.x) || (a.x + a.y) - (b.x + b.y)
 
 /**
  * @param {HTMLElement} element
- * @param {{ images: Map<string, HTMLImageElement>, getText: Function, send: Function, hover: Function }} context
+ * @param {{ images: Map<string, HTMLImageElement>, getText: Function, send: Function, hover: Function,
+ *   selectTool: Function, setLineStart: Function }} context
  */
 export function mount(element, context)
 {
@@ -52,6 +57,8 @@ export function mount(element, context)
 	let camera = null;
 	let drag = null;
 	let hovered = null;
+	/** Mentre si traccia una linea di condotti. */
+	let tracing = false;
 	let frame = 0;
 
 	const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
@@ -163,7 +170,7 @@ export function mount(element, context)
 	function drawSprites()
 	{
 		const preview = (view.placement?.preview?.sprites ?? []).map((sprite) => ({ ...sprite, ghost: true }));
-		for(const sprite of [...view.buildings, ...preview].sort(byDepth))
+		for(const sprite of [...view.buildings, ...view.robots, ...preview].sort(byDepth))
 		{
 			const image = context.images.get(sprite.image);
 			if(!image)
@@ -175,6 +182,26 @@ export function mount(element, context)
 			ctx.drawImage(image, center.x - TILE.width / 2, center.y + TILE.height / 2 - image.height);
 		}
 		ctx.globalAlpha = 1;
+		view.buildings.filter((sprite) => sprite.disconnected).forEach(drawDisconnected);
+	}
+
+	/** Il segnale di edificio scollegato: un cerchio rosso con il punto esclamativo, sopra l'edificio. */
+	function drawDisconnected(sprite)
+	{
+		const center = tileToWorld(sprite);
+		const y = center.y - TILE.height * 1.2;
+		ctx.beginPath();
+		ctx.arc(center.x, y, 9, 0, Math.PI * 2);
+		ctx.fillStyle = DISCONNECTED_COLOR;
+		ctx.fill();
+		ctx.lineWidth = 1.5;
+		ctx.strokeStyle = "white";
+		ctx.stroke();
+		ctx.fillStyle = "white";
+		ctx.font = "bold 14px sans-serif";
+		ctx.textAlign = "center";
+		ctx.textBaseline = "middle";
+		ctx.fillText("!", center.x, y + 1);
 	}
 
 	/** Il motivo per cui non si può piazzare, sopra la casella sotto il puntatore. Si disegna in pixel dello schermo. */
@@ -254,8 +281,23 @@ export function mount(element, context)
 
 	function onPointerDown(event)
 	{
-		drag = { x: event.clientX, y: event.clientY, start: { x: event.clientX, y: event.clientY }, moved: false };
 		canvas.setPointerCapture(event.pointerId);
+		if(event.button === LEFT_BUTTON && view?.placement?.mode === "line")
+		{
+			const tile = siteTileUnder(event);
+			if(tile)
+			{
+				tracing = true;
+				reportHover(tile);
+				context.setLineStart(tile);
+			}
+			return;
+		}
+		if(event.button !== LEFT_BUTTON && event.button !== MIDDLE_BUTTON)
+		{
+			return;
+		}
+		drag = { x: event.clientX, y: event.clientY, start: { x: event.clientX, y: event.clientY }, moved: false, button: event.button };
 	}
 
 	function onPointerMove(event)
@@ -266,7 +308,12 @@ export function mount(element, context)
 		}
 		if(!drag)
 		{
-			reportHover(siteTileUnder(event));
+			const tile = siteTileUnder(event);
+			// Mentre si traccia, fuori dal sito la linea resta dov'era.
+			if(tile || !tracing)
+			{
+				reportHover(tile);
+			}
 			return;
 		}
 		drag.moved ||= Math.hypot(event.clientX - drag.start.x, event.clientY - drag.start.y) > CLICK_TOLERANCE;
@@ -281,7 +328,19 @@ export function mount(element, context)
 
 	function onPointerUp(event)
 	{
-		const click = drag && !drag.moved;
+		if(tracing)
+		{
+			tracing = false;
+			const { item, layer, preview } = view.placement ?? {};
+			// Si piazzano le caselle verdi della linea, in ordine.
+			for(const tile of preview?.tiles.filter((each) => each.ok) ?? [])
+			{
+				context.send({ command: "place", args: [item, { x: tile.x, y: tile.y }, layer] });
+			}
+			context.setLineStart(null);
+			return;
+		}
+		const click = drag && !drag.moved && drag.button === LEFT_BUTTON;
 		drag = null;
 		const placement = view?.placement;
 		const tile = camera && view ? siteTileUnder(event) : null;
@@ -307,7 +366,18 @@ export function mount(element, context)
 	canvas.addEventListener("pointerdown", onPointerDown);
 	canvas.addEventListener("pointermove", onPointerMove);
 	canvas.addEventListener("pointerup", onPointerUp);
-	canvas.addEventListener("pointerleave", () => reportHover(null));
+	canvas.addEventListener("pointerleave", () =>
+	{
+		if(!tracing)
+		{
+			reportHover(null);
+		}
+	});
+	canvas.addEventListener("contextmenu", (event) =>
+	{
+		event.preventDefault();
+		context.selectTool(null);
+	});
 	canvas.addEventListener("wheel", onWheel, { passive: false });
 	window.addEventListener("resize", redraw);
 
@@ -315,6 +385,7 @@ export function mount(element, context)
 		update(next)
 		{
 			view = next;
+			canvas.classList.toggle("tracing", view.placement?.mode === "line");
 			if(!camera)
 			{
 				// La prima volta: al centro della zona migliore, altrimenti al centro del sito.

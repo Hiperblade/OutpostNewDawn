@@ -33,7 +33,7 @@ Ciò che un edificio produce è subito disponibile per chi viene dopo.
 
 ## Chi non lavora
 
-- **Scollegato** (fuori dalle reti con un Headquarter): non lavora, non avanza, si danneggia.
+- **Scollegato** (fuori dalle reti con un Headquarter): non lavora, non avanza, si danneggia. Un cantiere scollegato non riceve punti e non paga.
 - **A riposo**: ciò che produce non serve né agli edifici accesi e collegati né agli elementi delle code. Non consuma energia né personale, ma la sua capacità conta.
 - Un Impianto a Microonde occupa un satellite solo se lavora davvero.
 
@@ -64,4 +64,4 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | Funzione | Note |
 |---|---|
 | `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca; registra nel resoconto tutti i motivi di chi non lavora |
-| `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni |
+| `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni. Per ora solo gli scollegati: ognuno perde `rules.maintenance.disconnectedDamage` di integrità su `maxIntegrity`, con il fatto `disconnected` |
