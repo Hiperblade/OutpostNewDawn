@@ -3,16 +3,20 @@
  *
  * - L'ordine: precedenza (Alta, Normale, Bassa; chi rifornisce la eredita da chi rifornisce), poi chi produce
  *   prima di chi consuma, poi la priorità dei dati. Ciò che un edificio produce è subito disponibile per chi viene dopo.
+ * - Il personale: prima del passaggio gli edifici con `staff` ricevono, nell'ordine del passaggio, la Manodopera
+ *   dei coloni (`population.work.worker` punti per addetto) finché basta; i robot non fanno da personale.
  * - Un edificio lavora col rendimento: il valore più basso fra la parte di personale ottenuta e la parte disponibile
  *   di ogni materiale che consuma, energia compresa. Consumo (arrotondato in su), produzione e scarti (arrotondati
- *   in giù) sono moltiplicati per il rendimento. Il personale arriva con la popolazione: per ora non ce n'è.
- * - Un cantiere riceve al massimo `rules.constructionPointsPerTurn` punti dalla manodopera dei RoboWorker e paga
- *   il costo per turno in proporzione; senza i materiali resta fermo e la manodopera va avanti.
+ *   in giù) sono moltiplicati per il rendimento.
+ * - Un cantiere riceve al massimo `rules.constructionPointsPerTurn` punti dalla manodopera che avanza dal personale
+ *   più quella dei RoboWorker, e paga il costo per turno in proporzione; senza i materiali resta fermo e la
+ *   manodopera va avanti.
  * - Chi non lavora: scollegato, spento, in demolizione, a riposo (laboratori e industrie, se ciò che producono non
  *   serve a nessuno).
  *
  * Per ogni edificio e cantiere il resoconto ha in `work[id]` { efficiency, production, consumption, reasons },
- * con tutti i motivi per cui non ha lavorato o ha lavorato meno; in `labor` { available, used } la manodopera dei RoboWorker.
+ * con tutti i motivi per cui non ha lavorato o ha lavorato meno. A `labor` (dal passo della Manodopera: { people, robots })
+ * aggiunge `staff`, i punti dati al personale, `available`, tutta la manodopera, e `used`, quella usata.
  */
 
 import { completeBuilding } from "../map/lifecycle.js";
@@ -25,9 +29,6 @@ export const PRECEDENCES = ["high", "normal", "low"];
 
 /** Le categorie dei materiali prodotti solo per le code: chi produce solo questi può stare a riposo. */
 const QUEUE_CATEGORIES = ["research", "production"];
-
-/** Il personale disponibile: arriva con la popolazione (docs/core/population.md). */
-const STAFF_AVAILABLE = 0;
 
 /** I motivi di chi vorrebbe lavorare ma non ha ciò che serve; gli altri (spento, a riposo, scollegato) non chiedono niente. */
 export const SHORTAGES = ["missingStaff", "missingMaterial", "missingLabor"];
@@ -185,16 +186,14 @@ function workOrder(data, workers)
 }
 
 /** Un edificio completato lavora col suo rendimento. */
-function operate(state, data, building, { consumption, production, disposal })
+function operate(state, data, building, { consumption, production, disposal }, staffShare)
 {
-	const { staff } = data.buildings[building.building].operation ?? {};
 	const reasons = [];
 	const shares = [1];
-	if(staff)
+	if(staffShare !== undefined)
 	{
-		const share = Math.min(1, STAFF_AVAILABLE / staff);
-		shares.push(share);
-		if(share < 1)
+		shares.push(staffShare);
+		if(staffShare < 1)
 		{
 			reasons.push({ reason: "missingStaff" });
 		}
@@ -269,10 +268,12 @@ export function workStep(state, context)
 	{
 		addStock(state, data.buildings[satellite.building].operation?.production ?? {});
 	}
-	const availableLabor = (state.stock.roboWorker ?? 0) * data.population.work.roboWorker;
-	let labor = availableLabor;
 	const { workers, results } = sortOutWorkers(state, data);
-	for(const { building, needs } of workOrder(data, workers))
+	const order = workOrder(data, workers);
+	const { shares, given } = assignStaff(data, order, report.labor.people);
+	const available = report.labor.people + report.labor.robots;
+	let labor = available - given;
+	for(const { building, needs } of order)
 	{
 		if(building.construction)
 		{
@@ -282,9 +283,31 @@ export function workStep(state, context)
 		}
 		else
 		{
-			results[building.id] = operate(state, data, building, needs);
+			results[building.id] = operate(state, data, building, needs, shares.get(building));
 		}
 	}
 	report.work = results;
-	report.labor = { available: availableLabor, used: availableLabor - labor };
+	Object.assign(report.labor, { staff: given, available, used: available - labor });
+}
+
+/**
+ * Il personale degli edifici completati che ne hanno, nell'ordine del passaggio: ognuno prende i punti dei suoi
+ * addetti dalla Manodopera dei coloni finché basta. @returns la parte ottenuta per edificio e i punti dati
+ */
+function assignStaff(data, order, people)
+{
+	const shares = new Map();
+	let left = people;
+	for(const { building } of order.filter(({ building: each }) => !each.construction))
+	{
+		const { staff } = data.buildings[building.building].operation ?? {};
+		if(staff)
+		{
+			const wanted = staff * data.population.work.worker;
+			const points = Math.min(left, wanted);
+			shares.set(building, points / wanted);
+			left -= points;
+		}
+	}
+	return { shares, given: people - left };
 }

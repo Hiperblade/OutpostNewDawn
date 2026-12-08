@@ -64,6 +64,8 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getEnergyBalance()` | il bilancio dell'energia del turno previsto: `{ production, demand, reserve, capacity, producers, consumers }` ([production.md](production.md)) |
 | `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`: la produzione comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto |
 | `getMaterialBalance()` | il bilancio dei materiali del turno previsto, una riga per materiale ([colony.md](colony.md)) |
+| `getPopulation()` | la popolazione: il censimento alla fine del turno previsto, con in `start` quello di adesso; `airQuality`, `habitat` `{ needed, available }`, `subsistence` e `deaths` `{ starvation, suffocation, retirees }` del turno previsto; `preparing` `[{ id, item, points, work }]` gli arrivi in preparazione ([population.md](population.md)) |
+| `getFood()` | il cibo del turno previsto: `{ production, consumption, colonists, clones, need, eaten, stock, capacity, net, turnsLeft, producers, consumers }`; `turnsLeft` è null se il cibo non cala; `short` se le scorte bastano per meno di `rules.warnings.foodTurns` turni |
 | `getMaintenance()` | la manutenzione del turno previsto: `{ needed, available, coverage, percent, damaging, damage, teams, damaged }`, con in `damaged` gli edifici e i cantieri sotto l'integrità massima alla fine del turno, `{ id, item, integrity, maxIntegrity }` ([production.md](production.md)) |
 | `getSpaces()` | gli spazi alla fine del turno previsto e gli scarti prodotti e smaltiti ([colony.md](colony.md)) |
 | `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
@@ -83,7 +85,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getDetectedResources()` | i giacimenti rilevati dai satelliti, in tutti gli strati: `[{ type, layer, x, y }]` ([map.md](map.md)) |
 | `getKnownResources()` | i giacimenti conosciuti: in superficie quelli vicini alla colonia, sotto quelli rivelati |
 | `getPointsOfInterest()` | i punti di interesse, `[{ type, layer, x, y, explored }]` |
-| `getRobots()` | i robot del turno previsto: `{ labor, controlUnits, types, working }`; `labor` e `controlUnits` sono `{ available, used }`, `types` `[{ type, total, working, free }]`, `working` `[{ type, x, y, layer, at, task, waiting }]` con `at` la casella dove si trova e `task` `level`, `demolish`, `reveal` o `explore` |
+| `getRobots()` | i robot del turno previsto: `{ labor, controlUnits, total, types, working }`; `total` conta tutti i robot, RoboWorker compresi; `labor` è `{ people, robots, staff, available, used }`, `controlUnits` `{ available, used }`, `types` `[{ type, total, working, free }]`, `working` `[{ type, x, y, layer, at, task, waiting }]` con `at` la casella dove si trova e `task` `level`, `demolish`, `reveal` o `explore` |
 | `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(name)` | `ok` oppure `{ reason, data }` |

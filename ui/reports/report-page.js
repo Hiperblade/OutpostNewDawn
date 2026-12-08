@@ -1,8 +1,7 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Manodopera e robot,
- * Materiali e Spazi,
- * dal turno previsto.
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Cibo, Popolazione,
+ * Manodopera e robot, Materiali e Spazi, dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
@@ -22,6 +21,14 @@ const SECTIONS = [
 	{
 		id: "maintenance", name: "reportMaintenance", description: "reportMaintenanceDescription",
 		summary: maintenanceSummary, details: maintenanceDetails, problem: ({ maintenance }) => maintenance.level === "danger"
+	},
+	{
+		id: "food", name: "reportFood", description: "reportFoodDescription",
+		summary: foodSummary, details: foodDetails, problem: ({ food }) => food.level === "danger"
+	},
+	{
+		id: "population", name: "reportPopulation", description: "reportPopulationDescription",
+		summary: populationSummary, details: populationDetails, problem: ({ population }) => population.level === "danger"
 	},
 	{
 		id: "workforce", name: "reportWorkforce", description: "reportWorkforceDescription",
@@ -140,6 +147,60 @@ function maintenanceDetails({ maintenance }, context)
 	];
 }
 
+function foodSummary({ food }, { getText })
+{
+	return [
+		balanceBar(food.production, food.consumption + food.need),
+		element("span", "", getText("reportFoodSummary", food)),
+		...(food.turnsLeft !== null ? [element("span", food.level === "danger" ? "report-chip" : "", getText("reportFoodTurns", food))] : [])
+	];
+}
+
+/** Chi produce e chi consuma il cibo, e quanto ne mangiano coloni e cloni. */
+function foodDetails({ food }, context)
+{
+	return [
+		element("div", "", context.getText("reportFoodEaters", food)),
+		...buildingList(context, "reportProducers", food.producers),
+		...buildingList(context, "reportConsumers", food.consumers)
+	];
+}
+
+/** La barra della popolazione: una parte per fase, in proporzione al totale. */
+function phaseBar(phases, total, getText)
+{
+	const outer = element("div", "phase-bar");
+	for(const [phase, count] of Object.entries(phases).filter(([, each]) => each > 0))
+	{
+		const part = element("div", `phase-${phase}`);
+		part.style.width = `${(count / total) * 100}%`;
+		part.title = getText("reportPhase", { phase: getText(`phase.${phase}`), count });
+		outer.append(part);
+	}
+	return outer;
+}
+
+function populationSummary({ population }, { getText })
+{
+	return [
+		phaseBar(population.phases, population.total, getText),
+		element("span", "", getText("reportPopulationSummary", population)),
+		element("span", "", getText("reportSick", population))
+	];
+}
+
+/** Le persone per fase, gli arrivi in preparazione e le morti del turno. */
+function populationDetails({ population }, context)
+{
+	const { getText } = context;
+	return [
+		...Object.entries(population.phases).map(([phase, count]) => element("div", "", getText("reportPhase", { phase: getText(`phase.${phase}`), count }))),
+		...(population.preparing.length > 0 ? [element("div", "report-subtitle", getText("reportPreparing"))] : []),
+		...population.preparing.map((entry) => buildingLink(context, entry.id, getText("reportPreparingEntry", entry))),
+		element("div", "", getText("reportDeaths", population.deaths))
+	];
+}
+
 /** Un elemento cliccabile che centra la mappa su una casella. */
 function tileLink(context, tile, layer, text)
 {
@@ -159,6 +220,7 @@ function workforceSummary({ workforce }, { getText })
 	return [
 		fillBar(workforce.labor.used, workforce.labor.available),
 		element("span", "", getText("reportLabor", workforce.labor)),
+		element("span", "", getText("reportLaborParts", workforce.labor)),
 		element("span", "", getText("reportRobots", robots)),
 		element("span", "", getText("reportControlUnits", workforce.controlUnits)),
 		...(waiting > 0 ? [element("span", "report-chip", getText("reportRobotsWaiting", { count: waiting }))] : [])

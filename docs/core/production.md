@@ -20,7 +20,8 @@ Ciò che un edificio produce è subito disponibile per chi viene dopo.
 
 ## Cantieri
 
-- Al massimo 4 punti a turno ciascuno (`rules.constructionPointsPerTurn`), dalla manodopera (prima i robot, poi i coloni). Un RoboWorker dà la manodopera di `population.work.roboWorker`. Per ora la manodopera viene solo dai RoboWorker; i coloni arrivano con il ticket della popolazione.
+- Al massimo 4 punti a turno ciascuno (`rules.constructionPointsPerTurn`), dalla manodopera che avanza dopo il personale, insieme a quella dei RoboWorker (ognuno `population.work.roboWorker` punti).
+- Il personale: prima del passaggio ogni edificio completato con `staff`, nell'ordine del passaggio, prende `population.work.worker` punti per addetto dalla Manodopera dei coloni, finché basta. I robot non fanno da personale.
 - I cantieri lavorano in ordine di priorità dei dati. Un cantiere senza i materiali del turno resta fermo (fatto `constructionStalled`) e la manodopera passa al successivo.
 - Il costo per turno di cantiere è indicato per 4 punti e si paga in proporzione ai punti ricevuti; gli arrotondamenti si compensano, quindi il totale pagato è sempre quello indicato.
 
@@ -79,7 +80,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Note |
 |---|---|
-| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca. Per ogni edificio e cantiere il resoconto ha in `work[id]` `{ efficiency, production, consumption, reasons }`; i motivi sono `disconnected`, `off`, `idle`, `missingStaff`, `missingLabor` e `missingMaterial` con il materiale. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep`. Per ora mancano le code, quindi laboratori e industrie stanno sempre a riposo, e il personale, che vale 0. I satelliti in orbita producono a inizio passo (il raggio del Satellite a Microonde) |
+| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca. Per ogni edificio e cantiere il resoconto ha in `work[id]` `{ efficiency, production, consumption, reasons }`; i motivi sono `disconnected`, `off`, `idle`, `missingStaff`, `missingLabor` e `missingMaterial` con il materiale. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep`. Per ora mancano le code, quindi laboratori e industrie stanno sempre a riposo. A `labor` (dal passo della Manodopera) aggiunge `staff`, `available` e `used`. I satelliti in orbita producono a inizio passo (il raggio del Satellite a Microonde) |
 | `needsOf(data, building)` | ciò che un richiedente consuma, produce e smaltisce a pieno rendimento, `{ consumption, production, disposal }`: per un cantiere il costo per turno; la produzione comprende gli scarti |
 | `energyBalance(state, data, work)` | il bilancio dell'energia (`core/production/energy.js`): prodotta, fabbisogno (la consumata più quella che manca a chi lavora meno solo per l'energia, come il margine di energia del glossario), riserve e capacità dei Condensatori a fine turno, chi produce e chi consuma |
 | `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni (vedi Manutenzione). Il resoconto ha in `maintenance` `{ needed, available, coverage, percent, damaging, damage, teams: { used, available } }`: `percent` è la copertura arrotondata in giù (100 solo se piena), `damaging` se è sotto la soglia, `damage` il danno di ogni edificio collegato; i fatti sono `maintenanceDamage` `{ percent, damage, teams }` e `disconnected` per ogni scollegato |

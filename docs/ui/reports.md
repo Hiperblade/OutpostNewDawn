@@ -24,7 +24,7 @@ Per ora ci sono le sezioni Edifici fermi, Energia, Manutenzione, Manodopera e ro
 | Energia | barra di bilancio, riserve | chi produce e chi consuma |
 | Manutenzione | barra disponibile/necessaria, squadre di emergenza | edifici danneggiati |
 | Cibo | barra di bilancio, scorte, turni di autonomia | produttori, consumi di coloni e cloni |
-| Popolazione | totale, una barra divisa per fase (bambini, studenti, lavoratori, pensionati, cloni), malati | arrivi in preparazione, morti e nascite del turno |
+| Popolazione | totale, una barra divisa per fase (bambini, studenti, universitari, lavoratori, pensionati, cloni), malati | persone per fase, arrivi in preparazione, morti e nascite del turno |
 | Condizioni di vita | una riga per bisogno (habitat, alloggi, cure, istruzione, università, svago, beni) con la barra disponibile/necessario; sussistenza, benessere, felicità | edifici che li producono |
 | Manodopera e robot | manodopera usata/disponibile, robot al lavoro/totali, unità di controllo | dettaglio per tipo di robot |
 | Materiali | una riga per materiale: barra di bilancio, scorta/capacità | produttori e consumatori |
@@ -33,7 +33,7 @@ Per ora ci sono le sezioni Edifici fermi, Energia, Manutenzione, Manodopera e ro
 
 ## Raggruppamenti
 
-- Habitat, alloggi, cure, istruzione e svago stanno insieme in "Condizioni di vita": sono bisogni per persona, con la stessa barra e la stessa domanda.
+- Habitat, alloggi, cure, istruzione e svago stanno insieme in "Condizioni di vita": sono bisogni della colonia, con la stessa barra e la stessa domanda. L'habitat dipende dagli edifici (la Qualità dell'aria), gli altri dalle persone.
 - Il cibo resta a parte, perché ha le scorte e può portare alla fame.
 - Robot e unità di controllo stanno insieme, perché le unità di controllo servono solo ai robot.
 - Rimesse, Magazzini, Aree di Stoccaggio e scarti stanno insieme in "Spazi".

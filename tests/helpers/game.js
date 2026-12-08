@@ -123,3 +123,40 @@ export function maintenanceGame({ mission, data, repairUnit, teams = 0 })
 	const { game, ids: [center] } = workGame({ mission, data: gameData, items: ["maintenanceCenter"] });
 	return { game, gameData, center };
 }
+
+/**
+ * Una colonia pronta ad accogliere i coloni: un Centro Criogenico che prepara 4 punti a turno su 8, alloggi, cibo
+ * e habitat come indicati; ogni condotto chiede `pipeHabitat` di habitat. `population` cambia i dati della popolazione.
+ * @returns {{ game, gameData, ids: Record<string, number> }} gli id del Centro e degli altri edifici, per nome
+ */
+export function populationGame({ mission, data, housing = 16, food = 20, habitat = 50, pipeHabitat = 0, capsules = 20, population = {}, extra = {}, items = [] } = {})
+{
+	const gameData = workData(data, {
+		cryoCenter: { consumption: {} },
+		residential: { consumption: {}, production: { residentialUnit: housing } },
+		agridome: { consumption: {}, production: { food } },
+		environmentalControl: { consumption: {}, production: { habitatUnit: habitat } },
+		...extra
+	});
+	Object.assign(gameData.population, population);
+	gameData.buildings.pipeSurface.operation.habitat = pipeHabitat;
+	const all = ["cryoCenter", "residential", "agridome", "environmentalControl", ...items];
+	// Tutti in superficie, per piazzarli in fila.
+	all.forEach((item) => { gameData.buildings[item].placement.layer = "surface"; });
+	const { game, ids } = workGame({ mission, data: gameData, items: all, cargo: { cryoCapsule: capsules } });
+	return { game, gameData, ids: Object.fromEntries(all.map((item, i) => [item, ids[i]])) };
+}
+
+/** Fa passare i turni finché non arrivano coloni; il resoconto del turno dell'arrivo. */
+export function untilArrival(game)
+{
+	for(let turns = 0; turns < 5; turns++)
+	{
+		const report = game.advanceTurn();
+		if(report.facts.some((fact) => fact.type === "colonistsArrived"))
+		{
+			return report;
+		}
+	}
+	assert.fail("nessun arrivo");
+}

@@ -21,7 +21,7 @@ export const SCHEMAS = {
 		},
 		construction: { work: ANY, costPerTurn: AMOUNTS, image: ANY },
 		operation: {
-			staff: ANY, consumption: AMOUNTS, production: AMOUNTS, waste: AMOUNTS, capacity: AMOUNTS,
+			staff: ANY, habitat: ANY, consumption: AMOUNTS, production: AMOUNTS, waste: AMOUNTS, capacity: AMOUNTS,
 			disposal: AMOUNTS, cures: ANY, environment: ANY, slowsEpidemic: ANY, detects: ANY
 		},
 		arrivals: { kind: ANY, size: ANY, work: ANY, workPerTurn: ANY, perPerson: AMOUNTS },

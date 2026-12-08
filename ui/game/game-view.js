@@ -149,9 +149,62 @@ function coverageOf({ coverage, damaging, percent, available, needed })
 	return { percent, level, available, needed };
 }
 
+/** Una percentuale per difetto: 100 solo se è piena. */
+const percentOf = (share) => Math.floor(share * 100);
+
+/** L'andamento di un valore rispetto all'inizio del turno. */
+const trendOf = (value, start) => (value > start ? "up" : (value < start ? "down" : "same"));
+
+/** Il livello del cibo: "danger" se le scorte durano meno dei turni di avviso. */
+const foodLevel = (food) => (food.short ? "danger" : "ok");
+
+/** Una quota dove pieno è bene, in percentuale: rossa sotto il pieno. */
+const shareOf = (share) => ({ percent: percentOf(share), level: share < 1 ? "danger" : "ok" });
+
+/**
+ * I valori della popolazione nella Barra della colonia (docs/ui/ui.md), alla fine del turno previsto: coloni,
+ * Lavoratori attivi, cloni e malati con l'andamento rispetto a ora, tutti i robot, il cibo con l'andamento del saldo con il suo livello,
+ * sussistenza e Qualità dell'aria in percentuale.
+ */
+function colonyOf(game)
+{
+	const population = game.getPopulation();
+	const counted = (key) => ({ value: population[key], trend: trendOf(population[key], population.start[key]) });
+	const food = game.getFood();
+	return {
+		colonists: counted("colonists"),
+		workers: counted("activeWorkers"),
+		clones: counted("clones"),
+		sick: counted("sick"),
+		robots: { value: game.getRobots().total },
+		food: { stock: food.stock, net: food.net, turnsLeft: food.turnsLeft, level: foodLevel(food), trend: trendOf(food.net, 0) },
+		subsistence: shareOf(population.subsistence),
+		airQuality: shareOf(population.airQuality)
+	};
+}
+
+/**
+ * La sezione Popolazione del Report: il totale alla fine del turno previsto, le persone per fase con i cloni a parte,
+ * i malati, gli arrivi in preparazione e le morti del turno; "danger" se qualcuno muore di fame o soffocato.
+ */
+function populationOf(game)
+{
+	const population = game.getPopulation();
+	const { starvation, suffocation } = population.deaths;
+	return {
+		total: population.people,
+		phases: { ...population.phases, clone: population.clones },
+		sick: population.sick,
+		preparing: population.preparing,
+		deaths: population.deaths,
+		level: starvation + suffocation > 0 ? "danger" : "ok"
+	};
+}
+
 /**
  * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
- * Materiali e Spazi.
+ * Cibo, Popolazione, Manodopera e robot, Materiali e Spazi.
+ * - `food`: il cibo della Partita con il suo livello; `population`: vedi populationOf;
  * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
  * - `workforce`: manodopera e robot della Partita (manodopera, unità di controllo, robot per tipo, robot al lavoro);
  * - `maintenance`: la copertura, le squadre d'emergenza e gli edifici danneggiati, con l'integrità massima;
@@ -179,7 +232,10 @@ function reportOf(game)
 		}
 	}
 	const maintenance = game.getMaintenance();
+	const food = game.getFood();
 	return {
+		food: { ...food, level: foodLevel(food) },
+		population: populationOf(game),
 		workforce: game.getRobots(),
 		energy: game.getEnergyBalance(),
 		stopped: { count: stoppedBuildings.length, reasons },
@@ -280,6 +336,7 @@ export function buildGameView(game, data, pointer = {})
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
+		colony: landed ? colonyOf(game) : null,
 		map: {
 			terrain: planet.type,
 			layer,

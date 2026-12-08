@@ -105,6 +105,8 @@ export function robotsSummary(state, report)
 	const sameRobot = (a, b) => a.type === b.type && a.x === b.x && a.y === b.y && a.layer === b.layer;
 	return {
 		controlUnits,
+		// Tutti i robot: i RoboWorker e quelli di cantiere.
+		total: (state.stock.roboWorker ?? 0) + ROBOT_TYPES.reduce((sum, type) => sum + (state.stock[type] ?? 0), 0),
 		types: ROBOT_TYPES.map((type) => ({
 			type,
 			total: state.stock[type] ?? 0,

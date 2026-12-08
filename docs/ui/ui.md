@@ -176,10 +176,11 @@ Disposizione di OutpostTLH:
 
 ### Barra della colonia e obiettivi
 
-- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, benessere, felicità.
+- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, Qualità dell'aria, benessere, felicità.
+- Soglie: il cibo è rosso se le scorte durano meno di `rules.warnings.foodTurns` turni; sussistenza e Qualità dell'aria sono rosse sotto il pieno. L'andamento confronta il turno previsto con adesso.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
 - Il riquadro degli obiettivi apre la sezione Obiettivi.
-- Per ora ci sono il turno e, dopo l'atterraggio, la copertura della manutenzione del turno previsto: arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Freccia e clic arrivano con gli altri valori.
+- Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; energia, benessere e felicità arrivano con i loro ticket. Il clic che apre il Report non c'è ancora.
 
 ### Fatti del turno
 

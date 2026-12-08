@@ -20,6 +20,9 @@ import { knownResources, mapResources } from "../map/deposits.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots, robotsSummary } from "../robots/robots.js";
 import { demolitionProblem, removeBuilding } from "../buildings/demolition.js";
 import { pointsOfInterest } from "../map/points-of-interest.js";
+import { census } from "../population/census.js";
+import { foodBalance } from "../population/subsistence.js";
+import { preparations } from "../population/arrivals.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -65,6 +68,8 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 		buildings: [],
 		nextBuildingId: 1,
 		robots: [],
+		// Le persone, nascoste dietro core/population.
+		population: { people: [] },
 		stock: {},
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
 		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit"))
@@ -347,6 +352,36 @@ class Game
 	{
 		const { report } = this.#forecastTurn();
 		return { labor: report.labor, ...robotsSummary(this.#state, report) };
+	}
+
+	/**
+	 * La popolazione (docs/core/population.md): il censimento alla fine del turno previsto, con in `start` quello di
+	 * adesso; `airQuality`, `habitat` { needed, available }, `subsistence` e `deaths` del turno previsto; in
+	 * `preparing` gli arrivi in preparazione alla fine del turno, { id, item, points, work }.
+	 */
+	getPopulation()
+	{
+		const { state, report } = this.#forecastTurn();
+		const { airQuality, habitat, subsistence, deaths } = report.population;
+		return {
+			...census(state, this.#data),
+			start: census(this.#state, this.#data),
+			airQuality,
+			habitat,
+			subsistence,
+			deaths,
+			preparing: preparations(state, this.#data)
+		};
+	}
+
+	/**
+	 * Il cibo del turno previsto: { production, consumption, colonists, clones, need, eaten, stock, capacity, net,
+	 * turnsLeft, producers, consumers } (docs/core/population.md).
+	 */
+	getFood()
+	{
+		const { state, report } = this.#forecastTurn();
+		return foodBalance(this.#state, state, this.#data, report);
 	}
 
 	/** Le risorse sulle caselle rivelate del sottosuolo e della profondità: { type, layer, x, y }. */

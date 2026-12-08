@@ -243,8 +243,16 @@ Il grado di soddisfazione dei coloni (istruzione, svago, beni); quando è bassa 
 _Evitare_: happiness, morale
 
 **Sussistenza**:
-Quanto supporto vitale (habitat) e cibo bastano alla colonia; sotto il pieno i coloni muoiono di fame o di inospitalità, prima i Pensionati e per ultimi i Bambini, e non nascono bambini.
-_Evitare_: sopravvivenza, subsistence
+Quanto cibo e aria bastano alla colonia: la più bassa fra la parte del fabbisogno di cibo mangiata e la Qualità dell'aria. Quando scende sotto il pieno di più della Resilienza, i coloni muoiono di fame o soffocati, prima i Pensionati e per ultimi i Bambini; sotto il pieno non nascono bambini.
+_Evitare_: sopravvivenza, subsistence, inospitalità
+
+**Qualità dell'aria**:
+Quanto l'habitat prodotto basta a riempire d'aria respirabile gli edifici completati e collegati: ne chiedono i condotti e gli edifici con personale, di più quelli grandi come il Parco. Dipende dall'estensione della colonia, non dalle persone; senza aria piena non arriva nessuno.
+_Evitare_: atmosfera, ossigeno
+
+**Resilienza**:
+La parte della sussistenza che può mancare senza che nessuno muoia: le morti contano solo la mancanza oltre questa soglia.
+_Evitare_: tolleranza
 
 **Benessere**:
 Quanto alloggi e cure mediche bastano ai coloni; è basso se manca anche solo uno dei due. Per gli alloggi contano anche i cloni, per le cure mediche no. Più è basso, più coloni si ammalano.

@@ -180,7 +180,7 @@
       ]
     },
     "construction": {"work": 4, "costPerTurn": {}, "image": "site_surface.gif"},
-    "operation": {"consumption": {"power": 1}},
+    "operation": {"habitat": 1, "consumption": {"power": 1}},
     "network": {"ports": "nesw"}
   },
   "pipeUnderground": {
@@ -202,7 +202,7 @@
       ]
     },
     "construction": {"work": 4, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"consumption": {"power": 1}},
+    "operation": {"habitat": 1, "consumption": {"power": 1}},
     "network": {"ports": "nesw"}
   },
   "pipeDeep": {
@@ -220,7 +220,7 @@
       ]
     },
     "construction": {"work": 8, "costPerTurn": {}, "image": "site_deep.gif"},
-    "operation": {"consumption": {"power": 2}},
+    "operation": {"habitat": 1, "consumption": {"power": 2}},
     "network": {"ports": "nesw"}
   },
   "verticalPipeSurface": {
@@ -234,7 +234,7 @@
       ]
     },
     "construction": {"work": 12, "costPerTurn": {}, "image": "site_surface.gif"},
-    "operation": {"consumption": {"power": 1}},
+    "operation": {"habitat": 1, "consumption": {"power": 1}},
     "network": {"ports": "nesw"},
     "lifecycle": {"revealsNearTiles": 1},
     "verticalPassage": true
@@ -250,7 +250,7 @@
       ]
     },
     "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"consumption": {"power": 2}},
+    "operation": {"habitat": 1, "consumption": {"power": 2}},
     "network": {"ports": "nesw"},
     "lifecycle": {"revealsNearTiles": 1},
     "verticalPassage": true
@@ -452,7 +452,7 @@
     "priority": 590,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "nursery.gif"}]},
     "construction": {"work": 80, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 20}},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 20}},
     "arrivals": {"kind": "born", "size": 5, "work": 8, "workPerTurn": 4, "perPerson": {}},
     "network": {"ports": "nesw"}
   },
@@ -480,7 +480,7 @@
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "medical_structure.gif"}]},
     "construction": {"work": 40, "costPerTurn": {}, "image": "site_underground.gif"},
     "operation": {
-      "staff": 3,
+      "staff": 3, "habitat": 2,
       "consumption": {"power": 20, "pharmaceuticalUnit": 5},
       "production": {"medicalUnit": 15},
       "cures": 1
@@ -493,7 +493,7 @@
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "medical_structure_adv.gif"}]},
     "construction": {"work": 40, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
     "operation": {
-      "staff": 3,
+      "staff": 3, "habitat": 2,
       "consumption": {"power": 30, "pharmaceuticalUnit": 10},
       "production": {"medicalUnit": 30},
       "cures": 3
@@ -505,7 +505,7 @@
     "priority": 640,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "epidemic_response_core.gif"}]},
     "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 30}, "slowsEpidemic": true},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 30}, "slowsEpidemic": true},
     "network": {"ports": "nesw"}
   },
   "school": {
@@ -513,7 +513,7 @@
     "priority": 650,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "school.gif"}]},
     "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 20}, "production": {"educationUnit": 80}},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 20}, "production": {"educationUnit": 80}},
     "network": {"ports": "nesw"}
   },
   "university": {
@@ -521,7 +521,7 @@
     "priority": 660,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "university.gif"}]},
     "construction": {"work": 32, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 30}, "production": {"highEducationUnit": 30}},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 30}, "production": {"highEducationUnit": 30}},
     "network": {"ports": "nesw"}
   },
   "universityAdv": {
@@ -529,7 +529,7 @@
     "priority": 670,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "university_adv.gif"}]},
     "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 30}, "production": {"highEducationUnit": 60}},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 30}, "production": {"highEducationUnit": 60}},
     "network": {"ports": "nesw"}
   },
   "recreationalFacility": {
@@ -537,7 +537,7 @@
     "priority": 680,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "recreational_facility.gif"}]},
     "construction": {"work": 60, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 80}, "production": {"recreationalUnit": 60}},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 80}, "production": {"recreationalUnit": 60}},
     "network": {"ports": "nesw"}
   },
   "park": {
@@ -553,7 +553,7 @@
       ]
     },
     "construction": {"work": 16, "costPerTurn": {}, "image": "site_deep.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 80}, "production": {"recreationalUnit": 120}},
+    "operation": {"staff": 3, "habitat": 10, "consumption": {"power": 80}, "production": {"recreationalUnit": 120}},
     "network": {"ports": "nesw"}
   },
   "wasteTreatment": {
@@ -594,7 +594,7 @@
     "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "goods_factory.gif"}]},
     "construction": {"work": 40, "costPerTurn": {}, "image": "site_surface.gif"},
     "operation": {
-      "staff": 5,
+      "staff": 5, "habitat": 2,
       "consumption": {"power": 40, "mineralOre": 4, "metalOre": 2},
       "production": {"goodsUnit": 30},
       "capacity": {"goodsUnit": 10}
@@ -607,7 +607,7 @@
     "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "pharmaceutical_industry.gif"}]},
     "construction": {"work": 80, "costPerTurn": {}, "image": "site_surface.gif"},
     "operation": {
-      "staff": 5,
+      "staff": 5, "habitat": 2,
       "consumption": {"power": 40, "mineralOre": 10, "cristalOre": 4},
       "production": {"pharmaceuticalUnit": 60},
       "capacity": {"pharmaceuticalUnit": 10}
@@ -635,7 +635,7 @@
     "priority": 780,
     "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "chemical_factory.gif"}]},
     "construction": {"work": 60, "costPerTurn": {}, "image": "site_surface.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 80}, "production": {"chemicalUnit": 1}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 80}, "production": {"chemicalUnit": 1}},
     "network": {"ports": "nesw"}
   },
   "mainframe": {
@@ -673,7 +673,7 @@
     "priority": 900,
     "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "hot_lab.gif"}]},
     "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 20}, "production": {"researchSurface": 4}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 20}, "production": {"researchSurface": 4}},
     "network": {"ports": "nesw"}
   },
   "hotLabAdv": {
@@ -681,7 +681,7 @@
     "priority": 910,
     "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "hot_lab_adv.gif"}]},
     "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_surface.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 80}, "production": {"researchSurface": 8, "researchSurfaceAdv": 2}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 80}, "production": {"researchSurface": 8, "researchSurfaceAdv": 2}},
     "network": {"ports": "nesw"}
   },
   "lab": {
@@ -689,7 +689,7 @@
     "priority": 920,
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "lab.gif"}]},
     "construction": {"work": 24, "costPerTurn": {}, "image": "site_underground.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 25}, "production": {"researchUnderground": 4}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 25}, "production": {"researchUnderground": 4}},
     "network": {"ports": "nesw"}
   },
   "labAdv": {
@@ -698,7 +698,7 @@
     "placement": {"layer": "underground", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "lab_adv.gif"}]},
     "construction": {"work": 32, "costPerTurn": {"ironBar": 1}, "image": "site_underground.gif"},
     "operation": {
-      "staff": 5,
+      "staff": 5, "habitat": 2,
       "consumption": {"power": 50},
       "production": {"researchUnderground": 8, "researchUndergroundAdv": 2}
     },
@@ -709,7 +709,7 @@
     "priority": 940,
     "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "deep_lab.gif"}]},
     "construction": {"work": 40, "costPerTurn": {}, "image": "site_deep.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 100}, "production": {"researchDeep": 4}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 100}, "production": {"researchDeep": 4}},
     "network": {"ports": "nesw"}
   },
   "deepLabAdv": {
@@ -717,7 +717,7 @@
     "priority": 950,
     "placement": {"layer": "deep", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "deep_lab_adv.gif"}]},
     "construction": {"work": 40, "costPerTurn": {"ironBar": 1}, "image": "site_deep.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 150}, "production": {"researchDeep": 8, "researchDeepAdv": 2}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 150}, "production": {"researchDeep": 8, "researchDeepAdv": 2}},
     "network": {"ports": "nesw"}
   },
   "medicalResearchCenter": {
@@ -725,7 +725,7 @@
     "priority": 960,
     "placement": {"layer": "surface", "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "medical_research_center.gif"}]},
     "construction": {"work": 40, "costPerTurn": {}, "image": "site_surface.gif"},
-    "operation": {"staff": 4, "consumption": {"power": 40}, "production": {"researchMedical": 4, "researchSurface": 2}},
+    "operation": {"staff": 4, "habitat": 2, "consumption": {"power": 40}, "production": {"researchMedical": 4, "researchSurface": 2}},
     "network": {"ports": "nesw"}
   },
   "autoLab": {
@@ -754,7 +754,7 @@
       "limit": 1
     },
     "construction": {"work": 16, "costPerTurn": {}, "image": "site_surface.gif"},
-    "operation": {"staff": 5, "consumption": {"power": 200}, "production": {"dockUnit": 4}},
+    "operation": {"staff": 5, "habitat": 2, "consumption": {"power": 200}, "production": {"dockUnit": 4}},
     "network": {"ports": "nesw"},
     "lifecycle": {"opensSlots": "orbitalDock"}
   },
@@ -769,7 +769,7 @@
       ]
     },
     "construction": {"work": 24, "costPerTurn": {"ironBar": 2}, "image": "site_surface.gif"},
-    "operation": {"staff": 3, "consumption": {"power": 100}, "production": {"launch": 1}},
+    "operation": {"staff": 3, "habitat": 2, "consumption": {"power": 100}, "production": {"launch": 1}},
     "network": {"ports": "nesw"}
   },
   "microwaveSatellite": {

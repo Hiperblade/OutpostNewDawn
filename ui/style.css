@@ -30,23 +30,23 @@ html, body, #app
 	cursor: grabbing;
 }
 
-.colony-bar-maintenance
+.colony-bar-value
 {
-	margin-left: 24px;
+	margin-left: 18px;
 	pointer-events: auto;
 }
 
-.colony-bar-maintenance.ok
+.colony-bar-value.ok
 {
 	color: rgb(119, 207, 60);
 }
 
-.colony-bar-maintenance.warning
+.colony-bar-value.warning
 {
 	color: rgb(230, 200, 40);
 }
 
-.colony-bar-maintenance.danger
+.colony-bar-value.danger
 {
 	color: rgb(220, 50, 40);
 }
@@ -443,6 +443,22 @@ html, body, #app
 	gap: 8px;
 	margin-top: 4px;
 }
+
+/* La barra della popolazione: una parte per fase, in proporzione. */
+.phase-bar
+{
+	display: flex;
+	width: 200px;
+	height: 12px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.phase-infant { background: rgb(240, 220, 120); }
+.phase-student { background: rgb(120, 200, 240); }
+.phase-universityStudent { background: rgb(80, 140, 230); }
+.phase-worker { background: rgb(119, 207, 60); }
+.phase-retiree { background: rgb(180, 180, 180); }
+.phase-clone { background: rgb(190, 120, 220); }
 
 /* La barra di riempimento: occupato su capacità (docs/ui/reports.md). */
 .fill-bar
