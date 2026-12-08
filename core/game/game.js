@@ -7,6 +7,8 @@
 
 import { generateSite } from "../map/site-generator.js";
 import { landingZones } from "../map/landing-zones.js";
+import { checkPlacement, previewPlacement, landingItem, OK } from "../map/placement.js";
+import { placeItem } from "../map/lifecycle.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -30,9 +32,16 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 			size: site.size,
 			layers: Object.fromEntries(Object.entries(site.layers).map(([layer, cells]) => [layer, Array.from(cells)])),
 			resources: site.resources,
-			landing: site.landing
+			landing: site.landing,
+			// La superficie è tutta rivelata; qui le caselle rivelate degli altri strati.
+			revealed: { underground: [], deep: [] }
 		},
-		orbit: { satellites: satellitesInCargo(cargo, data) }
+		orbit: { satellites: satellitesInCargo(cargo, data) },
+		buildings: [],
+		nextBuildingId: 1,
+		stock: {},
+		// Il carico ancora da consegnare: i satelliti sono già in orbita.
+		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit"))
 	};
 	return new Game(state, { mission, data });
 }
@@ -89,14 +98,52 @@ class Game
 		return this.#forecast;
 	}
 
+	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
+	canPlace(item, tile, layer)
+	{
+		return checkPlacement(this.#state, this.#data, item, tile, layer);
+	}
+
+	/** Ogni casella dell'edificio e di quelli che dispiega, con il suo problema o null. */
+	previewPlacement(item, tile, layer)
+	{
+		return previewPlacement(this.#state, this.#data, item, tile, layer);
+	}
+
+	/** Piazza un edificio: apre il cantiere. "ok" oppure { reason, data }, e allora lo stato non cambia. */
+	place(item, tile, layer)
+	{
+		const result = this.canPlace(item, tile, layer);
+		if(result === OK)
+		{
+			this.#change((state) => placeItem(state, this.#data, item, { x: tile.x, y: tile.y }, layer));
+		}
+		return result;
+	}
+
 	getLastReport()
 	{
 		return this.#lastReport;
 	}
 
+	/** Prima dell'atterraggio, che cosa piazzare e in quale strato: { item, layer }. Dopo, null. */
+	getLandingItem()
+	{
+		return landingItem(this.#state, this.#data);
+	}
+
 	getLandingZones()
 	{
 		return landingZones(this.#state, this.#data);
+	}
+
+	/** Cambia lo stato su una copia, poi la congela; la previsione va ricalcolata. */
+	#change(apply)
+	{
+		const next = structuredClone(this.#state);
+		apply(next);
+		this.#state = deepFreeze(next);
+		this.#forecast = null;
 	}
 
 	#context(random)

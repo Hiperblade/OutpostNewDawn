@@ -11,9 +11,11 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
   - punto di piazzamento: la risorsa richiesta (`requires`) è lì;
   - ogni parte: dentro il sito, casella rivelata, nessun edificio né risorsa nel suo strato;
   - parti nello strato più alto: casella spianata, se `levelGround` (vero se non indicato);
-  - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati;
+  - nessuna parte su una casella inaccessibile;
+  - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati, tranne la spianatura: al completamento il dispiegamento spiana le loro caselle;
   - limite per colonia, costo di piazzamento, lancio da un Silos quando serve.
-  Quali motivi mostrare al giocatore lo decide l'interfaccia.
+  I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `notLevelled`, `inaccessible` (di una casella, con `{ x, y, layer }`). Quali mostrare al giocatore lo decide l'interfaccia.
+  Finché non c'è la ricerca si piazza solo ciò che è `alwaysAvailable`, mai ciò che è `deployedOnly`: prima dell'atterraggio, quindi, solo il Modulo d'Atterraggio.
 - **Ciclo di vita dell'edificio**: piazzamento, completamento (`deploys`, `revealsNearTiles`), distruzione di tutte le parti insieme.
 - **Condotti**: un edificio per strato; il core conosce solo i collegamenti, la forma la sceglie l'interfaccia.
 - **Zone di atterraggio consigliate**: calcolate dalle risorse visibili.
@@ -48,13 +50,15 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `generateSite(site, data, options)` | `{ seed, size, layers, resources, landing }` | [sites.md](../data/sites.md) |
 | `checkPlayable(site, rules)` | `{ landing, metalNear, noResourceOnBorder }` | |
 | `createMaps(generatedSite, data, mission)` | le due mappe della partita | sito e mappa orbitale, con i posti delle orbite |
-| `checkPlacement(state, item, tile, layer)` | `ok` oppure `{ reason, data }` | l'unico controllo, per anteprima e comando |
-| `placeItem(state, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement` |
-| `completeBuilding(state, building)` | | `deploys`, `revealsNearTiles`, `opensSlots` |
+| `checkPlacement(state, data, item, tile, layer)` | `ok` oppure `{ reason, data }` | l'unico controllo, per anteprima e comando: il primo problema dell'edificio o di `previewPlacement` |
+| `previewPlacement(state, data, item, tile, layer)` | `[{ x, y, layer, problem }]` | ogni casella dell'edificio e di quelli che dispiega, con il suo problema o `null` |
+| `placeItem(state, data, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement`; paga il costo di piazzamento. Con `deliversCargo` scendono anche i RoboWorker del carico |
+| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`, `opensSlots` |
 | `removeBuilding(state, building)` | | tutte le parti insieme |
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora | |
 | `tileAt(state, tile, layer)` | `{ leveling, revealed, resource, building }` | |
 | `isConnected(state, building)` | sì/no | collegato a un Headquarter attraverso i condotti |
+| `landingItem(state, data)` | `{ item, layer }` oppure `null` | prima dell'atterraggio, l'edificio sempre disponibile con `deliversCargo` |
 | `landingZones(state, data)` | le zone consigliate, `{ rank, x, y, distance, metal, mineral, radioactive, fumarole }` | dalle risorse visibili (per ora quelle rilevate dai satelliti); i valori in `rules.json`, `landingZones` |
 
 ### core/buildings

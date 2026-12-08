@@ -1,4 +1,15 @@
 {
 	"title": "Outpost: New Dawn",
-	"turn": "Turno {turn}"
+	"turn": "Turno {turn}",
+	"unknownItem": "Edificio sconosciuto: {item}",
+	"notAvailable": "{item} non si può costruire",
+	"wrongLayer": "{item} va costruito in {layer}",
+	"limit": "Si possono costruire al massimo {limit} {item}",
+	"missingMaterials": "Mancano i materiali per {item}",
+	"outsideSite": "Fuori dal sito",
+	"notRevealed": "Zona non ancora esplorata",
+	"occupied": "Casella già occupata",
+	"resource": "C'è un giacimento: {resource}",
+	"notLevelled": "Il terreno va spianato",
+	"inaccessible": "Terreno inaccessibile"
 }

@@ -19,6 +19,16 @@ export function terrainImage(planetType, layer, leveling)
 	return `images/planets/terrains/terrain_${planetType}_${layer}_${LEVELING_NAMES[leveling]}.png`;
 }
 
+/**
+ * L'immagine di un edificio o di un cantiere, dal nome scritto nei dati.
+ * Un'immagine con varianti ({ default, ns, ew }, come i condotti) usa quella di base.
+ * @returns {string}
+ */
+export function buildingImage(image)
+{
+	return `images/buildings/${typeof image === "string" ? image : image.default}`;
+}
+
 /** Immagini dell'interfaccia che non dipendono dai dati. */
 const INTERFACE_IMAGES = [];
 

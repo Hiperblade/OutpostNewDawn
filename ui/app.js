@@ -20,6 +20,13 @@ async function readJson(path)
 	return response.json();
 }
 
+/** Il carico con le quantità proposte da data/cargo.json: per ora non c'è la schermata per sceglierlo. */
+function defaultCargo(cargo)
+{
+	return Object.fromEntries(Object.values(cargo).flatMap((group) =>
+		Object.entries(group.items).map(([item, { amount }]) => [item, amount])));
+}
+
 async function start()
 {
 	const data = await loadData((name) => readJson(`data/${name}.json`));
@@ -29,7 +36,7 @@ async function start()
 	useTexts({ names, descriptions, messages });
 	document.title = getText("title");
 	const [mission, images] = await Promise.all([readJson("data/missions/trial.json"), loadImages(imageList(data))]);
-	const game = createGame({ mission, data, seed: Math.floor(Math.random() * 2 ** 31) });
+	const game = createGame({ mission, cargo: defaultCargo(data.cargo), data, seed: Math.floor(Math.random() * 2 ** 31) });
 	gameScreen.mount(document.getElementById("app"), { game, data, images });
 }
 

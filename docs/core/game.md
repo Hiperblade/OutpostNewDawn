@@ -63,6 +63,8 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
 | `getLastReport()` | il resoconto dell'ultimo turno |
 | `canPlace(item, tile, layer)` | `ok` oppure `{ reason, data }`: lo stesso `checkPlacement` di `place` ([map.md](map.md)) |
+| `previewPlacement(item, tile, layer)` | le caselle dell'anteprima, ciascuna con il suo problema ([map.md](map.md)) |
+| `getLandingItem()` | prima dell'atterraggio `{ item, layer }`, ciò che si piazza (il Modulo d'Atterraggio); dopo `null` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(name)` | `ok` oppure `{ reason, data }` |
 | `restart()` | un nuovo `Game`: stessa missione, carico e seme del sito, nuovo seme della partita |

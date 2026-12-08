@@ -208,13 +208,15 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data)` | la vista della partita (`gameView`), da ciò che la Partita fa leggere (stato, previsione, resoconto, zone di atterraggio…) |
+| `ui/game` | `buildGameView(game, data, { hover })` | la vista della partita (`gameView`), da ciò che la Partita fa leggere (stato, previsione, resoconto, zone di atterraggio…); con `hover`, la casella sotto il puntatore, anche l'anteprima del piazzamento |
 | `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
 | `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
 | `ui/shared` | `imageList(data)` / `loadImages(paths)` | le immagini da precaricare / caricate nel browser |
-| `ui/shared` | `terrainImage(planetType, layer, leveling)` | l'immagine di una casella |
+| `ui/shared` | `terrainImage(planetType, layer, leveling)` / `buildingImage(image)` | l'immagine di una casella / di un edificio o cantiere |
 | `ui/game` | `COMMANDS` | i comandi della Partita che le viste possono chiedere |
 
-Il `context` di una vista è `{ data, images, getText, send(intent) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`.
+Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. `hover` dice alla schermata la casella sotto il puntatore (o `null`), per l'anteprima.
+
+Prima dell'atterraggio la mappa è in modalità di piazzamento del Modulo d'Atterraggio: sotto il puntatore l'anteprima del Modulo e delle parti che dispiega, ogni casella verde o rossa, con il motivo; un clic senza trascinare lo piazza, trascinare scorre la mappa.

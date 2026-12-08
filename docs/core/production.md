@@ -20,7 +20,8 @@ Ciò che un edificio produce è subito disponibile per chi viene dopo.
 
 ## Cantieri
 
-- Al massimo 4 punti a turno ciascuno, dalla manodopera (prima i robot, poi i coloni).
+- Al massimo 4 punti a turno ciascuno (`rules.constructionPointsPerTurn`), dalla manodopera (prima i robot, poi i coloni). Un RoboWorker dà la manodopera di `population.work.roboWorker`. Per ora la manodopera viene solo dai RoboWorker; i coloni arrivano con il ticket della popolazione.
+- I cantieri lavorano in ordine di priorità dei dati. Un cantiere senza i materiali del turno resta fermo (fatto `constructionStalled`) e la manodopera passa al successivo.
 - Il costo per turno di cantiere è indicato per 4 punti e si paga in proporzione ai punti ricevuti; gli arrotondamenti si compensano, quindi il totale pagato è sempre quello indicato.
 
 ## Code di produzione e di ricerca

@@ -12,7 +12,7 @@ import * as colonyBar from "../shared/colony-bar.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
-export const COMMANDS = ["advanceTurn"];
+export const COMMANDS = ["advanceTurn", "place"];
 
 /**
  * @param {HTMLElement} element
@@ -24,7 +24,9 @@ export function mount(element, { game, data, images })
 	screen.className = "game-screen";
 	element.append(screen);
 
-	const context = { data, images, getText, send };
+	/** La casella sotto il puntatore: serve alla vista della partita per l'anteprima del piazzamento. */
+	let hovered = null;
+	const context = { data, images, getText, send, hover };
 	const views = [mapView, colonyBar].map((view) => view.mount(screen, context));
 
 	/** Un'intenzione è { command, args } con il nome di un comando della Partita. */
@@ -38,9 +40,15 @@ export function mount(element, { game, data, images })
 		refresh();
 	}
 
+	function hover(tile)
+	{
+		hovered = tile;
+		refresh();
+	}
+
 	function refresh()
 	{
-		const view = buildGameView(game, data);
+		const view = buildGameView(game, data, { hover: hovered });
 		views.forEach((each) => each.update(view));
 	}
 
