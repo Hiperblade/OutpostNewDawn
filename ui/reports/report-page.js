@@ -1,6 +1,7 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Materiali e Spazi, dal turno previsto.
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Materiali e Spazi,
+ * dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
@@ -16,6 +17,10 @@ const SECTIONS = [
 	{
 		id: "energy", name: "reportEnergy", description: "reportEnergyDescription",
 		summary: energySummary, details: energyDetails, problem: ({ energy }) => energy.production < energy.demand
+	},
+	{
+		id: "maintenance", name: "reportMaintenance", description: "reportMaintenanceDescription",
+		summary: maintenanceSummary, details: maintenanceDetails, problem: ({ maintenance }) => maintenance.level === "danger"
 	},
 	{
 		id: "materials", name: "reportMaterials", description: "reportMaterialsDescription",
@@ -69,15 +74,21 @@ function balanceBar(production, demand)
 	return bar;
 }
 
-/** La barra di riempimento: l'occupato sulla capacità; piena o oltre è rossa. */
-function fillBar(used, capacity)
+/** Una barra con la parte `share` (da 0 a 1) riempita nel colore `fillClass`. */
+function bar(share, fillClass)
 {
-	const bar = element("div", "fill-bar");
-	const fill = element("div", used >= capacity && used > 0 ? "fill-full" : "fill-used");
-	fill.style.width = `${Math.min(1, used / Math.max(capacity, 1)) * 100}%`;
-	bar.append(fill);
-	return bar;
+	const outer = element("div", "fill-bar");
+	const fill = element("div", fillClass);
+	fill.style.width = `${Math.min(1, share) * 100}%`;
+	outer.append(fill);
+	return outer;
 }
+
+/** La barra di riempimento: l'occupato sulla capacità; piena o oltre è rossa. */
+const fillBar = (used, capacity) => bar(used / Math.max(capacity, 1), used >= capacity && used > 0 ? "fill-full" : "fill-used");
+
+/** La barra di una copertura, dove pieno è bene: il disponibile sul necessario, nel colore del livello. */
+const coverageBar = ({ available, needed, level }) => bar(needed > 0 ? available / needed : 1, `fill-${level}`);
 
 function energySummary({ energy }, { getText })
 {
@@ -100,6 +111,28 @@ function buildingList(context, title, entries)
 function energyDetails({ energy }, context)
 {
 	return [...buildingList(context, "reportProducers", energy.producers), ...buildingList(context, "reportConsumers", energy.consumers)];
+}
+
+function maintenanceSummary({ maintenance }, { getText })
+{
+	return [
+		coverageBar(maintenance),
+		element("span", "", getText("reportMaintenanceSummary", maintenance)),
+		element("span", "", getText("reportEmergencyTeams", maintenance.teams))
+	];
+}
+
+/** Gli edifici e i cantieri danneggiati, con l'integrità. */
+function maintenanceDetails({ maintenance }, context)
+{
+	if(maintenance.damaged.length === 0)
+	{
+		return [element("div", "", context.getText("reportNoDamage"))];
+	}
+	return [
+		element("div", "report-subtitle", context.getText("reportDamaged")),
+		...maintenance.damaged.map((entry) => buildingLink(context, entry.id, context.getText("reportDamagedEntry", entry)))
+	];
 }
 
 function materialsSummary({ materials }, { getText })

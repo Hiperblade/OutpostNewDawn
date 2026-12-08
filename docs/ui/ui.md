@@ -179,6 +179,7 @@ Disposizione di OutpostTLH:
 - Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, benessere, felicità.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
 - Il riquadro degli obiettivi apre la sezione Obiettivi.
+- Per ora ci sono il turno e, dopo l'atterraggio, la copertura della manutenzione del turno previsto: arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Freccia e clic arrivano con gli altri valori.
 
 ### Fatti del turno
 
@@ -220,7 +221,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
 | `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
 | `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
-| `ui/reports` | `report-page.js`: la vista della pagina Report, `mount(element, context)` | riceve `view.report`: `{ energy, stopped }`, oppure `null` a Report chiuso |
+| `ui/reports` | `report-page.js`: la vista della pagina Report, `mount(element, context)` | riceve `view.report`: `{ energy, stopped, maintenance, materials, spaces }`, oppure `null` a Report chiuso |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
 | `ui/shared` | `imageList(data)` / `loadImages(paths)` | le immagini da precaricare / caricate nel browser |

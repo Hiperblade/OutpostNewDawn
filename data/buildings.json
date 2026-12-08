@@ -9,7 +9,7 @@
       "limit": 1
     },
     "construction": {"work": 4, "costPerTurn": {}, "image": "landing_point.gif"},
-    "operation": {"production": {"controlUnit": 4}},
+    "operation": {"production": {"controlUnit": 4, "repairUnit": 100}},
     "network": {"ports": "nesw", "headquarter": true},
     "lifecycle": {
       "deploys": [

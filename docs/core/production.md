@@ -50,8 +50,15 @@ Il resoconto del turno registra, per ogni edificio, **tutti** i motivi per cui n
 
 ## Manutenzione
 
-- Si paga per edifici e cantieri collegati, non per le risorse.
-- Le squadre di emergenza si consumano solo quanto servono.
+Viene dopo il lavoro: conta le riparazioni prodotte nel turno, che sono un flusso.
+
+- Ogni edificio e cantiere collegato della mappa del sito (non quelli della mappa orbitale) chiede `rules.maintenance.repairPerBuilding` riparazioni; le risorse non pagano, gli scollegati nemmeno. La copertura è il disponibile sul necessario, al massimo 1; senza edifici è piena.
+- Con la copertura piena ogni edificio e cantiere collegato recupera `repairAmount` di integrità, fino a `maxIntegrity`.
+- Fra `damageBelowCoverage` e la copertura piena non succede niente.
+- Sotto `damageBelowCoverage` ognuno perde lo stesso danno, in proporzione a quanto manca alla soglia: `disconnectedDamage × (1 − copertura / damageBelowCoverage)`, arrotondato. Niente di casuale: la previsione coincide col turno.
+- Ogni squadra di emergenza toglie `emergencyTeamReduction` del danno; si consumano solo quelle che servono ad annullarlo, le altre si perdono a fine turno come ogni flusso.
+- Uno scollegato perde `disconnectedDamage`. Gli edifici indistruttibili non perdono integrità; a 0 un edificio è distrutto.
+- Il Modulo d'Atterraggio produce qualche riparazione: basta alla base finché non c'è il Centro di Comando. Nel turno dell'atterraggio non ripara ancora nessuno.
 
 ## Cosa cambia rispetto a OutpostTLH
 
@@ -75,4 +82,4 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca. Per ogni edificio e cantiere il resoconto ha in `work[id]` `{ efficiency, production, consumption, reasons }`; i motivi sono `disconnected`, `off`, `idle`, `missingStaff`, `missingLabor` e `missingMaterial` con il materiale. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep`. Per ora mancano le code, quindi laboratori e industrie stanno sempre a riposo, e il personale, che vale 0. I satelliti in orbita producono a inizio passo (il raggio del Satellite a Microonde) |
 | `needsOf(data, building)` | ciò che un richiedente consuma, produce e smaltisce a pieno rendimento, `{ consumption, production, disposal }`: per un cantiere il costo per turno; la produzione comprende gli scarti |
 | `energyBalance(state, data, work)` | il bilancio dell'energia (`core/production/energy.js`): prodotta, fabbisogno (la consumata più quella che manca a chi lavora meno solo per l'energia, come il margine di energia del glossario), riserve e capacità dei Condensatori a fine turno, chi produce e chi consuma |
-| `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni. Per ora solo gli scollegati: ognuno perde `rules.maintenance.disconnectedDamage` di integrità su `maxIntegrity`, con il fatto `disconnected` |
+| `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni (vedi Manutenzione). Il resoconto ha in `maintenance` `{ needed, available, coverage, percent, damaging, damage, teams: { used, available } }`: `percent` è la copertura arrotondata in giù (100 solo se piena), `damaging` se è sotto la soglia, `damage` il danno di ogni edificio collegato; i fatti sono `maintenanceDamage` `{ percent, damage, teams }` e `disconnected` per ogni scollegato |

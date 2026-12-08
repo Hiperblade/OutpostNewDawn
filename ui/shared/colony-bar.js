@@ -1,5 +1,7 @@
 /**
- * La Barra della colonia (docs/ui/ui.md, "Barra della colonia e obiettivi"). Per ora solo il turno.
+ * La Barra della colonia (docs/ui/ui.md, "Barra della colonia e obiettivi"). Per ora il turno e, dopo l'atterraggio,
+ * la copertura della manutenzione: gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha
+ * riparazioni disponibili e necessarie.
  */
 
 /**
@@ -12,12 +14,20 @@ export function mount(element, context)
 	bar.className = "colony-bar";
 	const turn = document.createElement("span");
 	turn.className = "colony-bar-turn";
-	bar.append(turn);
+	const maintenance = document.createElement("span");
+	bar.append(turn, maintenance);
 	element.append(bar);
 	return {
 		update(view)
 		{
 			turn.textContent = context.getText("turn", { turn: view.turn });
+			maintenance.hidden = !view.maintenance;
+			if(view.maintenance)
+			{
+				maintenance.className = `colony-bar-maintenance ${view.maintenance.level}`;
+				maintenance.textContent = context.getText("colonyMaintenance", view.maintenance);
+				maintenance.title = context.getText("colonyMaintenanceTooltip", view.maintenance);
+			}
 		},
 		unmount()
 		{

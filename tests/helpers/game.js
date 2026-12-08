@@ -109,3 +109,17 @@ export function workGame({ mission, data, items, cargo = {} })
 	game.advanceTurn();
 	return { game, ids: tiles.map((tile) => buildingAt(game, tile).id) };
 }
+
+/**
+ * Una colonia con un Centro di Manutenzione che produce `repairUnit` riparazioni e `teams` squadre d'emergenza.
+ * Con lui ci sono 10 edifici e cantieri collegati: il Modulo d'Atterraggio, quattro cantieri dei moduli di base,
+ * quattro condotti e il Centro stesso; servono quindi 100 riparazioni. Nel turno in cui il Centro si completa
+ * non c'erano ancora riparazioni: gli edifici partono già danneggiati.
+ * @returns {{ game: object, gameData: object, center: number }}
+ */
+export function maintenanceGame({ mission, data, repairUnit, teams = 0 })
+{
+	const gameData = workData(data, { maintenanceCenter: { consumption: {}, production: { repairUnit, emergencyTeamUnit: teams } } });
+	const { game, ids: [center] } = workGame({ mission, data: gameData, items: ["maintenanceCenter"] });
+	return { game, gameData, center };
+}

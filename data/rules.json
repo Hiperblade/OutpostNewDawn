@@ -1,6 +1,6 @@
 {
   "constructionPointsPerTurn": 4,
-  "maintenance": {"repairPerBuilding": 10, "damageBelowCoverage": 0.8, "maxIntegrity": 1000, "disconnectedDamage": 100},
+  "maintenance": {"repairPerBuilding": 10, "damageBelowCoverage": 0.8, "maxIntegrity": 1000, "disconnectedDamage": 100, "repairAmount": 20, "emergencyTeamReduction": 0.25},
   "siteSize": {"x": 150, "y": 300},
   "terrainDefaults": {
     "surface": {"rough": 30, "impervious": 25, "inaccessible": 10, "scale": 18, "shape": "patches"},

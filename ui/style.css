@@ -30,6 +30,27 @@ html, body, #app
 	cursor: grabbing;
 }
 
+.colony-bar-maintenance
+{
+	margin-left: 24px;
+	pointer-events: auto;
+}
+
+.colony-bar-maintenance.ok
+{
+	color: rgb(119, 207, 60);
+}
+
+.colony-bar-maintenance.warning
+{
+	color: rgb(230, 200, 40);
+}
+
+.colony-bar-maintenance.danger
+{
+	color: rgb(220, 50, 40);
+}
+
 .colony-bar
 {
 	position: absolute;
@@ -415,12 +436,20 @@ html, body, #app
 	background: rgba(255, 255, 255, 0.1);
 }
 
-.fill-used
+.fill-used,
+.fill-ok
 {
 	height: 100%;
 	background: rgb(119, 207, 60);
 }
 
+.fill-warning
+{
+	height: 100%;
+	background: rgb(230, 200, 40);
+}
+
+.fill-danger,
 .fill-full
 {
 	height: 100%;

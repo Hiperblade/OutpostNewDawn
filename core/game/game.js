@@ -234,6 +234,20 @@ class Game
 	}
 
 	/**
+	 * La manutenzione del turno previsto (docs/core/production.md): { needed, available, coverage, percent, damaging,
+	 * damage, teams, damaged }, con in `damaged` gli edifici e i cantieri sotto l'integrità massima alla fine del turno,
+	 * { id, item, integrity, maxIntegrity }.
+	 */
+	getMaintenance()
+	{
+		const { state, report } = this.#forecastTurn();
+		const { maxIntegrity } = this.#data.rules.maintenance;
+		const damaged = state.buildings.filter((building) => building.integrity < maxIntegrity)
+			.map(({ id, building, integrity }) => ({ id, item: building, integrity, maxIntegrity }));
+		return { ...report.maintenance, damaged };
+	}
+
+	/**
 	 * Ciò che l'edificio con quell'id consuma e produce a pieno rendimento: { consumption, production }; la produzione
 	 * comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto.
 	 */

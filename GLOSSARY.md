@@ -154,7 +154,7 @@ L'energia prodotta meno quella consumata e meno quella che manca agli edifici ch
 _Evitare_: surplus di energia
 
 **Copertura della manutenzione**:
-Quanta parte delle riparazioni necessarie in un turno è disponibile, al massimo il 100%; dall'80% in giù gli edifici si danneggiano.
+Quanta parte delle riparazioni necessarie in un turno è disponibile, al massimo il 100%; sotto l'80% gli edifici si danneggiano, tanto più quanto meno è coperta, e solo al 100% si riparano.
 
 **Riquadro degli obiettivi**:
 Il riquadro a sinistra, sotto la Barra della colonia, che mostra la tappa in corso, l'avanzamento dei suoi obiettivi e i turni rimasti della missione; non c'è quando non ha nulla da mostrare né dopo la vittoria.

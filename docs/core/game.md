@@ -64,6 +64,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getEnergyBalance()` | il bilancio dell'energia del turno previsto: `{ production, demand, reserve, capacity, producers, consumers }` ([production.md](production.md)) |
 | `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`: la produzione comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto |
 | `getMaterialBalance()` | il bilancio dei materiali del turno previsto, una riga per materiale ([colony.md](colony.md)) |
+| `getMaintenance()` | la manutenzione del turno previsto: `{ needed, available, coverage, percent, damaging, damage, teams, damaged }`, con in `damaged` gli edifici e i cantieri sotto l'integrità massima alla fine del turno, `{ id, item, integrity, maxIntegrity }` ([production.md](production.md)) |
 | `getSpaces()` | gli spazi alla fine del turno previsto e gli scarti prodotti e smaltiti ([colony.md](colony.md)) |
 | `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
 | `getLastReport()` | il resoconto dell'ultimo turno |

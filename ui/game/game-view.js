@@ -140,8 +140,20 @@ function workOf(game, building, work)
 }
 
 /**
- * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Materiali e Spazi.
+ * La copertura della manutenzione del turno previsto (docs/ui/ui.md), con il livello per il colore: "ok" se è piena,
+ * "danger" se gli edifici si danneggiano, altrimenti "warning".
+ */
+function coverageOf({ coverage, damaging, percent, available, needed })
+{
+	const level = coverage >= 1 ? "ok" : (damaging ? "danger" : "warning");
+	return { percent, level, available, needed };
+}
+
+/**
+ * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
+ * Materiali e Spazi.
  * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
+ * - `maintenance`: la copertura, le squadre d'emergenza e gli edifici danneggiati, con l'integrità massima;
  * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
  */
@@ -165,9 +177,15 @@ function reportOf(game)
 			group.buildings.push({ id: building.id, item: building.building, efficiency: work[building.id].efficiency });
 		}
 	}
+	const maintenance = game.getMaintenance();
 	return {
 		energy: game.getEnergyBalance(),
 		stopped: { count: stoppedBuildings.length, reasons },
+		maintenance: {
+			...coverageOf(maintenance),
+			teams: maintenance.teams,
+			damaged: maintenance.damaged
+		},
 		materials: game.getMaterialBalance(),
 		spaces: game.getSpaces()
 	};
@@ -232,6 +250,7 @@ export function buildGameView(game, data, pointer = {})
 		.filter((resource) => resource.layer === layer);
 	return {
 		turn: state.turn,
+		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
 		map: {
 			terrain: planet.type,
 			layer,
