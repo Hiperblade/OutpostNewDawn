@@ -85,3 +85,13 @@ test("la vista passa alla mappa la casella da centrare", () =>
 	assert.equal(buildGameView(game, gameData).focus, null);
 	assert.deepEqual(buildGameView(game, gameData, { focus: { x: 3, y: 4, serial: 2 } }).focus, { x: 3, y: 4, serial: 2 });
 });
+
+test("il Report ha anche i materiali e gli spazi del turno previsto", () =>
+{
+	const { game, gameData } = halfSmelter();
+	const { materials, spaces } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const ironBar = materials.find((row) => row.material === "ironBar");
+	assert.deepEqual([ironBar.production, ironBar.stock, ironBar.capacity], [1, 1, 10]);
+	assert.deepEqual(spaces.spaces.map((space) => space.space), ["storage", "garage", "radioactive"]);
+	assert.deepEqual(spaces.waste, { produced: 0, disposed: 0 });
+});

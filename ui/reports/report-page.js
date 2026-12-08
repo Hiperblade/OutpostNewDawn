@@ -1,6 +1,6 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Energia ed Edifici fermi, dal turno previsto.
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Materiali e Spazi, dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
@@ -16,6 +16,14 @@ const SECTIONS = [
 	{
 		id: "energy", name: "reportEnergy", description: "reportEnergyDescription",
 		summary: energySummary, details: energyDetails, problem: ({ energy }) => energy.production < energy.demand
+	},
+	{
+		id: "materials", name: "reportMaterials", description: "reportMaterialsDescription",
+		summary: materialsSummary, details: materialsDetails, problem: ({ materials }) => materials.some((row) => row.lost > 0)
+	},
+	{
+		id: "spaces", name: "reportSpaces", description: "reportSpacesDescription",
+		summary: spacesSummary, details: spacesDetails, problem: () => false
 	}
 ];
 
@@ -61,18 +69,83 @@ function balanceBar(production, demand)
 	return bar;
 }
 
+/** La barra di riempimento: l'occupato sulla capacità; piena o oltre è rossa. */
+function fillBar(used, capacity)
+{
+	const bar = element("div", "fill-bar");
+	const fill = element("div", used >= capacity && used > 0 ? "fill-full" : "fill-used");
+	fill.style.width = `${Math.min(1, used / Math.max(capacity, 1)) * 100}%`;
+	bar.append(fill);
+	return bar;
+}
+
 function energySummary({ energy }, { getText })
 {
 	return [balanceBar(energy.production, energy.demand), element("span", "", getText("reportEnergySummary", energy))];
 }
 
-function energyDetails({ energy }, context)
+/** Un elenco di edifici con il titolo, ciascuno con la sua quantità; niente se è vuoto. */
+function buildingList(context, title, entries)
 {
-	const list = (title, entries) => [
+	if(entries.length === 0)
+	{
+		return [];
+	}
+	return [
 		element("div", "report-subtitle", context.getText(title)),
 		...entries.map((entry) => buildingLink(context, entry.id, context.getText("reportEntry", entry)))
 	];
-	return [...list("reportProducers", energy.producers), ...list("reportConsumers", energy.consumers)];
+}
+
+function energyDetails({ energy }, context)
+{
+	return [...buildingList(context, "reportProducers", energy.producers), ...buildingList(context, "reportConsumers", energy.consumers)];
+}
+
+function materialsSummary({ materials }, { getText })
+{
+	const losing = materials.filter((row) => row.lost > 0).length;
+	return [
+		element("span", "", getText("reportMaterialsSummary", { count: materials.length })),
+		...(losing > 0 ? [element("span", "report-chip", getText("reportMaterialsLost", { count: losing }))] : [])
+	];
+}
+
+/** Una riga per materiale: barra di bilancio, scorta e capacità, perdite; sotto chi produce e chi consuma. */
+function materialsDetails({ materials }, context)
+{
+	const { getText } = context;
+	return materials.flatMap((row) =>
+	{
+		const line = element("div", "report-row");
+		line.append(
+			balanceBar(row.production, row.consumption),
+			element("span", "", getText("reportMaterialRow", row)),
+			element("span", "", getText("reportMaterialBalance", row)),
+			...(row.lost > 0 ? [element("span", "report-chip", getText("reportMaterialLost", row))] : [])
+		);
+		return [line, ...buildingList(context, "reportProducers", row.producers), ...buildingList(context, "reportConsumers", row.consumers)];
+	});
+}
+
+function spacesSummary({ spaces }, { getText })
+{
+	return [
+		...spaces.spaces.flatMap((space) => [
+			fillBar(space.used, space.capacity),
+			element("span", "", getText("reportSpaceRow", { ...space, space: getText(`space.${space.space}`) }))
+		]),
+		element("span", "", getText("reportWaste", spaces.waste))
+	];
+}
+
+/** Il contenuto di ogni spazio. */
+function spacesDetails({ spaces }, { getText })
+{
+	return spaces.spaces.flatMap((space) => [
+		element("div", "report-subtitle", getText(`space.${space.space}`)),
+		...space.contents.map((entry) => element("div", "", getText("reportEntry", { item: entry.material, amount: entry.amount })))
+	]);
 }
 
 /** Il testo di un motivo, con il materiale se c'è. */

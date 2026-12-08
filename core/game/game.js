@@ -10,6 +10,7 @@ import { landingZones } from "../map/landing-zones.js";
 import { checkPlacement, previewPlacement, landingItem, partsOf, deploymentsOf, buildableItems, buildingAt, OK } from "../map/placement.js";
 import { buildingStatus } from "../buildings/status.js";
 import { energyBalance } from "../production/energy.js";
+import { materialBalance, spaceUsage } from "../colony/balance.js";
 import { needsOf } from "../production/work.js";
 import { checkPrecedence, setPrecedence, checkSwitch, setSwitch } from "../buildings/controls.js";
 import { placeItem } from "../map/lifecycle.js";
@@ -218,10 +219,33 @@ class Game
 		return energyBalance(state, this.#data, report.work);
 	}
 
-	/** Ciò che l'edificio con quell'id consuma e produce a pieno rendimento: { consumption, production }, scarti compresi. */
+	/** Il bilancio dei materiali del turno previsto: una riga per materiale conservato (docs/core/colony.md). */
+	getMaterialBalance()
+	{
+		const { state, report } = this.#forecastTurn();
+		return materialBalance(state, this.#data, report);
+	}
+
+	/** Gli spazi alla fine del turno previsto e gli scarti prodotti e smaltiti: { spaces, waste }. */
+	getSpaces()
+	{
+		const { state, report } = this.#forecastTurn();
+		return spaceUsage(state, this.#data, report);
+	}
+
+	/**
+	 * Ciò che l'edificio con quell'id consuma e produce a pieno rendimento: { consumption, production }; la produzione
+	 * comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto.
+	 */
 	getFullNeeds(id)
 	{
-		return needsOf(this.#data, this.#state.buildings.find((building) => building.id === id));
+		const { consumption, production, disposal } = needsOf(this.#data, this.#state.buildings.find((building) => building.id === id));
+		const total = { ...consumption };
+		for(const [material, amount] of Object.entries(disposal))
+		{
+			total[material] = (total[material] ?? 0) + amount;
+		}
+		return { consumption: total, production };
 	}
 
 	/** Quanti robot di quel tipo sono liberi. */

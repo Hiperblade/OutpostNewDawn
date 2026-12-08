@@ -5,9 +5,8 @@
 
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "./schema.js";
 import { SHAPES } from "../map/site-generator.js";
-
-/** Chiavi di `capacity` che indicano uno spazio invece di un materiale. */
-const SPACES = ["storage", "garage", "radioactive"];
+// Le chiavi di `capacity` che indicano uno spazio invece di un materiale.
+import { SPACES } from "../colony/stock.js";
 
 /** Nei costi per punto la manodopera non è un materiale. */
 const LABOR = "labor";
@@ -67,6 +66,11 @@ export function validateData(data)
 			checkMaterials(`${where}.${field}`, operation[field]);
 		}
 		checkMaterials(`${where}.capacity`, operation.capacity, SPACES);
+		// Un materiale che sta in uno spazio non ha capacità propria: la capacità va data allo spazio.
+		for(const material of Object.keys(operation.capacity ?? {}).filter((key) => data.materials[key]?.space))
+		{
+			report(`${where}.capacity`, `"${material}" sta nello spazio "${data.materials[material].space}": la capacità va data allo spazio`);
+		}
 		const requires = building.placement.requires;
 		checkIds(`${where}.placement`, requires ? [requires] : [], data.resources, "richiede la risorsa");
 		const deployed = (building.lifecycle?.deploys ?? []).map((deploy) => deploy.building);

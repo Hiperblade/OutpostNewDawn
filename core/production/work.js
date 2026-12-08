@@ -32,16 +32,21 @@ export const SHORTAGES = ["missingStaff", "missingMaterial", "missingLabor"];
 
 /**
  * Ciò che un richiedente consuma e produce a pieno rendimento: per un cantiere il costo per turno.
- * @returns {{ consumption: Record<string, number>, production: Record<string, number> }} la produzione comprende gli scarti
+ * @returns {{ consumption: Record<string, number>, production: Record<string, number>, disposal: Record<string, number> }}
+ *   la produzione comprende gli scarti; `disposal` sono gli scarti che smaltisce, che non servono per lavorare
  */
 export function needsOf(data, building)
 {
 	const { construction, operation = {} } = data.buildings[building.building];
 	if(building.construction)
 	{
-		return { consumption: construction.costPerTurn, production: {} };
+		return { consumption: construction.costPerTurn, production: {}, disposal: {} };
 	}
-	return { consumption: operation.consumption ?? {}, production: { ...operation.production, ...operation.waste } };
+	return {
+		consumption: operation.consumption ?? {},
+		production: { ...operation.production, ...operation.waste },
+		disposal: operation.disposal ?? {}
+	};
 }
 
 /** Il risultato di chi non lavora affatto, con i suoi motivi. */
@@ -95,11 +100,26 @@ function sortOutWorkers(state, data)
 	return { workers, results };
 }
 
-/** Per ogni richiedente, quelli che producono qualcosa che consuma. */
+/** La somma di due elenchi di materiali. */
+function addMaterials(first, second)
+{
+	const total = { ...first };
+	for(const [material, amount] of Object.entries(second))
+	{
+		total[material] = (total[material] ?? 0) + amount;
+	}
+	return total;
+}
+
+/**
+ * Per ogni richiedente, quelli che producono qualcosa che consuma o smaltisce: chi smaltisce gli scarti lavora dopo
+ * chi li produce.
+ */
 function suppliersOf(workers)
 {
+	const takes = (worker) => [...Object.keys(worker.needs.consumption), ...Object.keys(worker.needs.disposal)];
 	return new Map(workers.map((consumer) => [consumer, workers.filter((producer) => producer !== consumer
-		&& Object.keys(consumer.needs.consumption).some((material) => material in producer.needs.production))]));
+		&& takes(consumer).some((material) => material in producer.needs.production))]));
 }
 
 /**
@@ -159,7 +179,7 @@ function workOrder(data, workers)
 }
 
 /** Un edificio completato lavora col suo rendimento. */
-function operate(state, data, building, { consumption, production })
+function operate(state, data, building, { consumption, production, disposal })
 {
 	const { staff } = data.buildings[building.building].operation ?? {};
 	const reasons = [];
@@ -188,10 +208,13 @@ function operate(state, data, building, { consumption, production })
 		.filter(([, amount]) => amount > 0));
 	// Il consumo non supera mai il disponibile; la produzione non ha limiti qui.
 	const used = scaled(consumption, Math.ceil, (material) => state.stock[material] ?? 0);
-	const made = scaled(production, Math.floor, () => Infinity);
 	removeStock(state, used);
+	// Lo smaltimento toglie gli scarti che ci sono, fino a ciò che può: senza scarti l'edificio lavora lo stesso.
+	const disposed = scaled(disposal, Math.ceil, (material) => state.stock[material] ?? 0);
+	removeStock(state, disposed);
+	const made = scaled(production, Math.floor, () => Infinity);
 	addStock(state, made);
-	return { efficiency, production: made, consumption: used, reasons };
+	return { efficiency, production: made, consumption: addMaterials(used, disposed), reasons };
 }
 
 /** Quanto di un costo per turno si è pagato dopo `points` punti. */
@@ -201,7 +224,7 @@ function paidAfter(costPerTurn, points, full)
 }
 
 /** Un cantiere riceve i punti della manodopera e paga il costo in proporzione. @returns i punti usati e il risultato */
-function build(state, data, site, labor, addFact)
+function build(state, data, site, labor, turn)
 {
 	const full = data.rules.constructionPointsPerTurn;
 	const { work, costPerTurn } = data.buildings[site.building].construction;
@@ -217,7 +240,7 @@ function build(state, data, site, labor, addFact)
 	const missing = missingMaterials(state.stock, cost);
 	if(Object.keys(missing).length > 0)
 	{
-		addFact({ type: "constructionStalled", building: site.id, item: site.building, missing });
+		turn.addFact({ type: "constructionStalled", building: site.id, item: site.building, missing });
 		return { points: 0, result: notWorking(Object.keys(missing).map((material) => ({ reason: "missingMaterial", material }))) };
 	}
 	removeStock(state, cost);
@@ -226,7 +249,7 @@ function build(state, data, site, labor, addFact)
 	const result = { efficiency: points / wanted, production: {}, consumption: cost, reasons };
 	if(site.construction.points >= work)
 	{
-		completeBuilding(state, data, site, addFact);
+		completeBuilding(state, data, site, turn);
 	}
 	return { points, result };
 }
@@ -234,7 +257,7 @@ function build(state, data, site, labor, addFact)
 export function workStep(state, context)
 {
 	const { data, report } = context;
-	const addFact = (fact) => report.facts.push(fact);
+	const turn = { addFact: (fact) => report.facts.push(fact), deliver: context.ledger.deliver };
 	// I satelliti in orbita producono a ogni turno: un Satellite a Microonde dà il suo raggio.
 	for(const satellite of state.orbit.satellites)
 	{
@@ -246,7 +269,7 @@ export function workStep(state, context)
 	{
 		if(building.construction)
 		{
-			const { points, result } = build(state, data, building, labor, addFact);
+			const { points, result } = build(state, data, building, labor, turn);
 			labor -= points;
 			results[building.id] = result;
 		}

@@ -62,7 +62,9 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getForecast()` | lo stato previsto alla fine del turno |
 | `getForecastReport()` | il resoconto del turno previsto: in `work[id]` il lavoro di ogni edificio e cantiere ([production.md](production.md)) |
 | `getEnergyBalance()` | il bilancio dell'energia del turno previsto: `{ production, demand, reserve, capacity, producers, consumers }` ([production.md](production.md)) |
-| `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`, scarti compresi |
+| `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`: la produzione comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto |
+| `getMaterialBalance()` | il bilancio dei materiali del turno previsto, una riga per materiale ([colony.md](colony.md)) |
+| `getSpaces()` | gli spazi alla fine del turno previsto e gli scarti prodotti e smaltiti ([colony.md](colony.md)) |
 | `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
 | `getLastReport()` | il resoconto dell'ultimo turno |
 | `canPlace(item, tile, layer)` | `ok` oppure `{ reason, data }`: lo stesso `checkPlacement` di `place` ([map.md](map.md)) |

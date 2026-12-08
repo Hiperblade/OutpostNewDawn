@@ -103,13 +103,13 @@ test("l'energia si conserva solo nei Condensatori; il resto va perso e i flussi 
 
 	const { game } = workGame(gameData, []);
 	assert.equal(game.getState().stock.power ?? 0, 0, "senza Condensatori l'energia non resta");
-	assert.ok(game.getLastReport().facts.some((fact) => fact.type === "energyLost" && fact.amount === 500));
+	assert.ok(game.getLastReport().facts.some((fact) => fact.type === "materialsLost" && fact.materials.power === 500));
 	assert.equal(game.getState().stock.controlUnit ?? 0, 0, "i flussi non si conservano");
 
 	const { game: stored } = workGame(gameData, ["capacitor"]);
 	stored.advanceTurn();
 	assert.equal(stored.getState().stock.power, 300, "fino alla capacità dei Condensatori completati");
-	assert.ok(stored.getLastReport().facts.some((fact) => fact.type === "energyLost" && fact.amount === 500));
+	assert.ok(stored.getLastReport().facts.some((fact) => fact.type === "materialsLost" && fact.materials.power === 500));
 });
 
 test("un Impianto a Microonde lavora solo con un Satellite a Microonde in orbita", () =>

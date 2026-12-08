@@ -140,8 +140,9 @@ function workOf(game, building, work)
 }
 
 /**
- * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Energia ed Edifici fermi.
+ * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Materiali e Spazi.
  * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
+ * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
  */
 function reportOf(game)
@@ -164,7 +165,12 @@ function reportOf(game)
 			group.buildings.push({ id: building.id, item: building.building, efficiency: work[building.id].efficiency });
 		}
 	}
-	return { energy: game.getEnergyBalance(), stopped: { count: stoppedBuildings.length, reasons } };
+	return {
+		energy: game.getEnergyBalance(),
+		stopped: { count: stoppedBuildings.length, reasons },
+		materials: game.getMaterialBalance(),
+		spaces: game.getSpaces()
+	};
 }
 
 /**

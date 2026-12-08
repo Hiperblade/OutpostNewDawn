@@ -4,6 +4,7 @@
 
 import { needsOf } from "./work.js";
 import { capacity } from "../colony/stock.js";
+import { movements } from "../colony/balance.js";
 
 /** Se a un edificio manca solo l'energia: dandogliela lavorerebbe di più. */
 const shortOnlyOfPower = (reasons) => reasons.some((each) => each.material === "power")
@@ -18,18 +19,12 @@ const shortOnlyOfPower = (reasons) => reasons.some((each) => each.material === "
  */
 export function energyBalance(state, data, work)
 {
-	const buildings = state.buildings.filter((building) => work[building.id]);
-	const powerOf = (building, side) => work[building.id][side].power ?? 0;
-	const entries = (side) => buildings.filter((building) => powerOf(building, side) > 0)
-		.map((building) => ({ id: building.id, item: building.building, amount: powerOf(building, side) }));
-	const sum = (list) => list.reduce((total, entry) => total + entry.amount, 0);
-	const producers = entries("production");
-	const consumers = entries("consumption");
-	const missing = buildings.filter((building) => shortOnlyOfPower(work[building.id].reasons))
-		.reduce((total, building) => total + (needsOf(data, building).consumption.power ?? 0) - powerOf(building, "consumption"), 0);
+	const { production, consumption, producers, consumers } = movements(state, work, "power");
+	const missing = state.buildings.filter((building) => work[building.id] && shortOnlyOfPower(work[building.id].reasons))
+		.reduce((total, building) => total + (needsOf(data, building).consumption.power ?? 0) - (work[building.id].consumption.power ?? 0), 0);
 	return {
-		production: sum(producers),
-		demand: sum(consumers) + missing,
+		production,
+		demand: consumption + missing,
 		reserve: state.stock.power ?? 0,
 		capacity: capacity(state, data, "power"),
 		producers,

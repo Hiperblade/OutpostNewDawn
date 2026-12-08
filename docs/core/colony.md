@@ -26,7 +26,9 @@ Decisioni di progettazione per i materiali e gli spazi in cui stanno; i termini 
 ## Il conto del turno
 
 - Durante il turno si registrano produzione e consumo; disponibile = conservato + prodotto − consumato.
-- A fine turno l'eccedenza si conserva fino alla capacità (dello spazio o della scorta interna); il resto va perso e finisce nel resoconto del turno.
+- A fine turno l'eccedenza del turno (le scorte di fine turno meno quelle di inizio turno e meno ciò che è arrivato) si conserva fino alla capacità libera dello spazio o della scorta interna; il resto va perso e finisce nel resoconto del turno (fatto `materialsLost`). Ciò che era già conservato non si perde mai, anche oltre la capacità; ciò che arriva senza essere prodotto (il carico, `delivers`) non è eccedenza. È la regola di OutpostTLH: altrimenti il carico andrebbe perso all'atterraggio, quando il Modulo Cargo è ancora un cantiere.
+- In uno spazio la capacità libera si divide fra i suoi materiali nell'ordine di `data/materials.json`.
+- I minerali grezzi non hanno `space`: stanno nella scorta interna di miniere e trivelle, come cibo e semilavorati. Una capacità per un materiale che sta in uno spazio è un errore dei dati: va data allo spazio.
 - I flussi ripartono da zero a ogni turno.
 - La capacità viene dal campo `capacity` degli edifici (per spazio o per materiale) e conta da quando l'edificio è completato finché esiste, anche se è fermo o a riposo.
 - Gli altri moduli chiedono solo "c'è / prendi / metti" (`available`, `take`, `put`), senza sapere dove sta il materiale.
@@ -46,7 +48,12 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `available(state, material)` | conservato + prodotto − consumato | |
 | `take(state, material, amount)` | quanto ha preso davvero | mai più del disponibile |
 | `put(state, material, amount)` | | nel turno; il limite di capacità vale alla chiusura |
-| `capacity(state, data, material)` | la capacità di uno spazio o della scorta interna di un materiale | per ora la somma di `operation.capacity` degli edifici completati: serve solo per l'energia |
-| `settleStock(state, data)` | i materiali persi, per il resoconto | a fine turno: conserva fino alla capacità, azzera i flussi. Per ora la capacità vale solo per l'energia; gli altri materiali restano tutti fino agli spazi |
-| `addStock(state, materials)` / `removeStock(state, materials)` | | per ora le scorte sono solo `state.stock`, senza capacità: `core/colony/stock.js` |
+| `capacity(state, data, key)` | la capacità di uno spazio o della scorta interna di un materiale | la somma di `operation.capacity[key]` degli edifici completati, anche fermi o spenti |
+| `spaceOf(data, material)` | lo spazio del materiale, o `null` se usa la scorta interna | |
+| `createLedger(state)` | il registro del turno, `{ opening, deliveries, deliver(materials) }` | sta nel contesto del turno: le scorte a inizio turno e ciò che arriva senza essere prodotto (carico, `delivers`), che a fine turno non è eccedenza |
+| `settleStock(state, data, ledger)` | i materiali persi, per il resoconto | a fine turno: conserva l'eccedenza del turno fino alla capacità libera, azzera i flussi |
+| `materialBalance(state, data, report)` | una riga per materiale conservato: `{ material, space, production, consumption, stock, capacity, lost, producers, consumers }` | per la sezione Materiali del Report (`core/colony/balance.js`); senza energia, robot e satelliti |
+| `spaceUsage(state, data, report)` | `{ spaces: [{ space, used, capacity, contents }], waste: { produced, disposed } }` | per la sezione Spazi del Report (`core/colony/balance.js`) |
+| `movements(state, work, material)` | `{ production, consumption, producers, consumers }` del turno | usato dai bilanci di materiali ed energia |
+| `addStock(state, materials)` / `removeStock(state, materials)` | | le scorte sono `state.stock`; il limite della capacità vale solo alla chiusura del turno (`core/colony/stock.js`) |
 | `missingMaterials(stock, cost)` | i materiali che mancano, con la quantità; vuoto se c'è tutto | |

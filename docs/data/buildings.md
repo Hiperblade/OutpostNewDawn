@@ -71,7 +71,7 @@ Tutte le parti devono essere libere da ostacoli (altri edifici, risorse) nel pro
 
 `construction`: `work` in punti lavoro, `costPerTurn` (costo per turno di cantiere), `image` del cantiere.
 
-`operation`: `production`, `consumption`, `waste`, `capacity`, `disposal`, `staff`, `cures`, `environment` (modificatore ambientale che moltiplica la produzione), `slowsEpidemic`, `detects` (tipi di risorsa che diventano conosciuti finché lavora: satelliti di osservazione).
+`operation`: `production`, `consumption`, `waste`, `capacity` (per spazio, `storage`, `garage`, `radioactive`, o per un materiale senza `space`: la sua scorta interna), `disposal` (scarti smaltiti a turno), `staff`, `cures`, `environment` (modificatore ambientale che moltiplica la produzione), `slowsEpidemic`, `detects` (tipi di risorsa che diventano conosciuti finché lavora: satelliti di osservazione).
 
 `arrivals`: `kind`, `size`, `work`, `workPerTurn` (punti accumulati a turno a pieno rendimento), `perPerson`; vedi [population.md](../core/population.md).
 

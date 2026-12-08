@@ -48,9 +48,10 @@ export function placeItem(state, data, item, tile, layer)
 /**
  * Il cantiere diventa edificio: dispiega gli edifici di `deploys` come cantieri, spianando le loro caselle,
  * consegna `delivers` e il carico iniziale, rivela le caselle intorno alla parte più bassa (`revealsNearTiles`).
- * @param {(fact: object) => void} addFact
+ * @param {{ addFact: (fact: object) => void, deliver: (materials: object) => void }} turn i fatti del resoconto e
+ *   le consegne del registro del turno (createLedger)
  */
-export function completeBuilding(state, data, building, addFact)
+export function completeBuilding(state, data, building, { addFact, deliver })
 {
 	const { lifecycle } = data.buildings[building.building];
 	building.construction = null;
@@ -64,10 +65,10 @@ export function completeBuilding(state, data, building, addFact)
 		}
 		addConstruction(state, data, deployment.building, deployment.tile, building.layer);
 	}
-	addStock(state, lifecycle?.delivers ?? {});
+	deliver(lifecycle?.delivers ?? {});
 	if(lifecycle?.deliversCargo)
 	{
-		addStock(state, state.cargo);
+		deliver(state.cargo);
 		addFact({ type: "cargoDelivered", building: building.id, materials: { ...state.cargo } });
 		state.cargo = {};
 	}

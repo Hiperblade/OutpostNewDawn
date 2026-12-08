@@ -28,7 +28,7 @@ La previsione esegue gli stessi passi su una copia dello stato e del generatore 
 
 Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
 
-Ogni passo è `nameStep(state, context)` e lo esporta il modulo che lo possiede; `steps.js` li mette solo in fila. `context` è `{ data, random, mission, report }`.
+Ogni passo è `nameStep(state, context)` e lo esporta il modulo che lo possiede; `steps.js` li mette solo in fila. `context` è `{ data, random, mission, report, ledger }`; `ledger` è il registro delle scorte del turno (`createLedger`, [colony.md](colony.md)).
 
 | Passo | Funzione |
 |---|---|
@@ -48,5 +48,5 @@ Ogni passo è `nameStep(state, context)` e lo esporta il modulo che lo possiede;
 |---|---|
 | `runTurn(state, context)` | il resoconto; esegue i passi e la chiusura |
 | `forecast(state, context)` | `{ state, report }`: lo stato previsto e il resoconto del turno previsto, su una copia di stato e generatore |
-| `closeTurn(state, context)` | conserva l'eccedenza fino alla capacità (`settleStock`, [colony.md](colony.md)), registra l'energia persa (fatto `energyLost`) e fa avanzare il turno |
+| `closeTurn(state, context)` | conserva l'eccedenza del turno fino alla capacità (`settleStock`, [colony.md](colony.md)), registra ciò che va perso (fatto `materialsLost`) e fa avanzare il turno |
 | `warningsStep(state, context)` | aggiunge gli avvisi al resoconto |

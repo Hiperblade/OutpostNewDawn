@@ -3,7 +3,7 @@
  */
 
 import { STEPS } from "./steps.js";
-import { settleStock } from "../colony/stock.js";
+import { settleStock, createLedger } from "../colony/stock.js";
 
 /**
  * Gioca un turno sullo stato che riceve, cambiandolo.
@@ -14,7 +14,8 @@ import { settleStock } from "../colony/stock.js";
 export function runTurn(state, context)
 {
 	const report = { turn: state.turn, facts: [] };
-	const stepContext = { ...context, report };
+	// Il registro del turno: scorte a inizio turno e ciò che arriva senza essere prodotto.
+	const stepContext = { ...context, report, ledger: createLedger(state) };
 	for(const step of STEPS)
 	{
 		step(state, stepContext);
@@ -35,15 +36,15 @@ export function forecast(state, context)
 }
 
 /**
- * La chiusura del turno: le scorte si conservano fino alla capacità (per ora solo l'energia, fatto `energyLost`),
- * i flussi ripartono da zero, il turno avanza.
+ * La chiusura del turno: l'eccedenza del turno si conserva fino alla capacità e il resto va perso (fatto
+ * `materialsLost`), i flussi ripartono da zero, il turno avanza. `ledger` è il registro del turno (createLedger).
  */
-export function closeTurn(state, { data, report })
+export function closeTurn(state, { data, report, ledger })
 {
-	const lost = settleStock(state, data);
-	if(lost.power)
+	const lost = settleStock(state, data, ledger);
+	if(Object.keys(lost).length > 0)
 	{
-		report.facts.push({ type: "energyLost", amount: lost.power });
+		report.facts.push({ type: "materialsLost", materials: lost });
 	}
 	state.turn += 1;
 }

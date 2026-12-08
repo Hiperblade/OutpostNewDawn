@@ -396,3 +396,33 @@ html, body, #app
 {
 	background: rgb(220, 50, 40);
 }
+
+/* Una riga della sezione Materiali: barra, scorta e capacità, perdite. */
+.report-row
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+/* La barra di riempimento: occupato su capacità (docs/ui/reports.md). */
+.fill-bar
+{
+	width: 80px;
+	height: 12px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.fill-used
+{
+	height: 100%;
+	background: rgb(119, 207, 60);
+}
+
+.fill-full
+{
+	height: 100%;
+	background: rgb(220, 50, 40);
+}
