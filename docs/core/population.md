@@ -53,3 +53,15 @@ Un solo modulo conta le persone; gli altri moduli non le contano mai da soli. Og
 | Coloni contenti | coloni vivi di ogni età, con piena sussistenza e felicità alta |
 
 Il censimento dà anche il fabbisogno di cibo, usato dal turno, dagli arrivi e dalla Barra della colonia.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `lifePhase(age, education)` | `infant`, `student`, `universityStudent`, `worker` o `retiree` (Bambini, Studenti, Universitari, Lavoratori, Pensionati) | l'unica funzione che calcola la fase di vita |
+| `census(state)` | i conteggi della tabella sopra e il fabbisogno di cibo | |
+| `laborStep(state, context)` | | passo del turno: la manodopera del turno, dalle persone di inizio turno |
+| `populationStep(state, context)` | | passo del turno: invecchiamento, istruzione, sussistenza, malattie, mortalità |
+| `arrivalsStep(state, context)` | | passo del turno: preparazione e arrivi |

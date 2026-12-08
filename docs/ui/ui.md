@@ -24,7 +24,7 @@ Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [gloss
   3. riceve stato, previsione e resoconto;
   4. calcola la **vista della partita** (`gameView`), cioè i dati pronti da mostrare;
   5. la passa a `update` di tutte le viste.
-- Le viste non parlano fra loro e non chiamano il core: mandano a `ui/game` solo intenzioni ("piazza X qui", "sposta questo studio in cima").
+- Le viste non parlano fra loro e non chiamano il core: mandano a `ui/game` solo intenzioni ("piazza X qui", "sposta questo studio in cima"), con `context.send(intent)`.
 
 ## Mappa isometrica
 
@@ -199,3 +199,19 @@ Una sola tabella in `ui/game/keys.js`, comando → tasto. Ogni pulsante mostra i
 ## Test
 
 Con `node --test` si testano le parti pure: la vista della partita, coordinate e clic della mappa, testi, immagini, e lo stato dell'albero degli studi. Il DOM e il disegno si verificano aprendo la pagina nel browser.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Modulo | Funzione | Restituisce |
+|---|---|---|
+| `ui/app.js` | `startApp(root, adapters)` | |
+| ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
+| `ui/game` | `buildGameView(state, forecast, report, data)` | la vista della partita (`gameView`) |
+| `ui/isometric` | `toScreen(tile)` / `toTile(x, y)` | da casella a punto dello schermo e ritorno |
+| `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
+| `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
+| `ui/shared` | `imageList(data)` | le immagini da precaricare |
+
+Il `context` di una vista è `{ data, getText, send(intent) }`; un'intenzione è `{ command, args }` con i nomi dei comandi della Partita.

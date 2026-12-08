@@ -109,3 +109,14 @@ Un condotto orizzontale è un solo edificio per strato; la sua forma dipende dai
 - L'abbondanza di ogni tipo su ogni tipo di pianeta sta nei dati dei pianeti, non qui.
 - Le risorse speciali le piazza solo chi crea una missione, che sceglie per ciascuna se è visibile fin dall'inizio.
 - Si memorizza solo ciò che non si può ricavare (punto di interesse esplorato, giacimento conosciuto); un Nido alieno è contenuto se sul suo punto c'è un edificio (la Struttura di contenimento lo richiede come risorsa).
+
+## Interfaccia di core/data
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `loadData(read)` | i dati controllati | `read(path)` è l'adapter che legge un file JSON |
+| `validateData(data)` | elenco di errori | |
+| `unlockedBy(data, id)` | gli studi che sbloccano un edificio o una ricetta | indice inverso, per `showSteps` e l'albero degli studi |
+| `producersOf(data, material)` | gli edifici e le ricette che lo producono | |

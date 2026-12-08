@@ -23,3 +23,30 @@ Chiusura: l'eccedenza dei materiali si conserva fino alla capacità, il resto va
 ## Previsione
 
 La previsione esegue gli stessi passi su una copia dello stato e del generatore casuale, poi la scarta. Turno vero e previsione sono lo stesso codice.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+Ogni passo è `nameStep(state, context)` e lo esporta il modulo che lo possiede; `steps.js` li mette solo in fila. `context` è `{ data, random, mission, report }`.
+
+| Passo | Funzione |
+|---|---|
+| Eventi in corso | `activeEventsStep` ([events.md](events.md)) |
+| Manodopera | `laborStep` ([population.md](population.md)) |
+| Lavoro | `workStep` ([production.md](production.md)) |
+| Manutenzione | `maintenanceStep` ([production.md](production.md)) |
+| Orbite | `orbitStep` ([orbit.md](orbit.md)) |
+| Robot | `robotsStep` ([map.md](map.md)) |
+| Popolazione | `populationStep` ([population.md](population.md)) |
+| Arrivi | `arrivalsStep` ([population.md](population.md)) |
+| Nuovi eventi | `newEventsStep` ([events.md](events.md)) |
+| Avvisi | `warningsStep` (qui) |
+| Esito | `outcomeStep` ([mission.md](mission.md)) |
+
+| Funzione | Restituisce |
+|---|---|
+| `runTurn(state, context)` | il resoconto; esegue i passi e la chiusura |
+| `forecast(state, context)` | lo stato previsto, su una copia di stato e generatore |
+| `closeTurn(state)` | i materiali persi; conserva l'eccedenza fino alla capacità (`settleStock`, [colony.md](colony.md)) e fa avanzare il turno |
+| `warningsStep(state, context)` | aggiunge gli avvisi al resoconto |

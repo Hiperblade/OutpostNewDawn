@@ -80,3 +80,15 @@ Gli eventi standard valgono dove la loro probabilità non è 0. Una missione pu�
 ## Resoconto
 
 Inizio, effetti di ogni turno e fine di un evento sono fatti del resoconto del turno; musica del pericolo e avvisi li leggono da lì.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `activeEventsStep(state, context)` | | passo del turno: gli effetti degli eventi in corso |
+| `newEventsStep(state, context)` | | passo del turno: gli eventi che partono, con effetto dal turno dopo |
+| `environment(state, modifier)` | il valore attuale, 0-100 | tipo di pianeta, pianeta, sito, missione ed eventi insieme |
+
+Gli effetti sono una tabella interna, nome → funzione. I selettori li risolve `selectBuildings` ([map.md](map.md)).

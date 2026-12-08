@@ -1,4 +1,4 @@
-# core/map e core/robots
+# core/map, core/buildings e core/robots
 
 Decisioni di progettazione; i termini sono nel [glossario](../../GLOSSARY.md), i formati in [docs/data](../data). Prima stesura.
 
@@ -18,6 +18,12 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
 - **Condotti**: un edificio per strato; il core conosce solo i collegamenti, la forma la sceglie l'interfaccia.
 - **Zone di atterraggio consigliate**: calcolate dalle risorse visibili.
 
+## core/buildings
+
+Le proprietà degli edifici piazzati, lette dai dati ([buildings.md](../data/buildings.md)): parti, stato (cantiere, attivo, fermo, a riposo, scollegato), capacità, danni. Il ciclo di vita lo guida `core/map`.
+
+I selettori ([events.md](events.md)) si risolvono qui, con una sola funzione usata dagli effetti degli eventi e dalla misura `buildings` degli obiettivi.
+
 ## core/robots
 
 I robot di cantiere al lavoro: tipo, casella, strato, avanzamento. Non sono edifici. Una fase del turno li fa avanzare tutti.
@@ -30,3 +36,40 @@ I robot di cantiere al lavoro: tipo, casella, strato, avanzamento. Non sono edif
 | Robot Esploratore | punto di interesse non esplorato | viaggia, esplora 3 turni, torna | al rientro; torna disponibile |
 
 La demolizione è un comando della Partita (`demolish`) che usa una Ruspa. Quanti robot sono disponibili lo dicono le Rimesse; l'usura il deterioramento dei robot.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+### core/map
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `generateSite(site, data, options)` | `{ seed, size, layers, resources, landing }` | [sites.md](../data/sites.md) |
+| `checkPlayable(site, rules)` | `{ landing, metalNear, noResourceOnBorder }` | |
+| `createMaps(generatedSite, data, mission)` | le due mappe della partita | sito e mappa orbitale, con i posti delle orbite |
+| `checkPlacement(state, item, tile, layer)` | `ok` oppure `{ reason, data }` | l'unico controllo, per anteprima e comando |
+| `placeItem(state, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement` |
+| `completeBuilding(state, building)` | | `deploys`, `revealsNearTiles`, `opensSlots` |
+| `removeBuilding(state, building)` | | tutte le parti insieme |
+| `revealTiles(state, center, radius, layer)` | le caselle rivelate ora | |
+| `tileAt(state, tile, layer)` | `{ leveling, revealed, resource, building }` | |
+| `isConnected(state, building)` | sì/no | collegato a un Headquarter attraverso i condotti |
+| `landingZones(state)` | le zone consigliate | dalle risorse visibili |
+
+### core/buildings
+
+| Funzione | Restituisce |
+|---|---|
+| `selectBuildings(state, selector)` | gli edifici che rispettano il selettore |
+| `partsOf(data, item, tile)` | le caselle e gli strati occupati dalle parti |
+| `buildingStatus(state, building)` | `construction`, `active`, `stopped`, `idle` o `disconnected` |
+| `capacityOf(data, building)` | la capacità per spazio o per materiale |
+| `damageBuilding(state, building, amount)` | se l'edificio è stato distrutto |
+
+### core/robots
+
+| Funzione | Restituisce |
+|---|---|
+| `robotsStep(state, context)` | passo del turno: usura e lavoro di Ruspa, Scavatrice, Esploratore |
+| `availableRobots(state, type)` | quanti robot di quel tipo sono liberi |

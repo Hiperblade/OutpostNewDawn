@@ -14,7 +14,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test.
   | Comando | Cosa fa |
   |---|---|
   | `place(item, tile, layer)` | edifici, condotti, robot (il Robot Esploratore su un punto di interesse) sul sito, nello strato indicato. Per gli oggetti della mappa orbitale (`placement.map: "orbit"`) è `place(item, tile)`, senza strato: la mappa la sceglie l'oggetto. Con `launch` consuma un lancio e il propellente ([orbit.md](orbit.md)) |
-  | `demolish(tile, layer)` | usa una Ruspa |
+  | `demolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi |
   | `enqueue(study)` / `dequeue(study)` / `reorder(queue, order)` | coda di ricerca |
   | `setQuantity(recipe, n)` / `reorder(queue, order)` | coda di produzione |
   | `setPriority(target, value)` | `target` è un edificio, un cantiere o una coda |
@@ -39,3 +39,51 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test.
 - Se lo stato cita edifici, studi o materiali che i dati non hanno più, il caricamento fallisce con un motivo chiaro.
 - Storage come adapter: `read`, `write`, `remove`, `list` per chiave. `localStorage` nel gioco, in memoria nei test. Lo stesso adapter tiene l'avanzamento della campagna.
 - Il salvataggio su file (scaricare e caricare il JSON) è compito dell'interfaccia, con la stessa trasformazione in testo.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+### core/game
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `seed` è il seme della partita; quello del sito sta nella missione |
+| `loadGame(name, { data, storage })` | `Game` oppure `{ reason, data }` | dal menù iniziale, senza una partita aperta |
+| `listSaves(storage)` | elenco di `{ name, turn, mission }` | i 5 slot manuali e il salvataggio automatico |
+| `deleteSave(storage, name)` | `ok` | |
+
+Metodi di `Game`, oltre ai comandi della tabella sopra:
+
+| Metodo | Restituisce |
+|---|---|
+| `advanceTurn()` | il resoconto del turno |
+| `getState()` | lo stato (congelato nei test) |
+| `getForecast()` | lo stato previsto alla fine del turno |
+| `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
+| `getLastReport()` | il resoconto dell'ultimo turno |
+| `canPlace(item, tile, layer)` | `ok` oppure `{ reason, data }`: lo stesso `checkPlacement` di `place` ([map.md](map.md)) |
+| `getLandingZones()` | le zone di atterraggio consigliate |
+| `save(name)` | `ok` oppure `{ reason, data }` |
+| `restart()` | un nuovo `Game`: stessa missione, carico e seme del sito, nuovo seme della partita |
+
+### core/save
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `serialize(state)` | testo | con `FORMAT_VERSION` |
+| `deserialize(text, data)` | stato oppure `{ reason, data }` | applica le migrazioni mancanti, poi controlla che edifici, studi e materiali citati esistano nei dati |
+| `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
+| `FORMAT_VERSION` | numero | |
+| `readCampaignProgress(storage)` | l'avanzamento delle campagne | |
+| `writeCampaignProgress(storage, progress)` | `ok` | |
+
+L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`.
+
+### core/random.js
+
+| Funzione | Restituisce |
+|---|---|
+| `createRandom(seed, state?)` | `{ next(), getState() }`: `next()` dà un numero in [0, 1); con `state` riprende da uno stato salvato |
+
+Lo stato del generatore della partita fa parte del salvataggio; la previsione ne usa una copia (`createRandom(seed, random.getState())`).

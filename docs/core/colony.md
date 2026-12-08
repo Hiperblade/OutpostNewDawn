@@ -29,10 +29,22 @@ Decisioni di progettazione per i materiali e gli spazi in cui stanno; i termini 
 - A fine turno l'eccedenza si conserva fino alla capacità (dello spazio o della scorta interna); il resto va perso e finisce nel resoconto del turno.
 - I flussi ripartono da zero a ogni turno.
 - La capacità viene dal campo `capacity` degli edifici (per spazio o per materiale) e conta da quando l'edificio è completato finché esiste, anche se è fermo o a riposo.
-- Gli altri moduli chiedono solo "c'è / prendi / metti", senza sapere dove sta il materiale.
+- Gli altri moduli chiedono solo "c'è / prendi / metti" (`available`, `take`, `put`), senza sapere dove sta il materiale.
 
 ## Robot e Rimesse
 
 - Un robot occupa il suo posto in Rimessa anche mentre lavora e lo libera solo quando va fuori uso o si consuma (RoboMiner). Mandarlo al lavoro non cambia lo spazio.
 - Ogni robot al lavoro usa un'unità di controllo a ogni turno.
 - Un satellite libera il posto quando viene lanciato.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `available(state, material)` | conservato + prodotto − consumato | |
+| `take(state, material, amount)` | quanto ha preso davvero | mai più del disponibile |
+| `put(state, material, amount)` | | nel turno; il limite di capacità vale alla chiusura |
+| `capacity(state, space)` | la capacità di uno spazio o della scorta interna di un materiale | |
+| `settleStock(state)` | i materiali persi, per il resoconto | a fine turno: conserva fino alla capacità, azzera i flussi |

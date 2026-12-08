@@ -13,8 +13,9 @@ core/                 le regole del gioco, senza browser (ADR 0004); progetto in
   game/               la Partita (`Game`): advanceTurn e comandi
   turn/               i passi del turno
   map/                sito e mappa orbitale, caselle, risorse, piazzamento
-  buildings/          ciclo di vita e proprietà degli edifici
+  buildings/          proprietà degli edifici, selettori
   robots/             robot di cantiere al lavoro
+  orbit/              satelliti, lanci, Scalo orbitale, navicella
   colony/             materiali e spazi
   population/         persone, arrivi, censimento
   production/         il passaggio unico del lavoro, rendimento
@@ -22,6 +23,7 @@ core/                 le regole del gioco, senza browser (ADR 0004); progetto in
   mission/            missioni, tappe, obiettivi, misure
   events/             eventi, inneschi, modificatori ambientali
   save/               salvataggio e migrazioni
+  random.js           il generatore casuale con seme
 ui/                   l'interfaccia del gioco; progetto in docs/ui/
   app.js              ingresso e passaggio fra schermate
   start/              menù iniziale, missioni, campagne, partita libera
