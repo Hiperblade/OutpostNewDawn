@@ -98,6 +98,6 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `studyStatus(state, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti |
 | `isUnlocked(state, kind, id)` | sì/no | `kind` è `building` o `recipe`; tiene conto delle rimozioni della missione |
-| `addDiscovery(state, id)` | | |
+| `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 
 L'avanzamento della coda sta in `workStep` ([production.md](production.md)).

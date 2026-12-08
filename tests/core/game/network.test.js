@@ -2,22 +2,11 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadData } from "../../../core/data/load.js";
 import { readData } from "../../helpers/files.js";
-import { landedGame, clearRow, buildingAt as at, offset, levelingAt } from "../../helpers/game.js";
+import { landedGame, clearRow, buildingAt as at, offset, levelTiles } from "../../helpers/game.js";
 
 const data = await loadData(readData);
 const mission = await readData("missions/trial");
 const landed = (gameData = data) => landedGame({ mission, data: gameData });
-
-/** Spiana le caselle con le Ruspe, una per casella (al massimo 3), facendo passare i turni che servono. */
-function levelTiles(game, tiles)
-{
-	tiles.forEach((tile) => assert.equal(game.place("dozer", tile, "surface"), "ok"));
-	while(tiles.some((tile) => levelingAt(game, tile) > 0))
-	{
-		game.advanceTurn();
-	}
-	return tiles;
-}
 
 /** Una casella spianata lontana dalla base: un condotto lì non tocca nessuna rete. */
 const farTile = (game, center) => levelTiles(game, clearRow(game, center, 1))[0];

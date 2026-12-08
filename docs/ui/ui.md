@@ -144,7 +144,10 @@ Disposizione di OutpostTLH:
 
 ### Strati e mappa orbitale
 
-- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale.
+- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
+- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei; l'Orbita arriva con la mappa orbitale.
+- Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie, finché non c'è la minimappa, si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
+- Gli strumenti lavorano nello strato che si guarda: il Condotto piazza il condotto di quello strato, il Condotto verticale quello che scende dallo strato (in profondità è spento), la Ruspa spiana lì.
 - Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
 - La mappa orbitale si apre con il primo Silos di Lancio completato. Prima il pulsante Orbita è spento e Su dalla superficie non fa niente.
 
@@ -184,7 +187,7 @@ Disposizione di OutpostTLH:
 
 ### Tastiera
 
-Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, Esc annulla lo strumento.
+Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, Esc annulla lo strumento; 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono.
 
 ## Editor e albero degli studi
 
@@ -209,16 +212,18 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { hover, tool, lineStart })` | la vista della partita (`gameView`), da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
-| `ui/shared` | `TOOLS` | gli strumenti della barra, una sola tabella: che cosa piazzano, se a casella singola o a linea, tasto, icona e testo |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, lineStart })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `layerForKey(key, current)` / `stepLayer(layer, step)` / `LAYER_KEYS` | lo strato scelto con un tasto, o `undefined` / lo strato `step` più giù (più su se negativo) / i tasti degli strati, dalla superficie in giù |
+| `ui/shared` | `STEP_BUTTONS` | i pulsanti Su e Giù: di quanto cambiano lo strato, testo e immagini |
+| `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
 | `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
 | `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
 | `ui/shared` | `imageList(data)` / `loadImages(paths)` | le immagini da precaricare / caricate nel browser |
-| `ui/shared` | `terrainImage(planetType, layer, leveling)` / `buildingImage(image, sides)` / `robotImage(type)` | l'immagine di una casella / di un edificio o cantiere, con la variante dei lati collegati / di un robot al lavoro |
+| `ui/shared` | `terrainImage(planetType, layer, leveling)` / `buildingImage(image, sides)` / `robotImage(type)` / `resourceImage(image)` | l'immagine di una casella / di un edificio o cantiere, con la variante dei lati collegati / di un robot al lavoro / di un giacimento |
 | `ui/game` | `COMMANDS` | i comandi della Partita che le viste possono chiedere |
 
-Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), setLineStart(tile) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre tre cambiano solo lo stato del puntatore nella schermata, che la vista della partita usa per l'anteprima: la casella sotto il puntatore (o `null`), lo strumento della barra (o `null`) e la casella dove comincia la linea di condotti (o `null`).
+Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), setLineStart(tile), selectLayer(layer) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre quattro cambiano solo lo stato del puntatore nella schermata, che la vista della partita usa: la casella sotto il puntatore (o `null`), lo strumento della barra (o `null`), la casella dove comincia la linea di condotti (o `null`) e lo strato che si guarda.
 
 Prima dell'atterraggio la mappa è in modalità di piazzamento del Modulo d'Atterraggio: sotto il puntatore l'anteprima del Modulo e delle parti che dispiega, ogni casella verde o rossa, con il motivo; un clic senza trascinare lo piazza, trascinare scorre la mappa.

@@ -82,3 +82,61 @@ html, body, #app
 	opacity: 0.4;
 	cursor: default;
 }
+
+.layer-bar
+{
+	position: absolute;
+	top: 34px;
+	right: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.75);
+	border-left: 1px solid rgb(119, 207, 60);
+	border-bottom: 1px solid rgb(119, 207, 60);
+}
+
+.layer-button
+{
+	padding: 3px 10px;
+	border: 1px solid rgb(119, 207, 60);
+	background: black;
+	color: rgb(119, 207, 60);
+	font-size: 14px;
+	text-align: left;
+	cursor: pointer;
+}
+
+.layer-button.pressed
+{
+	background: rgb(119, 207, 60);
+	color: black;
+}
+
+.layer-steps
+{
+	position: absolute;
+	right: 6px;
+	top: 50%;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	transform: translateY(-50%);
+}
+
+.layer-step
+{
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+
+.layer-step:disabled
+{
+	cursor: default;
+}

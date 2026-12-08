@@ -128,11 +128,11 @@ test("con il Condotto si traccia una linea retta lungo l'asse più lungo del tra
 {
 	const { game, center } = landedView();
 	const from = offset(center, 20, 0);
-	const view = buildGameView(game, data, { tool: "pipeSurface", lineStart: from, hover: offset(from, 3, 1) }).placement;
+	const view = buildGameView(game, data, { tool: "pipe", lineStart: from, hover: offset(from, 3, 1) }).placement;
 	assert.equal(view.mode, "line");
 	assert.deepEqual(view.preview.tiles.map(({ x, y }) => [x - from.x, y - from.y]), [[0, 0], [1, 0], [2, 0], [3, 0]]);
 
-	const vertical = buildGameView(game, data, { tool: "pipeSurface", lineStart: from, hover: offset(from, -1, -2) }).placement.preview;
+	const vertical = buildGameView(game, data, { tool: "pipe", lineStart: from, hover: offset(from, -1, -2) }).placement.preview;
 	assert.deepEqual(vertical.tiles.map(({ x, y }) => [x - from.x, y - from.y]), [[0, 0], [0, -1], [0, -2]]);
 });
 

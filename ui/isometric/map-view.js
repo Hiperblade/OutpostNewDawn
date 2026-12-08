@@ -6,6 +6,8 @@
  * la rotellina cambia lo zoom intorno al puntatore. Passando sopra il sito la mappa dice alla schermata
  * quale casella è sotto il puntatore; un clic senza trascinare piazza ciò che è in anteprima. Con il Condotto
  * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla lo strumento.
+ * Senza niente da piazzare, un clic su un condotto verticale porta allo strato dove conduce.
+ * Le caselle nascoste del sottosuolo e della profondità restano nere.
  */
 
 import { TILE, tileToWorld, toScreen, toTile, visibleTiles, zoomAt, centerOn } from "./coordinates.js";
@@ -44,7 +46,7 @@ const byDepth = (a, b) => (a.y - a.x) - (b.y - b.x) || (a.x + a.y) - (b.x + b.y)
 /**
  * @param {HTMLElement} element
  * @param {{ images: Map<string, HTMLImageElement>, getText: Function, send: Function, hover: Function,
- *   selectTool: Function, setLineStart: Function }} context
+ *   selectTool: Function, setLineStart: Function, selectLayer: Function }} context
  */
 export function mount(element, context)
 {
@@ -59,6 +61,8 @@ export function mount(element, context)
 	let hovered = null;
 	/** Mentre si traccia una linea di condotti. */
 	let tracing = false;
+	/** Le caselle rivelate dello strato, come insieme; si rifà solo quando la vista ne porta un elenco nuovo. */
+	let revealed = { list: null, set: null };
 	let frame = 0;
 
 	const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
@@ -111,7 +115,21 @@ export function mount(element, context)
 		drawProblem(ratio);
 	}
 
-	/** Un solo tracciato per spianatura, riempito con l'immagine del terreno. */
+	/** Se la casella si vede: in superficie tutte, sotto solo quelle rivelate. */
+	function isShown(x, y)
+	{
+		if(view.map.revealed === null)
+		{
+			return true;
+		}
+		if(revealed.list !== view.map.revealed)
+		{
+			revealed = { list: view.map.revealed, set: new Set(view.map.revealed) };
+		}
+		return revealed.set.has(x + y * view.map.size.x);
+	}
+
+	/** Un solo tracciato per spianatura, riempito con l'immagine del terreno; le caselle nascoste restano nere. */
 	function drawTerrain()
 	{
 		const { size, cells, terrain, layer } = view.map;
@@ -123,6 +141,10 @@ export function mount(element, context)
 		{
 			for(let y = range.y0; y <= range.y1; y++)
 			{
+				if(!isShown(x, y))
+				{
+					continue;
+				}
 				const leveling = cells[x + y * size.x];
 				if(!paths.has(leveling))
 				{
@@ -166,11 +188,11 @@ export function mount(element, context)
 		}
 	}
 
-	/** Edifici, cantieri e immagini dell'anteprima, appoggiati sul fondo della loro casella come in OutpostTLH. */
+	/** Giacimenti, edifici, cantieri e immagini dell'anteprima, appoggiati sul fondo della loro casella come in OutpostTLH. */
 	function drawSprites()
 	{
 		const preview = (view.placement?.preview?.sprites ?? []).map((sprite) => ({ ...sprite, ghost: true }));
-		for(const sprite of [...view.buildings, ...view.robots, ...preview].sort(byDepth))
+		for(const sprite of [...view.resources, ...view.buildings, ...view.robots, ...preview].sort(byDepth))
 		{
 			const image = context.images.get(sprite.image);
 			if(!image)
@@ -347,6 +369,14 @@ export function mount(element, context)
 		if(click && placement && tile)
 		{
 			context.send({ command: "place", args: [placement.item, tile, placement.layer] });
+		}
+		else if(click && tile)
+		{
+			const passage = view.buildings.find((sprite) => sprite.passage && sprite.x === tile.x && sprite.y === tile.y);
+			if(passage)
+			{
+				context.selectLayer(passage.passage);
+			}
 		}
 	}
 

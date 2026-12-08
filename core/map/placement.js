@@ -6,6 +6,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "./site-generator.js";
+import { isRevealed } from "./reveal.js";
 
 export const OK = "ok";
 
@@ -74,14 +75,11 @@ export function occupiedTiles(state, data)
 	return occupied;
 }
 
-/** Superficie tutta rivelata; sottosuolo e profondità solo le caselle elencate. */
-export function isRevealed(state, x, y, layer)
-{
-	return layer === "surface" || state.site.revealed[layer].includes(x + y * state.site.size.x);
-}
-
-/** I problemi di una casella comuni a edifici e robot: fuori dal sito, nascosta, occupata, con una risorsa; o null. */
-export function freeTileProblem(state, occupied, part)
+/**
+ * I problemi di una casella comuni a edifici e robot: fuori dal sito, nascosta, occupata, con una risorsa; o null.
+ * `hidden`: la casella può essere nascosta (la parte di sotto di un condotto verticale, che la rivela).
+ */
+export function freeTileProblem(state, occupied, part, hidden = false)
 {
 	const { size, resources } = state.site;
 	const where = { x: part.x, y: part.y, layer: part.layer };
@@ -89,7 +87,7 @@ export function freeTileProblem(state, occupied, part)
 	{
 		return { reason: "outsideSite", data: where };
 	}
-	if(!isRevealed(state, part.x, part.y, part.layer))
+	if(!hidden && !isRevealed(state, part.x, part.y, part.layer))
 	{
 		return { reason: "notRevealed", data: where };
 	}
@@ -105,10 +103,13 @@ export function freeTileProblem(state, occupied, part)
 	return null;
 }
 
-/** Il problema di una casella per un edificio, o null. `levelled`: la casella deve essere spianata. */
-function tileProblem(state, occupied, part, levelled)
+/**
+ * Il problema di una casella per un edificio, o null. `levelled`: la casella deve essere spianata;
+ * `hidden`: può essere nascosta.
+ */
+function tileProblem(state, occupied, part, { levelled, hidden })
 {
-	const problem = freeTileProblem(state, occupied, part);
+	const problem = freeTileProblem(state, occupied, part, hidden);
 	if(problem)
 	{
 		return problem;
@@ -172,6 +173,7 @@ function itemProblem(state, data, item, layer)
  * Ogni casella dell'edificio e degli edifici che dispiega, con il suo problema (null se va bene).
  * Le parti nello strato più alto chiedono terreno spianato se `levelGround` (vero se non indicato);
  * le parti dispiegate no, perché il dispiegamento spiana le sue caselle. Nessuna parte va su una casella inaccessibile.
+ * La parte di sotto di un passaggio fra strati (`verticalPassage`) può stare su una casella nascosta: è lui che la rivela.
  * @returns {{ x: number, y: number, layer: string, problem: object | null }[]}
  */
 export function previewPlacement(state, data, item, tile, layer)
@@ -182,15 +184,19 @@ export function previewPlacement(state, data, item, tile, layer)
 		return [];
 	}
 	const occupied = occupiedTiles(state, data);
-	const own = partsOf(data, item, tile, layer).map((part) => ({ part, levelled: part.top && building.placement.levelGround !== false }));
+	const own = partsOf(data, item, tile, layer).map((part) => ({
+		part,
+		levelled: part.top && building.placement.levelGround !== false,
+		hidden: !part.top && building.verticalPassage === true
+	}));
 	const deployed = deploymentsOf(data, item, tile).flatMap((deployment) =>
-		partsOf(data, deployment.building, deployment.tile, layer).map((part) => ({ part, levelled: false }))
+		partsOf(data, deployment.building, deployment.tile, layer).map((part) => ({ part, levelled: false, hidden: false }))
 	);
-	return [...own, ...deployed].map(({ part, levelled }) => ({
+	return [...own, ...deployed].map(({ part, ...rules }) => ({
 		x: part.x,
 		y: part.y,
 		layer: part.layer,
-		problem: tileProblem(state, occupied, part, levelled)
+		problem: tileProblem(state, occupied, part, rules)
 	}));
 }
 

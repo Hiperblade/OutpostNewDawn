@@ -10,6 +10,7 @@ import { landingZones } from "../map/landing-zones.js";
 import { checkPlacement, previewPlacement, landingItem, OK } from "../map/placement.js";
 import { placeItem } from "../map/lifecycle.js";
 import { networkOf } from "../map/network.js";
+import { detectedResources, revealedResources } from "../map/reveal.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots } from "../robots/robots.js";
 
 const BUILDING_PLACER = { check: checkPlacement, preview: previewPlacement, place: placeItem };
@@ -44,6 +45,8 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 		orbit: { satellites: satellitesInCargo(cargo, data) },
 		// Per ora la ricerca è solo questo: gli studi di base completati a inizio partita.
 		studies: { completed: Object.keys(data.studies).filter((study) => data.studies[study].startState === "completed") },
+		// Le scoperte, in ordine di arrivo (docs/core/research.md).
+		discoveries: [],
 		buildings: [],
 		nextBuildingId: 1,
 		robots: [],
@@ -150,6 +153,18 @@ class Game
 	getNetwork()
 	{
 		return networkOf(this.#state, this.#data);
+	}
+
+	/** I giacimenti rilevati dai satelliti, in tutti gli strati: { type, layer, x, y }. */
+	getDetectedResources()
+	{
+		return detectedResources(this.#state, this.#data);
+	}
+
+	/** Le risorse sulle caselle rivelate del sottosuolo e della profondità: { type, layer, x, y }. */
+	getRevealedResources()
+	{
+		return revealedResources(this.#state);
 	}
 
 	getLandingZones()

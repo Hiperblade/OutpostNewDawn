@@ -3,8 +3,9 @@
  * Si chiamano dopo checkPlacement: qui non si controlla niente.
  */
 
-import { LEVELING } from "./site-generator.js";
+import { LEVELING, LAYERS } from "./site-generator.js";
 import { partsOf, deploymentsOf } from "./placement.js";
+import { revealTiles, discoverResources } from "./reveal.js";
 
 function addStock(state, materials)
 {
@@ -58,7 +59,7 @@ export function placeItem(state, data, item, tile, layer)
 
 /**
  * Il cantiere diventa edificio: dispiega gli edifici di `deploys` come cantieri, spianando le loro caselle,
- * e consegna `delivers` e il carico iniziale.
+ * consegna `delivers` e il carico iniziale, rivela le caselle intorno alla parte più bassa (`revealsNearTiles`).
  * @param {(fact: object) => void} addFact
  */
 export function completeBuilding(state, data, building, addFact)
@@ -82,7 +83,24 @@ export function completeBuilding(state, data, building, addFact)
 		addFact({ type: "cargoDelivered", building: building.id, materials: { ...state.cargo } });
 		state.cargo = {};
 	}
+	if(lifecycle?.revealsNearTiles)
+	{
+		revealAround(state, data, building, lifecycle.revealsNearTiles, addFact);
+	}
 	addFact({ type: "buildingCompleted", building: building.id, item: building.building });
+}
+
+/** Rivela le caselle intorno alla parte più bassa dell'edificio, nel suo strato, e registra le scoperte. */
+function revealAround(state, data, building, radius, addFact)
+{
+	const parts = partsOf(data, building.building, building, building.layer);
+	const lowest = parts.reduce((low, part) => (LAYERS.indexOf(part.layer) > LAYERS.indexOf(low.layer) ? part : low));
+	const tiles = revealTiles(state, lowest, radius, lowest.layer);
+	if(tiles.length > 0)
+	{
+		addFact({ type: "tilesRevealed", building: building.id, layer: lowest.layer, tiles });
+		discoverResources(state, data, tiles, lowest.layer, addFact);
+	}
 }
 
 /**

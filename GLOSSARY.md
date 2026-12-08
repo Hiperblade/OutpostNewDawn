@@ -324,7 +324,7 @@ Laboratorio o industria che in questo turno non lavora perché ciò che produce 
 _Evitare_: edificio spento, in pausa
 
 **Casella rivelata**:
-Una casella di cui la colonia vede morfologia e risorse. In superficie lo sono tutte fin dall'inizio; nel sottosuolo e in profondità una casella resta nascosta finché la Scavatrice Robotica o un condotto verticale completato non la rivelano. Rivelare mostra ciò che c'era già dalla creazione della partita. Su una casella nascosta non si piazza nulla.
+Una casella di cui la colonia vede morfologia e risorse. In superficie lo sono tutte fin dall'inizio; nel sottosuolo e in profondità una casella resta nascosta finché la Scavatrice Robotica o un condotto verticale completato non la rivelano. Rivelare mostra ciò che c'era già dalla creazione della partita. Su una casella nascosta non si piazza nulla, tranne la parte di sotto di un condotto verticale, che è ciò che la rivela.
 _Evitare_: casella scoperta, casella visibile, nebbia
 
 **Risorsa**:

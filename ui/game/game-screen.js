@@ -6,8 +6,10 @@
  */
 
 import { buildGameView } from "./game-view.js";
-import { intentForKey, toolForKey } from "./keys.js";
+import { intentForKey, toolForKey, layerForKey } from "./keys.js";
+import { LAYERS } from "../../core/map/site-generator.js";
 import * as mapView from "../isometric/map-view.js";
+import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
 import * as toolbar from "../shared/toolbar.js";
 import { getText } from "../shared/texts.js";
@@ -26,12 +28,12 @@ export function mount(element, { game, data, images })
 	element.append(screen);
 
 	/**
-	 * Lo stato del puntatore, che serve alla vista della partita per l'anteprima: la casella sotto il puntatore,
-	 * lo strumento scelto e, mentre si traccia una linea di condotti, la casella dove è cominciata.
+	 * Lo stato del puntatore, che serve alla vista della partita: lo strato che si guarda, la casella sotto
+	 * il puntatore, lo strumento scelto e, mentre si traccia una linea di condotti, la casella dove è cominciata.
 	 */
-	const pointer = { hover: null, tool: null, lineStart: null };
-	const context = { data, images, getText, send, hover, selectTool, setLineStart };
-	const views = [mapView, colonyBar, toolbar].map((view) => view.mount(screen, context));
+	const pointer = { layer: LAYERS[0], hover: null, tool: null, lineStart: null };
+	const context = { data, images, getText, send, hover, selectTool, setLineStart, selectLayer };
+	const views = [mapView, colonyBar, toolbar, layerBar].map((view) => view.mount(screen, context));
 
 	/** Un'intenzione è { command, args } con il nome di un comando della Partita. */
 	function send(intent)
@@ -57,6 +59,13 @@ export function mount(element, { game, data, images })
 		refresh();
 	}
 
+	/** Cambia lo strato che si guarda; la telecamera resta dov'è e lo strumento scelto pure. */
+	function selectLayer(layer)
+	{
+		Object.assign(pointer, { layer, lineStart: null });
+		refresh();
+	}
+
 	/** La casella dove comincia la linea di condotti; null quando la linea è finita. */
 	function setLineStart(tile)
 	{
@@ -76,6 +85,13 @@ export function mount(element, { game, data, images })
 		if(tool !== undefined)
 		{
 			selectTool(tool);
+			return;
+		}
+		const layer = layerForKey(event.key, pointer.layer);
+		if(layer)
+		{
+			event.preventDefault();
+			selectLayer(layer);
 			return;
 		}
 		const intent = intentForKey(event.key);

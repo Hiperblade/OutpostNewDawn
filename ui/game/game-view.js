@@ -5,22 +5,35 @@
 
 import { OK, partsOf, deploymentsOf } from "../../core/map/placement.js";
 import { isRobot } from "../../core/robots/robots.js";
-import { buildingImage, robotImage } from "../shared/images.js";
-import { TOOLS } from "../shared/tools.js";
-
-const SHOWN_LAYER = "surface";
+import { LAYERS } from "../../core/map/site-generator.js";
+import { buildingImage, robotImage, resourceImage } from "../shared/images.js";
+import { TOOLS, toolsForLayer } from "../shared/tools.js";
+import { stepLayer } from "./keys.js";
 
 /**
- * Le immagini di un edificio, una per parte visibile nello strato mostrato.
- * Un cantiere ha l'immagine del cantiere; un condotto quella dei suoi lati collegati.
+ * Le immagini di un edificio, una per parte nello strato `shown`. Un cantiere ha l'immagine del cantiere
+ * sulla parte di sopra; un condotto quella dei suoi lati collegati.
  */
-function spritesOf(data, item, tile, layer, { underConstruction = false, sides = "" } = {})
+function spritesOf(data, item, tile, layer, shown, { underConstruction = false, sides = "" } = {})
 {
 	const { placement, construction } = data.buildings[item];
 	return partsOf(data, item, tile, layer)
-		.map((part, index) => ({ part, image: underConstruction ? construction.image : placement.parts[index].image }))
-		.filter(({ part }) => part.top && part.layer === SHOWN_LAYER)
+		.map((part, index) => ({ part, image: underConstruction && part.top ? construction.image : placement.parts[index].image }))
+		.filter(({ part }) => part.layer === shown)
 		.map(({ part, image }) => ({ x: part.x, y: part.y, image: buildingImage(image, sides) }));
+}
+
+/**
+ * Dove porta un clic su un passaggio fra strati (`verticalPassage`) visto nello strato `shown`: dalla parte
+ * di sopra si scende, da quella di sotto si sale. Per gli altri edifici niente.
+ */
+function passageOf(data, building, shown)
+{
+	if(!data.buildings[building.building].verticalPassage)
+	{
+		return {};
+	}
+	return { passage: building.layer === shown ? stepLayer(shown, 1) : building.layer };
 }
 
 /** Le caselle da `from` a `to` lungo l'asse dove il trascinamento è più lungo. */
@@ -46,8 +59,8 @@ function previewAt(game, data, { item, layer }, tile)
 		tiles,
 		problem: result === OK ? null : result,
 		sprites: [
-			...spritesOf(data, item, tile, layer),
-			...deploymentsOf(data, item, tile).flatMap((deployment) => spritesOf(data, deployment.building, deployment.tile, layer))
+			...spritesOf(data, item, tile, layer, layer),
+			...deploymentsOf(data, item, tile).flatMap((deployment) => spritesOf(data, deployment.building, deployment.tile, layer, layer))
 		]
 	};
 }
@@ -63,13 +76,16 @@ function previewLine(game, data, placement, from, to)
 	};
 }
 
-/** Che cosa si sta piazzando: prima dell'atterraggio il Modulo, poi lo strumento scelto, se c'è. */
-function placementOf(game, data, { hover, tool, lineStart })
+/**
+ * Che cosa si sta piazzando: prima dell'atterraggio il Modulo, poi lo strumento scelto, se lavora nello strato
+ * che si guarda. Il Modulo si piazza nel suo strato: l'anteprima si vede solo lì.
+ */
+function placementOf(game, data, { hover, tool, lineStart }, layer)
 {
 	const landing = game.getLandingItem();
-	const chosen = TOOLS[tool];
-	const placement = landing ? { ...landing, mode: "single" } : chosen && { item: chosen.item, layer: chosen.layer, mode: chosen.mode };
-	if(!placement)
+	const item = TOOLS[tool]?.items[layer];
+	const placement = landing ? { ...landing, mode: "single" } : item && { item, layer, mode: TOOLS[tool].mode };
+	if(!placement || placement.layer !== layer)
 	{
 		return null;
 	}
@@ -88,36 +104,51 @@ function placementOf(game, data, { hover, tool, lineStart })
 /**
  * @param {object} game la Partita
  * @param {object} data i dati caricati
- * @param {{ hover?: object, tool?: string, lineStart?: object }} [pointer] la casella sotto il puntatore,
- *   lo strumento scelto (una chiave di TOOLS) e, mentre si traccia una linea, la casella dove è cominciata
+ * @param {{ layer?: string, hover?: object, tool?: string, lineStart?: object }} [pointer] lo strato che si guarda
+ *   (la superficie se manca), la casella sotto il puntatore, lo strumento scelto (una chiave di TOOLS) e,
+ *   mentre si traccia una linea, la casella dove è cominciata
  */
 export function buildGameView(game, data, pointer = {})
 {
 	const state = game.getState();
+	const layer = pointer.layer ?? LAYERS[0];
 	const planet = data.planets.planets.find((candidate) => candidate.id === state.site.planet);
 	const network = game.getNetwork();
 	const landed = !game.getLandingItem();
+	const enabledTools = landed ? toolsForLayer(layer) : [];
 	return {
 		turn: state.turn,
 		map: {
 			terrain: planet.type,
-			layer: SHOWN_LAYER,
+			layer,
 			size: state.site.size,
-			cells: state.site.layers[SHOWN_LAYER]
+			cells: state.site.layers[layer],
+			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
+			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
 		},
+		// In superficie, finché non c'è la minimappa, i giacimenti rilevati; sotto, le risorse delle caselle rivelate.
+		resources: (layer === LAYERS[0] ? game.getDetectedResources() : game.getRevealedResources())
+			.filter((resource) => resource.layer === layer && data.resources[resource.type].image)
+			.map((resource) => ({ x: resource.x, y: resource.y, image: resourceImage(data.resources[resource.type].image) })),
 		buildings: state.buildings.flatMap((building) =>
 		{
 			const underConstruction = Boolean(building.construction);
 			const link = network[building.id];
-			return spritesOf(data, building.building, building, building.layer, { underConstruction, sides: link?.sides })
-				.map((sprite) => ({ id: building.id, ...sprite, site: underConstruction, disconnected: link ? !link.connected : false }));
+			return spritesOf(data, building.building, building, building.layer, layer, { underConstruction, sides: link?.sides })
+				.map((sprite) => ({
+					id: building.id,
+					...sprite,
+					site: underConstruction,
+					disconnected: link ? !link.connected : false,
+					...passageOf(data, building, layer)
+				}));
 		}),
 		robots: state.robots
-			.filter((robot) => robot.layer === SHOWN_LAYER)
+			.filter((robot) => robot.layer === layer)
 			.map((robot) => ({ x: robot.x, y: robot.y, image: robotImage(robot.type) })),
-		tool: landed ? pointer.tool ?? null : null,
-		toolsEnabled: landed,
-		placement: placementOf(game, data, pointer),
+		tool: enabledTools.includes(pointer.tool) ? pointer.tool : null,
+		enabledTools,
+		placement: placementOf(game, data, pointer, layer),
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

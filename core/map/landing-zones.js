@@ -8,6 +8,8 @@
  * (raggio `radius`) non si sovrappongono. Valori in rules.json, `landingZones`.
  */
 
+import { detectedResources } from "./reveal.js";
+
 const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
 
 function nearest(point, list)
@@ -27,24 +29,6 @@ function nearest(point, list)
 }
 
 /**
- * I tipi di risorsa che i satelliti in orbita rendono visibili.
- * @returns {Set<string>}
- */
-function detectedTypes(state, data)
-{
-	return new Set(state.orbit.satellites.flatMap((satellite) => data.buildings[satellite.building]?.operation?.detects ?? []));
-}
-
-/**
- * Le risorse visibili. Per ora solo quelle rilevate dai satelliti: le caselle rivelate arrivano con l'atterraggio.
- */
-function visibleResources(state, data)
-{
-	const detected = detectedTypes(state, data);
-	return state.site.resources.filter((resource) => detected.has(resource.type));
-}
-
-/**
  * @returns {{ rank: number, x: number, y: number, distance: number, metal: object, mineral: object,
  *   radioactive: object | null, fumarole: object | null }[]}
  */
@@ -53,7 +37,7 @@ export function landingZones(state, data)
 	const { count, radius, maxExtra, edge } = data.rules.landingZones;
 	const { size } = state.site;
 	const byType = { metal: [], mineral: [], radioactive: [], fumarole: [] };
-	for(const { type, x, y } of visibleResources(state, data))
+	for(const { type, x, y } of detectedResources(state, data))
 	{
 		byType[type]?.push({ x, y });
 	}

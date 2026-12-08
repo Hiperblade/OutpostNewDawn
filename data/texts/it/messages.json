@@ -17,10 +17,16 @@
 	"alreadyLevelled": "Il terreno è già spianato",
 	"toolDozer": "Ruspa (R)",
 	"toolPipe": "Condotto (C)",
+	"toolVerticalPipe": "Condotto verticale (V)",
+	"layerButton": "{layer} ({key})",
+	"layerUp": "Su (PagSu)",
+	"layerDown": "Giù (PagGiù)",
 	"disconnected": "{item} è scollegato da un Headquarter: perde {damage} di integrità",
 	"buildingDestroyed": "{item} è stato distrutto",
 	"tileLevelled": "Una Ruspa ha finito di spianare",
 	"buildingCompleted": "{item} è completato",
 	"cargoDelivered": "Il carico iniziale è stato consegnato",
-	"constructionStalled": "Il cantiere di {item} è fermo: mancano materiali"
+	"constructionStalled": "Il cantiere di {item} è fermo: mancano materiali",
+	"tilesRevealed": "Rivelate nuove caselle: {layer}",
+	"discovery": "Nuova scoperta: {id}"
 }

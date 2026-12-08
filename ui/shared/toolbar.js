@@ -1,6 +1,7 @@
 /**
  * La barra degli strumenti (docs/ui/ui.md, "Barra degli strumenti"). Per ora a sinistra solo gli strumenti
- * di ui/shared/tools.js: un clic sceglie lo strumento, un altro clic lo annulla. Prima dell'atterraggio i pulsanti sono spenti.
+ * di ui/shared/tools.js: un clic sceglie lo strumento, un altro clic lo annulla. Sono accesi gli strumenti
+ * che lavorano nello strato che si guarda; prima dell'atterraggio nessuno.
  */
 
 import { TOOLS, BUTTON_BASES, interfaceImage } from "./tools.js";
@@ -31,7 +32,7 @@ export function mount(element, context)
 			current = view.tool;
 			for(const { tool, button } of buttons)
 			{
-				button.disabled = !view.toolsEnabled;
+				button.disabled = !view.enabledTools.includes(tool);
 				button.classList.toggle("pressed", tool === view.tool);
 			}
 		},

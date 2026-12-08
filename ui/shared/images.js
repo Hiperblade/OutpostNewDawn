@@ -7,7 +7,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/map/site-generator.js";
-import { TOOLS, BUTTON_BASES, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, STEP_BUTTONS, interfaceImage } from "./tools.js";
 
 /**
  * L'immagine di una casella: tipo di pianeta, strato e spianatura (il numero di core/map, LEVELING).
@@ -31,6 +31,9 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${typeof image === "string" ? image : image[sides] ?? image.default}`;
 }
 
+/** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
+export const resourceImage = (image) => `images/resources/${image}`;
+
 /** Le immagini dei robot al lavoro. */
 const ROBOT_IMAGES = { dozer: "RoboDozer.gif" };
 
@@ -40,8 +43,13 @@ export function robotImage(type)
 	return interfaceImage(ROBOT_IMAGES[type]);
 }
 
-/** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti. */
-const INTERFACE_IMAGES = [...Object.values(ROBOT_IMAGES), ...BUTTON_BASES, ...Object.values(TOOLS).map((tool) => tool.icon)];
+/** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti, Su e Giù. */
+const INTERFACE_IMAGES = [
+	...Object.values(ROBOT_IMAGES),
+	...BUTTON_BASES,
+	...Object.values(TOOLS).map((tool) => tool.icon),
+	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
+];
 
 /**
  * Tutti i percorsi delle immagini, senza ripetizioni.

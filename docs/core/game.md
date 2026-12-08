@@ -67,6 +67,8 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingItem()` | prima dell'atterraggio `{ item, layer }`, ciò che si piazza (il Modulo d'Atterraggio); dopo `null` |
 | `getNetwork()` | per ogni edificio con condotti `{ connected, sides }` ([map.md](map.md), "Condotti") |
 | `getAvailableRobots(type)` | quanti robot di quel tipo sono liberi |
+| `getDetectedResources()` | i giacimenti rilevati dai satelliti, in tutti gli strati: `[{ type, layer, x, y }]` ([map.md](map.md)) |
+| `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(name)` | `ok` oppure `{ reason, data }` |
 | `restart()` | un nuovo `Game`: stessa missione, carico e seme del sito, nuovo seme della partita |
