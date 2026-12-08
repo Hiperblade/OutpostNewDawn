@@ -1,3 +1,4 @@
 {
-	"title": "Outpost: New Dawn"
+	"title": "Outpost: New Dawn",
+	"turn": "Turno {turn}"
 }

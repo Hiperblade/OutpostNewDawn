@@ -1,10 +1,13 @@
 /**
- * Ingresso del gioco: carica dati e testi, poi passa alla prima schermata.
- * Per ora la pagina resta vuota: le schermate arrivano con i ticket successivi.
+ * Ingresso del gioco: carica dati, testi e immagini, poi apre la prima schermata.
+ * Per ora si apre subito una Partita della missione di prova; il menù iniziale arriva con il suo ticket.
  */
 
 import { loadData } from "../core/data/load.js";
+import { createGame } from "../core/game/game.js";
 import { useTexts, getText } from "./shared/texts.js";
+import { imageList, loadImages } from "./shared/images.js";
+import * as gameScreen from "./game/game-screen.js";
 
 /** L'adapter del browser per i file JSON (ADR 0004). */
 async function readJson(path)
@@ -25,7 +28,9 @@ async function start()
 	);
 	useTexts({ names, descriptions, messages });
 	document.title = getText("title");
-	return data;
+	const [mission, images] = await Promise.all([readJson("data/missions/trial.json"), loadImages(imageList(data))]);
+	const game = createGame({ mission, data, seed: Math.floor(Math.random() * 2 ** 31) });
+	gameScreen.mount(document.getElementById("app"), { game, data, images });
 }
 
 start().catch((error) =>

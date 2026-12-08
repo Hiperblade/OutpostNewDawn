@@ -208,10 +208,13 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(state, forecast, report, data)` | la vista della partita (`gameView`) |
-| `ui/isometric` | `toScreen(tile)` / `toTile(x, y)` | da casella a punto dello schermo e ritorno |
+| `ui/game` | `buildGameView(game, data)` | la vista della partita (`gameView`), da ciò che la Partita fa leggere (stato, previsione, resoconto, zone di atterraggio…) |
+| `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
+| `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
-| `ui/shared` | `imageList(data)` | le immagini da precaricare |
+| `ui/shared` | `imageList(data)` / `loadImages(paths)` | le immagini da precaricare / caricate nel browser |
+| `ui/shared` | `terrainImage(planetType, layer, leveling)` | l'immagine di una casella |
+| `ui/game` | `COMMANDS` | i comandi della Partita che le viste possono chiedere |
 
-Il `context` di una vista è `{ data, getText, send(intent) }`; un'intenzione è `{ command, args }` con i nomi dei comandi della Partita.
+Il `context` di una vista è `{ data, images, getText, send(intent) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`.

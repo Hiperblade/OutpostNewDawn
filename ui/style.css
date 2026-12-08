@@ -1,0 +1,44 @@
+/* Lo stile del gioco. La mappa occupa tutta la finestra; le barre stanno sopra (docs/ui/ui.md, "Schermata di gioco"). */
+
+html, body, #app
+{
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: black;
+	color: rgb(119, 207, 60);
+	font-family: sans-serif;
+}
+
+.game-screen
+{
+	position: relative;
+	height: 100%;
+}
+
+.map
+{
+	display: block;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+	touch-action: none;
+}
+
+.map:active
+{
+	cursor: grabbing;
+}
+
+.colony-bar
+{
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	padding: 6px 12px;
+	background: rgba(0, 0, 0, 0.75);
+	border-bottom: 1px solid rgb(119, 207, 60);
+	font-size: 16px;
+	pointer-events: none;
+}

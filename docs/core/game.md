@@ -48,7 +48,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `seed` è il seme della partita; quello del sito sta nella missione |
+| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `seed` è il seme della partita; quello del sito sta nel file del sito scelto dalla missione. Senza `cargo` vale quello della missione. La partita parte dal turno 0, prima dell'atterraggio |
 | `loadGame(name, { data, storage })` | `Game` oppure `{ reason, data }` | dal menù iniziale, senza una partita aperta |
 | `listSaves(storage)` | elenco di `{ name, turn, mission }` | i 5 slot manuali e il salvataggio automatico |
 | `deleteSave(storage, name)` | `ok` | |

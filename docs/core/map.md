@@ -55,7 +55,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora | |
 | `tileAt(state, tile, layer)` | `{ leveling, revealed, resource, building }` | |
 | `isConnected(state, building)` | sì/no | collegato a un Headquarter attraverso i condotti |
-| `landingZones(state)` | le zone consigliate | dalle risorse visibili |
+| `landingZones(state, data)` | le zone consigliate, `{ rank, x, y, distance, metal, mineral, radioactive, fumarole }` | dalle risorse visibili (per ora quelle rilevate dai satelliti); i valori in `rules.json`, `landingZones` |
 
 ### core/buildings
 

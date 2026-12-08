@@ -1,9 +1,23 @@
 /**
  * Le immagini da caricare (docs/ui/ui.md, "Immagini").
  *
- * L'elenco si ricava dai dati: parti e cantieri degli edifici, risorse e i loro aspetti, pianeti, foto dei siti.
+ * L'elenco si ricava dai dati: parti e cantieri degli edifici, risorse e i loro aspetti, pianeti, foto dei siti,
+ * terreno di ogni tipo di pianeta.
  * Più un piccolo elenco fisso per l'interfaccia. Non c'è un elenco scritto a mano.
  */
+
+import { LAYERS, LEVELING } from "../../core/map/site-generator.js";
+
+const LEVELING_NAMES = Object.fromEntries(Object.entries(LEVELING).map(([name, value]) => [value, name]));
+
+/**
+ * L'immagine di una casella: tipo di pianeta, strato e spianatura (il numero di core/map, LEVELING).
+ * @returns {string}
+ */
+export function terrainImage(planetType, layer, leveling)
+{
+	return `images/planets/terrains/terrain_${planetType}_${layer}_${LEVELING_NAMES[leveling]}.png`;
+}
 
 /** Immagini dell'interfaccia che non dipendono dai dati. */
 const INTERFACE_IMAGES = [];
@@ -36,10 +50,35 @@ export function imageList(data)
 	for(const planet of data.planets.planets)
 	{
 		add("planets", planet.image);
+		for(const layer of LAYERS)
+		{
+			Object.values(LEVELING).forEach((leveling) => paths.add(terrainImage(planet.type, layer, leveling)));
+		}
 	}
 	for(const site of Object.values(data.sites))
 	{
 		add("planets/sites", site.photo);
 	}
 	return [...paths];
+}
+
+/**
+ * Carica le immagini nel browser.
+ * @param {string[]} paths
+ * @returns {Promise<Map<string, HTMLImageElement>>} percorso → immagine; quelle che non si caricano mancano
+ */
+export async function loadImages(paths)
+{
+	const entries = await Promise.all(paths.map((path) => new Promise((resolve) =>
+	{
+		const image = new Image();
+		image.onload = () => resolve([path, image]);
+		image.onerror = () =>
+		{
+			console.warn(`immagine mancante: ${path}`);
+			resolve(null);
+		};
+		image.src = path;
+	})));
+	return new Map(entries.filter(Boolean));
 }
