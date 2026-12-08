@@ -1,0 +1,8 @@
+{
+	"id": "trial",
+	"planet": "arida",
+	"site": "arida-canyon",
+	"cargo": {
+		"miningSatellite": 1
+	}
+}

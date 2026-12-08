@@ -1,8 +1,8 @@
 {
-  "metalOre": {"category": "raw", "space": "storage"},
-  "mineralOre": {"category": "raw", "space": "storage"},
-  "cristalOre": {"category": "raw", "space": "storage"},
-  "radioactiveOre": {"category": "raw", "space": "storage"},
+  "metalOre": {"category": "raw"},
+  "mineralOre": {"category": "raw"},
+  "cristalOre": {"category": "raw"},
+  "radioactiveOre": {"category": "raw"},
   "ironBar": {"category": "intermediate"},
   "goodsUnit": {"category": "intermediate"},
   "pharmaceuticalUnit": {"category": "intermediate"},

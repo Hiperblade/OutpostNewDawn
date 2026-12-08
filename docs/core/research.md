@@ -59,6 +59,8 @@ Ogni edificio e ogni ricetta li sblocca uno studio, anche quelli disponibili dal
 
 Satelliti e componenti della navicella (edifici della mappa orbitale) li sblocca lo stesso studio della loro ricetta.
 
+Finché non c'è la coda di ricerca, `createGame` scrive in `state.studies.completed` gli studi con `startState: "completed"`, e il piazzamento accetta gli edifici che sbloccano.
+
 ## Unità di ricerca
 
 Ogni laboratorio produce unità di ricerca del suo tipo (superficie, sottosuolo, profondità, automatica, medica, avanzate). Il tipo richiesto da uno studio decide quali laboratori lo fanno avanzare.
@@ -95,7 +97,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | Funzione | Restituisce | Note |
 |---|---|---|
 | `studyStatus(state, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti |
-| `isUnlocked(state, kind, id)` | sì/no | `kind` è `building` o `recipe`; tiene conto delle rimozioni della missione |
-| `addDiscovery(state, id)` | | |
+| `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
+| `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 
 L'avanzamento della coda sta in `workStep` ([production.md](production.md)).

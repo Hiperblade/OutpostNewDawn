@@ -1,0 +1,457 @@
+/* Lo stile del gioco. La mappa occupa tutta la finestra; le barre stanno sopra (docs/ui/ui.md, "Schermata di gioco"). */
+
+html, body, #app
+{
+	margin: 0;
+	height: 100%;
+	overflow: hidden;
+	background: black;
+	color: rgb(119, 207, 60);
+	font-family: sans-serif;
+}
+
+.game-screen
+{
+	position: relative;
+	height: 100%;
+}
+
+.map
+{
+	display: block;
+	width: 100%;
+	height: 100%;
+	cursor: grab;
+	touch-action: none;
+}
+
+.map:active
+{
+	cursor: grabbing;
+}
+
+.colony-bar-maintenance
+{
+	margin-left: 24px;
+	pointer-events: auto;
+}
+
+.colony-bar-maintenance.ok
+{
+	color: rgb(119, 207, 60);
+}
+
+.colony-bar-maintenance.warning
+{
+	color: rgb(230, 200, 40);
+}
+
+.colony-bar-maintenance.danger
+{
+	color: rgb(220, 50, 40);
+}
+
+.colony-bar
+{
+	position: absolute;
+	top: 0;
+	left: 0;
+	right: 0;
+	padding: 6px 12px;
+	background: rgba(0, 0, 0, 0.75);
+	border-bottom: 1px solid rgb(119, 207, 60);
+	font-size: 16px;
+	pointer-events: none;
+}
+
+.map.tracing
+{
+	cursor: crosshair;
+}
+
+.toolbar
+{
+	position: absolute;
+	left: 0;
+	bottom: 0;
+	display: flex;
+	gap: 4px;
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.75);
+	border-top: 1px solid rgb(119, 207, 60);
+	border-right: 1px solid rgb(119, 207, 60);
+}
+
+.toolbar-button
+{
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+
+.toolbar-button.pressed
+{
+	outline: 2px solid rgb(119, 207, 60);
+}
+
+.toolbar-button:disabled
+{
+	opacity: 0.4;
+	cursor: default;
+}
+
+.layer-bar
+{
+	position: absolute;
+	top: 34px;
+	right: 0;
+	display: flex;
+	flex-direction: column;
+	gap: 2px;
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.75);
+	border-left: 1px solid rgb(119, 207, 60);
+	border-bottom: 1px solid rgb(119, 207, 60);
+}
+
+.layer-button
+{
+	padding: 3px 10px;
+	border: 1px solid rgb(119, 207, 60);
+	background: black;
+	color: rgb(119, 207, 60);
+	font-size: 14px;
+	text-align: left;
+	cursor: pointer;
+}
+
+.layer-button.pressed
+{
+	background: rgb(119, 207, 60);
+	color: black;
+}
+
+.layer-steps
+{
+	position: absolute;
+	right: 6px;
+	top: 50%;
+	display: flex;
+	flex-direction: column;
+	gap: 4px;
+	transform: translateY(-50%);
+}
+
+.layer-step
+{
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	cursor: pointer;
+}
+
+.layer-step:disabled
+{
+	cursor: default;
+}
+
+/* Il pannello dell'edificio, in basso a sinistra sopra la barra degli strumenti. */
+.building-panel
+{
+	position: absolute;
+	left: 0;
+	bottom: 43px;
+	width: 200px;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.8);
+	border: 1px solid rgb(119, 207, 60);
+	border-left: none;
+	font-size: 14px;
+}
+
+.building-panel img
+{
+	display: block;
+	max-width: 100%;
+	max-height: 120px;
+	margin: 0 auto 6px;
+}
+
+.building-panel-title
+{
+	font-weight: bold;
+	margin-bottom: 4px;
+}
+
+/* Il selettore degli edifici, sopra la barra degli strumenti, accanto al pannello. */
+.building-picker
+{
+	position: absolute;
+	left: 210px;
+	bottom: 43px;
+	width: 460px;
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.85);
+	border: 1px solid rgb(119, 207, 60);
+}
+
+.building-tabs
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	margin-bottom: 6px;
+}
+
+.building-tab
+{
+	padding: 2px 8px;
+	border: 1px solid rgb(119, 207, 60);
+	background: black;
+	color: rgb(119, 207, 60);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.building-tab.pressed
+{
+	background: rgb(119, 207, 60);
+	color: black;
+}
+
+.building-grid
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.building-choice
+{
+	width: 72px;
+	height: 72px;
+	border: 1px solid rgba(119, 207, 60, 0.5);
+	background-color: black;
+	background-repeat: no-repeat;
+	background-position: center bottom;
+	background-size: contain;
+	cursor: pointer;
+}
+
+.building-choice:hover
+{
+	border-color: rgb(119, 207, 60);
+}
+
+.building-choice.unavailable
+{
+	filter: grayscale(1) brightness(0.5);
+	cursor: not-allowed;
+}
+
+/* La barra degli strumenti di destra: il pulsante Report. */
+.toolbar-right
+{
+	left: auto;
+	right: 0;
+	border-right: none;
+	border-left: 1px solid rgb(119, 207, 60);
+}
+
+/* I controlli del pannello dell'edificio: precedenza e interruttore. */
+.building-panel-controls
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.building-panel-controls button,
+.report-building,
+.report-close
+{
+	padding: 2px 6px;
+	color: inherit;
+	font: inherit;
+	background: rgba(0, 0, 0, 0.6);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+
+.building-panel-controls button.pressed
+{
+	background: rgb(60, 110, 30);
+}
+
+.building-panel-switch
+{
+	margin-left: auto;
+}
+
+/* La pagina Report, sopra la mappa (docs/ui/reports.md). */
+.report-page
+{
+	position: absolute;
+	top: 34px;
+	left: 50%;
+	bottom: 50px;
+	width: min(640px, 90%);
+	transform: translateX(-50%);
+	overflow-y: auto;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.9);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+}
+
+.report-header
+{
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+	font-size: 18px;
+	font-weight: bold;
+}
+
+.report-section
+{
+	margin-bottom: 6px;
+	border: 1px solid rgb(70, 120, 40);
+}
+
+.report-section.danger
+{
+	border-color: rgb(220, 50, 40);
+}
+
+.report-band
+{
+	padding: 6px;
+	cursor: pointer;
+}
+
+.report-name
+{
+	font-weight: bold;
+}
+
+.report-description
+{
+	font-size: 12px;
+	opacity: 0.7;
+}
+
+.report-summary
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+.report-chip
+{
+	padding: 0 6px;
+	border: 1px solid rgb(119, 207, 60);
+	border-radius: 8px;
+	font-size: 12px;
+}
+
+.report-details
+{
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	padding: 0 6px 6px;
+}
+
+.report-subtitle
+{
+	margin-top: 4px;
+	font-weight: bold;
+}
+
+.report-building
+{
+	border-color: transparent;
+	text-align: left;
+}
+
+.report-building:hover
+{
+	border-color: rgb(119, 207, 60);
+}
+
+/* La barra di bilancio: produzione in grigio chiaro, la differenza in verde se avanza, in rosso se manca. */
+.balance-bar
+{
+	display: flex;
+	width: 200px;
+	height: 12px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.balance-covered
+{
+	background: rgb(200, 200, 200);
+}
+
+.balance-surplus
+{
+	background: rgb(80, 190, 60);
+}
+
+.balance-shortage
+{
+	background: rgb(220, 50, 40);
+}
+
+/* Una riga della sezione Materiali: barra, scorta e capacità, perdite. */
+.report-row
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+/* La barra di riempimento: occupato su capacità (docs/ui/reports.md). */
+.fill-bar
+{
+	width: 80px;
+	height: 12px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.fill-used,
+.fill-ok
+{
+	height: 100%;
+	background: rgb(119, 207, 60);
+}
+
+.fill-warning
+{
+	height: 100%;
+	background: rgb(230, 200, 40);
+}
+
+.fill-danger,
+.fill-full
+{
+	height: 100%;
+	background: rgb(220, 50, 40);
+}

@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
 import { join } from "node:path";
-import { imageList } from "../../../ui/shared/images.js";
+import { imageList, terrainImage, buildingImage } from "../../../ui/shared/images.js";
 import { loadData } from "../../../core/data/load.js";
 import { readData, ROOT } from "../../helpers/files.js";
 
@@ -17,10 +17,10 @@ test("l'elenco delle immagini si ricava da edifici, risorse e pianeti", () =>
 			park: { placement: { parts: [{ dx: 0, dy: 0, layer: 0, image: "park.gif" }] } }
 		},
 		resources: { metal: { image: "metal.gif" }, pointOfInterest: { aspects: { meteorite: "crater.gif" } } },
-		planets: { planets: [{ id: "ignis", image: "planet_volcanic.png" }] },
+		planets: { planets: [{ id: "ignis", type: "volcanic", image: "planet_volcanic.png" }] },
 		sites: { "ignis-caldera": { photo: "site_volcanic_1.png" } }
 	};
-	assert.deepEqual(imageList(data).sort(), [
+	assert.deepEqual(imageList(data).filter((path) => !path.includes("/terrains/") && !path.includes("/interface/")).sort(), [
 		"images/buildings/park.gif",
 		"images/buildings/pipe.gif",
 		"images/buildings/pipe_ns.gif",
@@ -37,4 +37,35 @@ test("ogni immagine citata dai dati esiste", async () =>
 	const data = await loadData(readData);
 	const missing = imageList(data).filter((path) => !existsSync(join(ROOT, path)));
 	assert.deepEqual(missing, []);
+});
+
+test("per ogni tipo di pianeta ci sono le immagini del terreno: tre strati, cinque spianature", () =>
+{
+	const data = { buildings: {}, resources: {}, sites: {}, planets: { planets: [
+		{ id: "ignis", type: "volcanic", image: "planet_volcanic.png" },
+		{ id: "vulcan", type: "volcanic", image: "planet_volcanic.png" }
+	] } };
+	const terrains = imageList(data).filter((path) => path.includes("/terrains/"));
+	assert.equal(terrains.length, 15);
+	assert.ok(terrains.includes("images/planets/terrains/terrain_volcanic_deep_inaccessible.png"));
+	assert.equal(terrainImage("volcanic", "surface", 0), "images/planets/terrains/terrain_volcanic_surface_levelled.png");
+	assert.equal(terrainImage("ice", "underground", 4), "images/planets/terrains/terrain_ice_underground_impervious.png");
+});
+
+test("l'immagine di un condotto è la variante dei suoi lati collegati, se c'è; altrimenti quella di base", () =>
+{
+	const image = { ns: "pipe_ns.gif", ew: "pipe_ew.gif", default: "pipe_nesw.gif" };
+	assert.equal(buildingImage(image, "ns"), "images/buildings/pipe_ns.gif");
+	assert.equal(buildingImage(image, "n"), "images/buildings/pipe_ns.gif", "la fine di una linea nord-sud");
+	assert.equal(buildingImage(image, "w"), "images/buildings/pipe_ew.gif", "la fine di una linea est-ovest");
+	assert.equal(buildingImage(image, "ne"), "images/buildings/pipe_nesw.gif", "un angolo non ha un'immagine sua");
+	assert.equal(buildingImage(image, "nes"), "images/buildings/pipe_nesw.gif");
+	assert.equal(buildingImage(image), "images/buildings/pipe_nesw.gif");
+	assert.equal(buildingImage("module.gif", "ns"), "images/buildings/module.gif");
+});
+
+test("le spianature intermedie, lasciate dalla Ruspa, hanno l'immagine della loro fascia", () =>
+{
+	assert.equal(terrainImage("desert", "surface", 3), terrainImage("desert", "surface", 4));
+	assert.equal(terrainImage("desert", "surface", 6), terrainImage("desert", "surface", 8));
 });

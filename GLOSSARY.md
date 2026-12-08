@@ -154,7 +154,7 @@ L'energia prodotta meno quella consumata e meno quella che manca agli edifici ch
 _Evitare_: surplus di energia
 
 **Copertura della manutenzione**:
-Quanta parte delle riparazioni necessarie in un turno è disponibile, al massimo il 100%; dall'80% in giù gli edifici si danneggiano.
+Quanta parte delle riparazioni necessarie in un turno è disponibile, al massimo il 100%; sotto l'80% gli edifici si danneggiano, tanto più quanto meno è coperta, e solo al 100% si riparano.
 
 **Riquadro degli obiettivi**:
 Il riquadro a sinistra, sotto la Barra della colonia, che mostra la tappa in corso, l'avanzamento dei suoi obiettivi e i turni rimasti della missione; non c'è quando non ha nulla da mostrare né dopo la vittoria.
@@ -324,7 +324,7 @@ Laboratorio o industria che in questo turno non lavora perché ciò che produce 
 _Evitare_: edificio spento, in pausa
 
 **Casella rivelata**:
-Una casella di cui la colonia vede morfologia e risorse. In superficie lo sono tutte fin dall'inizio; nel sottosuolo e in profondità una casella resta nascosta finché la Scavatrice Robotica o un condotto verticale completato non la rivelano. Rivelare mostra ciò che c'era già dalla creazione della partita. Su una casella nascosta non si piazza nulla.
+Una casella di cui la colonia vede morfologia e risorse. In superficie lo sono tutte fin dall'inizio; nel sottosuolo e in profondità una casella resta nascosta finché la Scavatrice Robotica o un condotto verticale completato non la rivelano. Rivelare mostra ciò che c'era già dalla creazione della partita. Su una casella nascosta non si piazza nulla, tranne la parte di sotto di un condotto verticale, che è ciò che la rivela.
 _Evitare_: casella scoperta, casella visibile, nebbia
 
 **Risorsa**:
@@ -513,7 +513,7 @@ Lo spazio dei robot, dei satelliti non ancora lanciati e dei Moduli d'Atterraggi
 _Evitare_: garage, hangar, magazzino robotico
 
 **Flusso**:
-Un materiale che si produce e si consuma nello stesso turno e non si conserva mai: energia, manodopera, unità di controllo, unità di riparazione e simili.
+Un materiale che si produce e si consuma nello stesso turno e non si conserva mai: manodopera, unità di controllo, unità di riparazione e simili. L'energia non è un flusso: si conserva, ma solo nei Condensatori.
 _Evitare_: risorsa temporanea, materiale non accumulabile
 
 **Unità di controllo**:

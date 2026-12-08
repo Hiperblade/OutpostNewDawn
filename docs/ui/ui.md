@@ -9,7 +9,7 @@ Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [gloss
 | `ui/app.js` | ingresso: caricamento, passaggio fra schermate |
 | `ui/start/` | menù iniziale, missioni, campagne, partita libera |
 | `ui/cargo/` | il Carico iniziale (lo usa anche l'editor) |
-| `ui/game/` | la schermata di gioco: tiene la Partita e collega le viste |
+| `ui/game/` | la schermata di gioco: tiene la Partita e collega le viste; la barra degli strumenti |
 | `ui/isometric/` | la mappa (sito e mappa orbitale), la minimappa |
 | `ui/reports/` | report, pannello degli studi, pannello della produzione |
 | `ui/shared/` | dialoghi, Barra della colonia, avvisi, testi, immagini, suoni, albero degli studi |
@@ -31,8 +31,8 @@ Decisioni di progettazione sull'interfaccia del gioco; i termini sono nel [gloss
 Un canvas, in tre parti:
 
 - **coordinate**: casella ↔ pixel, telecamera, zoom. Matematica pura, testata.
-- **disegno**: riceve la vista e la telecamera e disegna, senza decidere niente.
-- **input**: trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
+- **disegno** (`map-drawing.js`): riceve la vista e la telecamera e disegna, senza decidere niente. Anche le immagini del terreno arrivano pronte nella vista.
+- **input** (`map-view.js`): trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
 
 La stessa mappa disegna il sito e la mappa orbitale.
 
@@ -144,20 +144,25 @@ Disposizione di OutpostTLH:
 
 ### Strati e mappa orbitale
 
-- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale.
+- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
+- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei; l'Orbita arriva con la mappa orbitale.
+- Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie, finché non c'è la minimappa, si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
+- Gli strumenti lavorano nello strato che si guarda: il Condotto piazza il condotto di quello strato, il Condotto verticale quello che scende dallo strato (in profondità è spento), la Ruspa spiana lì.
 - Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
 - La mappa orbitale si apre con il primo Silos di Lancio completato. Prima il pulsante Orbita è spento e Su dalla superficie non fa niente.
 
 ### Selettore degli edifici
 
-- Ha le schede per categoria (`category` dei dati) e mostra gli edifici sbloccati dello strato o della mappa che si sta guardando.
-- Ogni miniatura mostra costo e limite. Se ora non si può piazzare è grigia, con il motivo nel suggerimento.
+- Ha le schede per categoria (`category` dei dati) e mostra gli edifici sbloccati dello strato o della mappa che si sta guardando. Si apre con il pulsante Edifici della barra (tasto E), sopra la barra; scegliere un edificio lo chiude. Prima dell'atterraggio gli edifici si vedono già, grigi col motivo `notLanded`.
+- Ogni miniatura mostra costo e limite. Se ora non si può piazzare è grigia, con il motivo nel suggerimento. Per ora la miniatura è l'immagine dell'edificio, con nome e motivo nel suggerimento; costo e limite arrivano con materiali e scorte.
+- Gli edifici della mappa orbitale restano fuori finché non c'è la mappa orbitale.
 
 ### Piazzamento
 
 - Sopra la mappa si vede l'anteprima di tutte le parti: verde dove si può, rossa dove no, con il motivo dato da `canPlace`. Un clic piazza; Esc o il tasto destro annullano.
 - Gli edifici escono dalla modalità dopo un piazzamento. Condotti e robot restano in modalità finché non si annulla.
-- I condotti si tracciano trascinando, in linea retta.
+- I condotti si tracciano trascinando, in linea retta lungo l'asse dove il trascinamento è più lungo; al rilascio si piazzano le caselle verdi. In modalità Condotto il tasto sinistro traccia e la mappa si scorre col tasto centrale, che la scorre sempre.
+- Gli edifici scollegati hanno sopra un segnale rosso.
 
 ### Pannello dell'edificio
 
@@ -167,12 +172,14 @@ Disposizione di OutpostTLH:
 - Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci.
 - Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
+- Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
 
 ### Barra della colonia e obiettivi
 
 - Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, benessere, felicità.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
 - Il riquadro degli obiettivi apre la sezione Obiettivi.
+- Per ora ci sono il turno e, dopo l'atterraggio, la copertura della manutenzione del turno previsto: arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Freccia e clic arrivano con gli altri valori.
 
 ### Fatti del turno
 
@@ -183,7 +190,7 @@ Disposizione di OutpostTLH:
 
 ### Tastiera
 
-Una sola tabella in `ui/game/keys.js`, comando → tasto. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno.
+Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F2 la pagina Report; 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude il Report; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
 
 ## Editor e albero degli studi
 
@@ -208,10 +215,19 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(state, forecast, report, data)` | la vista della partita (`gameView`) |
-| `ui/isometric` | `toScreen(tile)` / `toTile(x, y)` | da casella a punto dello schermo e ritorno |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, reportOpen, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
+| `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
+| `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
+| `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
+| `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
+| `ui/reports` | `report-page.js`: la vista della pagina Report, `mount(element, context)` | riceve `view.report`: `{ energy, stopped, maintenance, materials, spaces }`, oppure `null` a Report chiuso |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
-| `ui/shared` | `imageList(data)` | le immagini da precaricare |
+| `ui/shared` | `imageList(data)` / `loadImages(paths)` | le immagini da precaricare / caricate nel browser |
+| `ui/shared` | `terrainImage(planetType, layer, leveling)` / `buildingImage(image, sides)` / `robotImage(type)` / `resourceImage(image)` | l'immagine di una casella / di un edificio o cantiere, con la variante dei lati collegati / di un robot al lavoro / di un giacimento |
+| `ui/game` | `COMMANDS` | i comandi della Partita che le viste possono chiedere |
 
-Il `context` di una vista è `{ data, getText, send(intent) }`; un'intenzione è `{ command, args }` con i nomi dei comandi della Partita.
+Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), selectBuilding(item), togglePicker(), setLineStart(tile), selectLayer(layer), select(tile), cancel(), toggleReport(), focusBuilding(id) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre cambiano solo lo stato del puntatore nella schermata (`ui/game/pointer.js`, transizioni pure e provate), che la vista della partita usa: la casella sotto il puntatore (o `null`), lo strumento della barra o l'edificio scelto nel selettore (o `null`, mai tutti e due), la casella dove comincia la linea di condotti (o `null`), lo strato che si guarda, se il selettore è aperto, la casella selezionata per il pannello (o `null`), se il Report è aperto e la casella su cui centrare la mappa (`{ x, y, serial }` o `null`; `serial` cresce a ogni richiesta, così la mappa si ricentra anche sullo stesso edificio). `focusBuilding(id)` chiude il Report, va nello strato dell'edificio, lo seleziona e lo centra. Dopo un piazzamento riuscito l'edificio scelto torna `null`; cambiando strato pure, se l'edificio non va in quello strato. Il pannello di un cantiere ha l'immagine del cantiere in ogni strato.
+
+Prima dell'atterraggio la mappa è in modalità di piazzamento del Modulo d'Atterraggio: sotto il puntatore l'anteprima del Modulo e delle parti che dispiega, ogni casella verde o rossa, con il motivo; un clic senza trascinare lo piazza, trascinare scorre la mappa.

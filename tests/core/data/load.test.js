@@ -36,6 +36,12 @@ test("un edificio che consuma un materiale inesistente blocca il caricamento", a
 	await assert.rejects(loadData(read), /smelter.*unobtainium/);
 });
 
+test("una capacità per un materiale che sta in uno spazio blocca il caricamento: va data allo spazio", async () =>
+{
+	const read = readWith("materials", (materials) => { materials.food.space = "storage"; });
+	await assert.rejects(loadData(read), /agridome.*food.*storage/);
+});
+
 test("uno studio che richiede uno studio o una scoperta inesistenti blocca il caricamento", async () =>
 {
 	const read = readWith("studies", (studies) =>

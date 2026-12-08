@@ -1,6 +1,6 @@
 {
   "constructionPointsPerTurn": 4,
-  "maintenance": {"repairPerBuilding": 10, "damageBelowCoverage": 0.8},
+  "maintenance": {"repairPerBuilding": 10, "damageBelowCoverage": 0.8, "maxIntegrity": 1000, "disconnectedDamage": 100, "repairAmount": 20, "emergencyTeamReduction": 0.25},
   "siteSize": {"x": 150, "y": 300},
   "terrainDefaults": {
     "surface": {"rough": 30, "impervious": 25, "inaccessible": 10, "scale": 18, "shape": "patches"},
@@ -8,5 +8,6 @@
     "deep": {"rough": 25, "impervious": 25, "inaccessible": 25, "scale": 8, "shape": "patches"}
   },
   "playableSite": {"landingArea": 3, "metalWithin": 15, "resourceBorder": 1},
+  "landingZones": {"count": 4, "radius": 12, "maxExtra": 30, "edge": 3},
   "warnings": {"foodTurns": 5, "satelliteExpiryTurns": 5}
 }

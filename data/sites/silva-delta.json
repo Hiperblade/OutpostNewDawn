@@ -13,6 +13,20 @@
 			"inaccessible": 30,
 			"scale": 14,
 			"shape": "islands"
+		},
+		"underground": {
+			"rough": 35,
+			"impervious": 15,
+			"inaccessible": 25,
+			"scale": 8,
+			"shape": "patches"
+		},
+		"deep": {
+			"rough": 30,
+			"impervious": 20,
+			"inaccessible": 20,
+			"scale": 8,
+			"shape": "patches"
 		}
 	}
 }

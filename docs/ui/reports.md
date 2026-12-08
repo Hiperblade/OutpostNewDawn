@@ -2,6 +2,8 @@
 
 Una sola pagina, con le sezioni una sotto l'altra in ordine fisso (vedi [ui.md](ui.md)). Ogni sezione è una fascia ad altezza fissa con immagine, nome, breve descrizione e riepilogo. Si espande in verticale per mostrare i dettagli. Prima stesura.
 
+Per ora ci sono le sezioni Edifici fermi, Energia, Manutenzione, Materiali e Spazi, dal turno previsto: si apre col pulsante Report della barra (tasto F2) e si chiude con lo stesso pulsante, con Esc o col tasto destro. Edifici fermi elenca gli edifici completati con rendimento sotto 1, uno sotto ogni loro motivo. Materiali mostra i materiali che ci sono, si muovono o hanno una scorta interna: quelli del Magazzino che non ci sono stanno solo negli Spazi; il bordo è rosso se qualcosa andrà perso. Manutenzione ha nel riepilogo la barra delle riparazioni disponibili sulle necessarie, colorata come la copertura nella Barra della colonia, e le squadre di emergenza usate su disponibili; espansa elenca gli edifici e i cantieri danneggiati alla fine del turno con l'integrità; il bordo è rosso sotto la soglia del danno. Spazi ha nel riepilogo le tre barre di riempimento e gli scarti del turno; per ora il suo bordo non cambia.
+
 ## Regole
 
 - Ogni fascia chiusa risponde a una sola domanda: "va tutto bene qui?". I totali si leggono senza espandere né scorrere.

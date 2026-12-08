@@ -3,10 +3,22 @@
  * la morfologia dei tre strati. Funzione pura: lo stesso sito dà sempre lo stesso risultato.
  */
 
+import { createRandom } from "../random.js";
+
 /** La spianatura che il generatore assegna a ogni morfologia (turni di Ruspa mancanti). */
 export const LEVELING = { levelled: 0, clear: 1, rough: 2, impervious: 4, inaccessible: 8 };
 
 export const LAYERS = ["surface", "underground", "deep"];
+
+/**
+ * La morfologia di una spianatura: il nome della fascia in cui cade (GLOSSARY.md, "Spianatura").
+ * 0 spianata, 1 sgombra, 2 accidentata, 3-4 impervia, 5-8 inaccessibile.
+ * @returns {"levelled" | "clear" | "rough" | "impervious" | "inaccessible"}
+ */
+export function morphology(leveling)
+{
+	return leveling <= 2 ? ["levelled", "clear", "rough"][leveling] : leveling <= 4 ? "impervious" : "inaccessible";
+}
 
 /**
  * Genera un sito.
@@ -24,7 +36,7 @@ export function generateSite(site, data, options = {})
 	const counts = resourceCounts(site, data, options);
 	for(let seed = site.seed; seed < site.seed + MAX_SEEDS; seed++)
 	{
-		const random = createRandom(seed);
+		const random = createRandom(seed).next;
 		const layers = {};
 		for(const layer of LAYERS)
 		{
@@ -385,18 +397,4 @@ function noise(size, cellX, cellY, random)
 function smooth(t)
 {
 	return t * t * (3 - 2 * t);
-}
-
-/** Generatore pseudo-casuale con seme (mulberry32): numeri fra 0 e 1, sempre gli stessi per lo stesso seme. */
-export function createRandom(seed)
-{
-	let state = seed >>> 0;
-	return () =>
-	{
-		state = (state + 0x6D2B79F5) >>> 0;
-		let t = state;
-		t = Math.imul(t ^ (t >>> 15), t | 1);
-		t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
-		return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
-	};
 }

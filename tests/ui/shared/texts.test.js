@@ -35,3 +35,10 @@ test("un segnaposto con lettere accentate si riempie lo stesso", () =>
 	useTexts({ names: { ironBar: "Barre di Ferro" }, descriptions: {}, messages: { missing: "Mancano {quantità} {materiale}" } });
 	assert.equal(getText("missing", { quantità: 2, materiale: "ironBar" }), "Mancano 2 Barre di Ferro");
 });
+
+test("ogni categoria degli edifici ha il suo nome per le schede del selettore", async () =>
+{
+	const messages = await readTexts("messages");
+	const categories = new Set(Object.values(await readData("buildings")).map((building) => building.category));
+	assert.deepEqual([...categories].filter((category) => !(`category.${category}` in messages)), []);
+});

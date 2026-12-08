@@ -63,6 +63,7 @@ Lo Spazioporto dichiara il gruppo che apre:
 - Cinque turni prima della fine compare un avviso nel resoconto.
 - A fine vita il satellite sparisce. La risorsa segnaposto resta, quindi il posto si riusa con un nuovo lancio.
 - Un Impianto a Microonde prende un satellite solo se lavora.
+- I satelliti del carico iniziale sono in orbita dall'inizio della partita (turno 0, prima dell'atterraggio): un Satellite Minerario fa già vedere metallo e minerali, da cui si calcolano le zone di atterraggio consigliate.
 
 ## La navicella
 

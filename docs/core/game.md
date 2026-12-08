@@ -6,7 +6,7 @@ Nel codice la Partita è `Game`; i nomi dei comandi sono in inglese ([ADR 0006](
 
 ## La Partita
 
-Il solo punto d'ingresso al core per l'interfaccia e per i test.
+Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia importa dal core solo `core/game/game.js` e il caricamento dei dati (`core/data/load.js`); un test lo controlla. Oltre a `createGame`, `game.js` esporta il vocabolario che anche l'interfaccia usa: `LAYERS`, `LEVELING`, `morphology`, l'esito `OK`, le precedenze `PRECEDENCES` e i motivi di chi vorrebbe lavorare ma non ha ciò che serve, `SHORTAGES`.
 
 - `advanceTurn()` gioca il turno ([turn.md](turn.md)) e restituisce il resoconto.
 - Comandi:
@@ -17,8 +17,8 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test.
   | `demolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi |
   | `enqueue(study)` / `dequeue(study)` / `reorder(queue, order)` | coda di ricerca |
   | `setQuantity(recipe, n)` / `reorder(queue, order)` | coda di produzione |
-  | `setPriority(target, value)` | `target` è un edificio, un cantiere o una coda |
-  | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia (arrivi per tipo) |
+  | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
+  | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia (arrivi per tipo); per ora `target` è l'id di un edificio. Spento non lavora e non consuma. Motivo: `unknownBuilding` |
   | `launchShip()` | assembla e lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni |
   | `continueAfterVictory()` | |
 
@@ -48,7 +48,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `seed` è il seme della partita; quello del sito sta nella missione |
+| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `storage` arriva con i salvataggi. `seed` è il seme della partita; quello del sito sta nel file del sito scelto dalla missione. Senza `cargo` vale quello della missione. La partita parte dal turno 0, prima dell'atterraggio |
 | `loadGame(name, { data, storage })` | `Game` oppure `{ reason, data }` | dal menù iniziale, senza una partita aperta |
 | `listSaves(storage)` | elenco di `{ name, turn, mission }` | i 5 slot manuali e il salvataggio automatico |
 | `deleteSave(storage, name)` | `ok` | |
@@ -60,9 +60,28 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `advanceTurn()` | il resoconto del turno |
 | `getState()` | lo stato (congelato nei test) |
 | `getForecast()` | lo stato previsto alla fine del turno |
+| `getForecastReport()` | il resoconto del turno previsto: in `work[id]` il lavoro di ogni edificio e cantiere ([production.md](production.md)) |
+| `getEnergyBalance()` | il bilancio dell'energia del turno previsto: `{ production, demand, reserve, capacity, producers, consumers }` ([production.md](production.md)) |
+| `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`: la produzione comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto |
+| `getMaterialBalance()` | il bilancio dei materiali del turno previsto, una riga per materiale ([colony.md](colony.md)) |
+| `getMaintenance()` | la manutenzione del turno previsto: `{ needed, available, coverage, percent, damaging, damage, teams, damaged }`, con in `damaged` gli edifici e i cantieri sotto l'integrità massima alla fine del turno, `{ id, item, integrity, maxIntegrity }` ([production.md](production.md)) |
+| `getSpaces()` | gli spazi alla fine del turno previsto e gli scarti prodotti e smaltiti ([colony.md](colony.md)) |
 | `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
 | `getLastReport()` | il resoconto dell'ultimo turno |
 | `canPlace(item, tile, layer)` | `ok` oppure `{ reason, data }`: lo stesso `checkPlacement` di `place` ([map.md](map.md)) |
+| `previewPlacement(item, tile, layer)` | le caselle dell'anteprima, ciascuna con il suo problema ([map.md](map.md)) |
+| `getLandingItem()` | prima dell'atterraggio `{ item, layer }`, ciò che si piazza (il Modulo d'Atterraggio); dopo `null` |
+| `getNetwork()` | per ogni edificio con condotti `{ connected, sides }` ([map.md](map.md), "Condotti") |
+| `getAvailableRobots(type)` | quanti robot di quel tipo sono liberi |
+| `getBuildableItems(layer)` | gli edifici del selettore per lo strato, `[{ item, problem }]` ([map.md](map.md)) |
+| `getBuildingAt(tile, layer)` | l'edificio che ha una parte nella casella dello strato, com'è nello stato, o `undefined` |
+| `isRevealed(tile, layer)` | se la casella dello strato è rivelata; in superficie lo sono tutte |
+| `getBuildingStatus(id)` | lo stato dell'edificio nel turno previsto: `construction`, `active`, `stopped`, `idle`, `off` o `disconnected` |
+| `getParts(item, tile, layer)` | le caselle di `item` messo in `tile`, `[{ x, y, layer, top }]` |
+| `getDeployments(item, tile)` | gli edifici che `item` dispiega se sta in `tile`, `[{ building, tile }]` |
+| `isRobot(item)` | se `item` è un robot di cantiere e non un edificio |
+| `getDetectedResources()` | i giacimenti rilevati dai satelliti, in tutti gli strati: `[{ type, layer, x, y }]` ([map.md](map.md)) |
+| `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(name)` | `ok` oppure `{ reason, data }` |
 | `restart()` | un nuovo `Game`: stessa missione, carico e seme del sito, nuovo seme della partita |

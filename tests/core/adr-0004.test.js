@@ -38,3 +38,23 @@ test("il core non usa window, document né localStorage (ADR 0004)", () =>
 	}
 	assert.deepEqual(offenders, []);
 });
+
+/** I moduli del core che l'interfaccia può importare: la Partita e il caricamento dei dati (docs/core/game.md). */
+const CORE_ENTRIES = ["core/game/game.js", "core/data/load.js"];
+
+test("l'interfaccia entra nel core solo dalla Partita e dal caricamento dei dati", () =>
+{
+	const offenders = [];
+	for(const file of jsFiles(join(ROOT, "ui")))
+	{
+		for(const [, path] of readFileSync(file, "utf-8").matchAll(/from\s+"([^"]+)"/g))
+		{
+			const target = relative(ROOT, join(file, "..", path)).replaceAll("\\", "/");
+			if(target.startsWith("core/") && !CORE_ENTRIES.includes(target))
+			{
+				offenders.push(`${relative(ROOT, file).replaceAll("\\", "/")}: ${target}`);
+			}
+		}
+	}
+	assert.deepEqual(offenders, []);
+});

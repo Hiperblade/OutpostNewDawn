@@ -1,0 +1,294 @@
+/**
+ * La vista della partita (docs/ui/ui.md, "Viste"): i dati pronti da mostrare, ricavati solo
+ * da ciò che la Partita fa leggere. Le viste ricevono questo e nient'altro.
+ */
+
+import { OK, LEVELING, morphology } from "../../core/game/game.js";
+import { LAYERS, stepLayer } from "../shared/layers.js";
+import { buildingImage, robotImage, resourceImage, terrainImage } from "../shared/images.js";
+import { TOOLS, toolsForLayer } from "../shared/tools.js";
+
+/**
+ * Le immagini di un edificio, una per parte nello strato `shown`.
+ * @param {{ building: string, x: number, y: number, layer: string, construction?: object | null }} placed
+ *   l'edificio com'è nello stato, o come sarebbe piazzato: un cantiere ha l'immagine del cantiere sulla parte di sopra
+ * @param {string} [sides] i lati collegati: un condotto ha l'immagine della sua forma
+ */
+function spritesOf(game, data, placed, shown, sides = "")
+{
+	const { placement, construction } = data.buildings[placed.building];
+	return game.getParts(placed.building, placed, placed.layer)
+		.map((part, index) => ({ part, image: placed.construction && part.top ? construction.image : placement.parts[index].image }))
+		.filter(({ part }) => part.layer === shown)
+		.map(({ part, image }) => ({ x: part.x, y: part.y, image: buildingImage(image, sides) }));
+}
+
+/**
+ * Dove porta un clic su un passaggio fra strati (`verticalPassage`) visto nello strato `shown`: dalla parte
+ * di sopra si scende, da quella di sotto si sale. Per gli altri edifici niente.
+ */
+function passageOf(data, building, shown)
+{
+	if(!data.buildings[building.building].verticalPassage)
+	{
+		return {};
+	}
+	return { passage: building.layer === shown ? stepLayer(shown, 1) : building.layer };
+}
+
+/** Le caselle da `from` a `to` lungo l'asse dove il trascinamento è più lungo. */
+function lineTiles(from, to)
+{
+	const horizontal = Math.abs(to.x - from.x) >= Math.abs(to.y - from.y);
+	const length = horizontal ? to.x - from.x : to.y - from.y;
+	const step = Math.sign(length);
+	return Array.from({ length: Math.abs(length) + 1 }, (_, i) =>
+		(horizontal ? { x: from.x + i * step, y: from.y } : { x: from.x, y: from.y + i * step }));
+}
+
+/** L'anteprima di un piazzamento in una casella: caselle verdi o rosse, immagini e il motivo. */
+function previewAt(game, data, { item, layer }, tile)
+{
+	const result = game.canPlace(item, tile, layer);
+	const tiles = game.previewPlacement(item, tile, layer).map((part) => ({ x: part.x, y: part.y, ok: !part.problem }));
+	const problem = result === OK ? null : result;
+	if(game.isRobot(item))
+	{
+		return { tiles, problem, sprites: [{ ...tile, image: robotImage(item) }] };
+	}
+	const placed = [
+		{ building: item, ...tile, layer },
+		...game.getDeployments(item, tile).map((deployment) => ({ building: deployment.building, ...deployment.tile, layer }))
+	];
+	return { tiles, problem, sprites: placed.flatMap((each) => spritesOf(game, data, each, layer)) };
+}
+
+/** L'anteprima di una linea di condotti: una casella per elemento, il primo motivo. */
+function previewLine(game, data, placement, from, to)
+{
+	const previews = lineTiles(from, to).map((tile) => previewAt(game, data, placement, tile));
+	return {
+		tiles: previews.flatMap((preview) => preview.tiles),
+		problem: previews.find((preview) => preview.problem)?.problem ?? null,
+		sprites: previews.flatMap((preview) => preview.sprites)
+	};
+}
+
+/**
+ * Che cosa si sta piazzando: prima dell'atterraggio il Modulo, poi lo strumento o l'edificio scelto, se lavora
+ * nello strato che si guarda. Il Modulo si piazza nel suo strato: l'anteprima si vede solo lì.
+ */
+function placementOf(game, data, { hover, tool, lineStart }, chosenBuilding, layer)
+{
+	const landing = game.getLandingItem();
+	const item = TOOLS[tool]?.items[layer];
+	let placement = null;
+	if(landing)
+	{
+		placement = { ...landing, mode: "single" };
+	}
+	else if(chosenBuilding)
+	{
+		placement = { item: chosenBuilding, layer, mode: "single" };
+	}
+	else if(item)
+	{
+		placement = { item, layer, mode: TOOLS[tool].mode };
+	}
+	if(!placement || placement.layer !== layer)
+	{
+		return null;
+	}
+	let preview = null;
+	if(placement.mode === "line" && lineStart && hover)
+	{
+		preview = previewLine(game, data, placement, lineStart, hover);
+	}
+	else if(hover)
+	{
+		preview = previewAt(game, data, placement, hover);
+	}
+	return { ...placement, preview };
+}
+
+/** Gli edifici del selettore per lo strato: { item, category, image, problem }; prima dell'atterraggio col motivo `notLanded`. */
+function buildablesOf(game, data, layer)
+{
+	return game.getBuildableItems(layer).map(({ item, problem }) => ({
+		item,
+		category: data.buildings[item].category,
+		image: buildingImage(data.buildings[item].placement.parts[0].image),
+		problem
+	}));
+}
+
+/**
+ * Il lavoro previsto di un edificio, per il pannello: rendimento, motivi, e per ogni materiale prodotto e consumato
+ * la quantità del turno accanto a quella piena.
+ */
+function workOf(game, building, work)
+{
+	const full = game.getFullNeeds(building.id);
+	const rows = (fullAmounts, done) => Object.entries(fullAmounts)
+		.map(([material, amount]) => ({ material, amount: done[material] ?? 0, full: amount }));
+	return {
+		efficiency: work.efficiency,
+		production: rows(full.production, work.production),
+		consumption: rows(full.consumption, work.consumption),
+		reasons: work.reasons
+	};
+}
+
+/**
+ * La copertura della manutenzione del turno previsto (docs/ui/ui.md), con il livello per il colore: "ok" se è piena,
+ * "danger" se gli edifici si danneggiano, altrimenti "warning".
+ */
+function coverageOf({ coverage, damaging, percent, available, needed })
+{
+	const level = coverage >= 1 ? "ok" : (damaging ? "danger" : "warning");
+	return { percent, level, available, needed };
+}
+
+/**
+ * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
+ * Materiali e Spazi.
+ * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
+ * - `maintenance`: la copertura, le squadre d'emergenza e gli edifici danneggiati, con l'integrità massima;
+ * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
+ * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
+ */
+function reportOf(game)
+{
+	const { work } = game.getForecastReport();
+	const completed = game.getState().buildings.filter((building) => !building.construction && work[building.id]);
+
+	const reasons = [];
+	const stoppedBuildings = completed.filter((building) => work[building.id].efficiency < 1);
+	for(const building of stoppedBuildings)
+	{
+		for(const { reason, material } of work[building.id].reasons)
+		{
+			let group = reasons.find((each) => each.reason === reason && each.material === material);
+			if(!group)
+			{
+				group = { reason, ...(material ? { material } : {}), buildings: [] };
+				reasons.push(group);
+			}
+			group.buildings.push({ id: building.id, item: building.building, efficiency: work[building.id].efficiency });
+		}
+	}
+	const maintenance = game.getMaintenance();
+	return {
+		energy: game.getEnergyBalance(),
+		stopped: { count: stoppedBuildings.length, reasons },
+		maintenance: {
+			...coverageOf(maintenance),
+			teams: maintenance.teams,
+			damaged: maintenance.damaged
+		},
+		materials: game.getMaterialBalance(),
+		spaces: game.getSpaces()
+	};
+}
+
+/**
+ * Il pannello della casella selezionata: l'edificio che c'è, oppure la casella stessa.
+ * Di una casella nascosta si dice solo che lo è; la risorsa si vede se è visibile anche sulla mappa.
+ */
+function panelOf(game, data, tile, layer, resources)
+{
+	const building = game.getBuildingAt(tile, layer);
+	if(building)
+	{
+		const { placement, construction } = data.buildings[building.building];
+		return {
+			kind: "building",
+			id: building.id,
+			item: building.building,
+			// Un cantiere ha l'immagine del cantiere in ogni strato; un edificio quella della sua prima parte.
+			image: buildingImage(building.construction ? construction.image : placement.parts[0].image),
+			status: game.getBuildingStatus(building.id),
+			progress: building.construction ? { points: building.construction.points, work: construction.work } : null,
+			integrity: building.integrity,
+			maxIntegrity: data.rules.maintenance.maxIntegrity,
+			precedence: building.precedence,
+			// Un cantiere non si spegne e non ha rendimento.
+			on: building.construction ? null : building.on,
+			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id])
+		};
+	}
+	if(!game.isRevealed(tile, layer))
+	{
+		return { kind: "tile", hidden: true };
+	}
+	const { size, layers } = game.getState().site;
+	const leveling = layers[layer][tile.x + tile.y * size.x];
+	const resource = resources.find((each) => each.x === tile.x && each.y === tile.y);
+	return { kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null };
+}
+
+/**
+ * @param {object} game la Partita
+ * @param {object} data i dati caricati
+ * @param {{ layer?: string, hover?: object, tool?: string, building?: string, lineStart?: object,
+ *   selected?: object }} [pointer] lo strato che si guarda (la superficie se manca), la casella sotto il puntatore,
+ *   lo strumento scelto (una chiave di TOOLS) o l'edificio scelto nel selettore, mentre si traccia una linea
+ *   la casella dove è cominciata, la casella selezionata per il pannello
+ */
+export function buildGameView(game, data, pointer = {})
+{
+	const state = game.getState();
+	const layer = pointer.layer ?? LAYERS[0];
+	const planet = data.planets.planets.find((candidate) => candidate.id === state.site.planet);
+	const network = game.getNetwork();
+	const landed = !game.getLandingItem();
+	const enabledTools = landed ? toolsForLayer(layer) : [];
+	const buildables = buildablesOf(game, data, layer);
+	const chosenBuilding = buildables.some((entry) => entry.item === pointer.building) ? pointer.building : null;
+	// In superficie, finché non c'è la minimappa, i giacimenti rilevati; sotto, le risorse delle caselle rivelate.
+	const resources = (layer === LAYERS[0] ? game.getDetectedResources() : game.getRevealedResources())
+		.filter((resource) => resource.layer === layer);
+	return {
+		turn: state.turn,
+		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
+		map: {
+			terrain: planet.type,
+			layer,
+			size: state.site.size,
+			cells: state.site.layers[layer],
+			// L'immagine del terreno per ogni valore di spianatura delle caselle.
+			terrainImages: Array.from({ length: LEVELING.inaccessible + 1 }, (_, leveling) => terrainImage(planet.type, layer, leveling)),
+			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
+			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
+		},
+		resources: resources
+			.filter((resource) => data.resources[resource.type].image)
+			.map((resource) => ({ x: resource.x, y: resource.y, image: resourceImage(data.resources[resource.type].image) })),
+		buildings: state.buildings.flatMap((building) =>
+		{
+			const link = network[building.id];
+			return spritesOf(game, data, building, layer, link?.sides)
+				.map((sprite) => ({
+					id: building.id,
+					...sprite,
+					site: Boolean(building.construction),
+					disconnected: link ? !link.connected : false,
+					...passageOf(data, building, layer)
+				}));
+		}),
+		robots: state.robots
+			.filter((robot) => robot.layer === layer)
+			.map((robot) => ({ x: robot.x, y: robot.y, image: robotImage(robot.type) })),
+		tool: enabledTools.includes(pointer.tool) ? pointer.tool : null,
+		enabledTools,
+		buildables,
+		building: chosenBuilding,
+		pickerOpen: Boolean(pointer.pickerOpen),
+		placement: placementOf(game, data, pointer, chosenBuilding, layer),
+		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
+		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
+		report: pointer.reportOpen ? reportOf(game) : null,
+		focus: pointer.focus ?? null,
+		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
+	};
+}

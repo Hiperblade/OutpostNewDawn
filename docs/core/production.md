@@ -20,7 +20,8 @@ Ciò che un edificio produce è subito disponibile per chi viene dopo.
 
 ## Cantieri
 
-- Al massimo 4 punti a turno ciascuno, dalla manodopera (prima i robot, poi i coloni).
+- Al massimo 4 punti a turno ciascuno (`rules.constructionPointsPerTurn`), dalla manodopera (prima i robot, poi i coloni). Un RoboWorker dà la manodopera di `population.work.roboWorker`. Per ora la manodopera viene solo dai RoboWorker; i coloni arrivano con il ticket della popolazione.
+- I cantieri lavorano in ordine di priorità dei dati. Un cantiere senza i materiali del turno resta fermo (fatto `constructionStalled`) e la manodopera passa al successivo.
 - Il costo per turno di cantiere è indicato per 4 punti e si paga in proporzione ai punti ricevuti; gli arrotondamenti si compensano, quindi il totale pagato è sempre quello indicato.
 
 ## Code di produzione e di ricerca
@@ -30,18 +31,34 @@ Ciò che un edificio produce è subito disponibile per chi viene dopo.
 - Una produzione finita che non trova posto resta in coda, ferma, e il resoconto lo segnala.
 - La coda di produzione è la lista di **tutte** le ricette sbloccate, in un ordine scelto dal giocatore, ciascuna con la quantità da produrre. Una ricetta con quantità 0 resta nella lista ma non lavora; una nuova ricetta sbloccata entra in fondo. Finito un pezzo, la quantità cala di uno e, se ne restano, il successivo riparte da zero punti.
 
+## Smaltimento
+
+Il Trattamento scarti toglie dalle scorte fino al suo `disposal` a turno, moltiplicato per il rendimento (in su, mai oltre ciò che c'è). Gli scarti non gli servono per lavorare: senza scarti non è fermo. Ciò che smaltisce compare nel suo consumo del resoconto. Nell'ordine del passaggio chi smaltisce viene dopo chi produce gli scarti, come un consumatore. Gli scarti radioattivi non hanno smaltimento: restano nelle Aree di Stoccaggio.
+
+## Arrotondamenti
+
+Il rendimento è una frazione da 0 a 1. Il consumo si arrotonda in su, ma mai oltre il disponibile; produzione e scarti si arrotondano in giù. Le quantità restano intere e niente si crea dal nulla.
+
 ## Chi non lavora
 
-- **Scollegato** (fuori dalle reti con un Headquarter): non lavora, non avanza, si danneggia.
-- **A riposo**: ciò che produce non serve né agli edifici accesi e collegati né agli elementi delle code. Non consuma energia né personale, ma la sua capacità conta.
+- **Scollegato** (fuori dalle reti con un Headquarter): non lavora, non avanza, si danneggia. Un cantiere scollegato non riceve punti e non paga.
+- **A riposo**: un laboratorio o un'industria, cioè un edificio che produce solo materiali delle categorie `research` e `production`, quando ciò che produce non serve né agli altri richiedenti che lavorano (accesi, collegati e non a riposo) né agli elementi delle code. Non consuma energia né personale, ma la sua capacità conta.
+- **Spento**: il giocatore lo spegne con l'interruttore; non lavora e non consuma. Un cantiere non si spegne.
 - Un Impianto a Microonde occupa un satellite solo se lavora davvero.
 
 Il resoconto del turno registra, per ogni edificio, **tutti** i motivi per cui non ha lavorato o ha lavorato meno; quale mostrare per primo lo decide l'interfaccia.
 
 ## Manutenzione
 
-- Si paga per edifici e cantieri collegati, non per le risorse.
-- Le squadre di emergenza si consumano solo quanto servono.
+Viene dopo il lavoro: conta le riparazioni prodotte nel turno, che sono un flusso.
+
+- Ogni edificio e cantiere collegato della mappa del sito (non quelli della mappa orbitale) chiede `rules.maintenance.repairPerBuilding` riparazioni; le risorse non pagano, gli scollegati nemmeno. La copertura è il disponibile sul necessario, al massimo 1; senza edifici è piena.
+- Con la copertura piena ogni edificio e cantiere collegato recupera `repairAmount` di integrità, fino a `maxIntegrity`.
+- Fra `damageBelowCoverage` e la copertura piena non succede niente.
+- Sotto `damageBelowCoverage` ognuno perde lo stesso danno, in proporzione a quanto manca alla soglia: `disconnectedDamage × (1 − copertura / damageBelowCoverage)`, arrotondato. Niente di casuale: la previsione coincide col turno.
+- Ogni squadra di emergenza toglie `emergencyTeamReduction` del danno; si consumano solo quelle che servono ad annullarlo, le altre si perdono a fine turno come ogni flusso.
+- Uno scollegato perde `disconnectedDamage`. Gli edifici indistruttibili non perdono integrità; a 0 un edificio è distrutto.
+- Il Modulo d'Atterraggio produce qualche riparazione: basta alla base finché non c'è il Centro di Comando. Nel turno dell'atterraggio non ripara ancora nessuno.
 
 ## Cosa cambia rispetto a OutpostTLH
 
@@ -62,5 +79,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Note |
 |---|---|
-| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca; registra nel resoconto tutti i motivi di chi non lavora |
-| `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni |
+| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca. Per ogni edificio e cantiere il resoconto ha in `work[id]` `{ efficiency, production, consumption, reasons }`; i motivi sono `disconnected`, `off`, `idle`, `missingStaff`, `missingLabor` e `missingMaterial` con il materiale. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep`. Per ora mancano le code, quindi laboratori e industrie stanno sempre a riposo, e il personale, che vale 0. I satelliti in orbita producono a inizio passo (il raggio del Satellite a Microonde) |
+| `needsOf(data, building)` | ciò che un richiedente consuma, produce e smaltisce a pieno rendimento, `{ consumption, production, disposal }`: per un cantiere il costo per turno; la produzione comprende gli scarti |
+| `energyBalance(state, data, work)` | il bilancio dell'energia (`core/production/energy.js`): prodotta, fabbisogno (la consumata più quella che manca a chi lavora meno solo per l'energia, come il margine di energia del glossario), riserve e capacità dei Condensatori a fine turno, chi produce e chi consuma |
+| `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni (vedi Manutenzione). Il resoconto ha in `maintenance` `{ needed, available, coverage, percent, damaging, damage, teams: { used, available } }`: `percent` è la copertura arrotondata in giù (100 solo se piena), `damaging` se è sotto la soglia, `damage` il danno di ogni edificio collegato; i fatti sono `maintenanceDamage` `{ percent, damage, teams }` e `disconnected` per ogni scollegato |
