@@ -1,10 +1,10 @@
 /**
  * La barra degli strumenti (docs/ui/ui.md, "Barra degli strumenti"). Per ora a sinistra gli strumenti
  * di ui/shared/tools.js e il pulsante Edifici: un clic sceglie lo strumento, un altro clic lo annulla. Sono accesi
- * gli strumenti che lavorano nello strato che si guarda; prima dell'atterraggio nessuno.
+ * gli strumenti che lavorano nello strato che si guarda; prima dell'atterraggio nessuno. A destra il pulsante Report.
  */
 
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, interfaceImage } from "../shared/tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, interfaceImage } from "../shared/tools.js";
 
 /** Un pulsante della barra, con la sua icona sopra il fondo. */
 function toolButton(getText, { icon, text })
@@ -18,7 +18,8 @@ function toolButton(getText, { icon, text })
 
 /**
  * @param {HTMLElement} element
- * @param {{ getText: Function, selectTool: (tool: string | null) => void, togglePicker: () => void }} context
+ * @param {{ getText: Function, selectTool: (tool: string | null) => void, togglePicker: () => void,
+ *   toggleReport: () => void }} context
  */
 export function mount(element, context)
 {
@@ -35,7 +36,12 @@ export function mount(element, context)
 	const buildings = toolButton(context.getText, BUILDINGS_BUTTON);
 	buildings.addEventListener("click", () => context.togglePicker());
 	bar.append(buildings);
-	element.append(bar);
+	const right = document.createElement("div");
+	right.className = "toolbar toolbar-right";
+	const report = toolButton(context.getText, REPORT_BUTTON);
+	report.addEventListener("click", () => context.toggleReport());
+	right.append(report);
+	element.append(bar, right);
 	return {
 		update(view)
 		{
@@ -47,10 +53,12 @@ export function mount(element, context)
 			}
 			buildings.disabled = view.buildables.length === 0;
 			buildings.classList.toggle("pressed", view.pickerOpen || Boolean(view.building));
+			report.classList.toggle("pressed", Boolean(view.report));
 		},
 		unmount()
 		{
 			bar.remove();
+			right.remove();
 		}
 	};
 }

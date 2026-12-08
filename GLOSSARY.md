@@ -513,7 +513,7 @@ Lo spazio dei robot, dei satelliti non ancora lanciati e dei Moduli d'Atterraggi
 _Evitare_: garage, hangar, magazzino robotico
 
 **Flusso**:
-Un materiale che si produce e si consuma nello stesso turno e non si conserva mai: energia, manodopera, unità di controllo, unità di riparazione e simili.
+Un materiale che si produce e si consuma nello stesso turno e non si conserva mai: manodopera, unità di controllo, unità di riparazione e simili. L'energia non è un flusso: si conserva, ma solo nei Condensatori.
 _Evitare_: risorsa temporanea, materiale non accumulabile
 
 **Unità di controllo**:

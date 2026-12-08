@@ -15,6 +15,9 @@ export const TOOLS = {
 /** Il pulsante Edifici, accanto agli strumenti: apre e chiude il selettore degli edifici. */
 export const BUILDINGS_BUTTON = { key: "e", icon: "button_building.gif", text: "toolBuildings" };
 
+/** Il pulsante Report, a destra della barra: apre e chiude la pagina Report. */
+export const REPORT_BUTTON = { key: "F2", icon: "button_report.gif", text: "toolReport" };
+
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);
 

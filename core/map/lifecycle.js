@@ -19,7 +19,10 @@ function addConstruction(state, data, item, tile, layer)
 		y: tile.y,
 		layer,
 		construction: { points: 0 },
-		integrity: data.rules.maintenance.maxIntegrity
+		integrity: data.rules.maintenance.maxIntegrity,
+		// La precedenza scelta dal giocatore e l'interruttore (docs/core/production.md).
+		precedence: "normal",
+		on: true
 	};
 	state.buildings.push(building);
 	return building;

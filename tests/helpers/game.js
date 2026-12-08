@@ -74,3 +74,38 @@ export function clearRow(game, center, length, distance = 20)
 	}
 	throw new Error("nessuna riga sgombra");
 }
+
+/**
+ * I dati per provare il lavoro: gli edifici indicati sono sempre disponibili, sempre collegati, si costruiscono
+ * in un turno e si piazzano senza Ruspa; i moduli di base e i condotti non producono né consumano, per non disturbare i conti.
+ * @param {object} data i dati caricati
+ * @param {Record<string, object>} changes per edificio, i campi di `operation` (e `priority`) da cambiare
+ */
+export function workData(data, changes)
+{
+	const changed = structuredClone(data);
+	for(const item of ["supportModule", "commandCenter", "landingModule", "autoLandingModule", "pipeSurface", "verticalPipeSurface"])
+	{
+		changed.buildings[item].operation = {};
+	}
+	for(const [item, { priority, ...operation }] of Object.entries(changes))
+	{
+		const building = changed.buildings[item];
+		Object.assign(building, { alwaysAvailable: true, ...(priority ? { priority } : {}) });
+		Object.assign(building.operation, operation);
+		Object.assign(building.construction, { work: 1, costPerTurn: {} });
+		building.placement.levelGround = false;
+		delete building.network;
+	}
+	return changed;
+}
+
+/** Una partita atterrata con gli edifici `items` piazzati e completati, uno per casella: i loro id, in ordine. */
+export function workGame({ mission, data, items, cargo = {} })
+{
+	const { game, center } = landedGame({ mission, data, cargo: { roboWorker: 50, ...cargo } });
+	const tiles = clearRow(game, center, items.length);
+	items.forEach((item, i) => assert.equal(game.place(item, tiles[i], "surface"), "ok"));
+	game.advanceTurn();
+	return { game, ids: tiles.map((tile) => buildingAt(game, tile).id) };
+}

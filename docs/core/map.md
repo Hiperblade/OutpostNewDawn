@@ -85,7 +85,9 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 |---|---|
 | `selectBuildings(state, selector)` | gli edifici che rispettano il selettore |
 | `partsOf(data, item, tile, layer)` | le caselle occupate dalle parti, `[{ x, y, layer, top }]`; `layer` è lo strato della parte più alta |
-| `buildingStatus(state, data, building)` | `construction`, `active`, `stopped`, `idle` o `disconnected`; per ora solo `construction`, `active` e `disconnected` (`core/buildings/status.js`) |
+| `buildingStatus(building, work)` | `construction`, `active`, `stopped`, `idle`, `off` o `disconnected`, dal lavoro previsto dell'edificio (`work[id]` del resoconto, [production.md](production.md)); `core/buildings/status.js` |
+| `checkPrecedence(state, id, value)` / `setPrecedence(state, id, value)` | la precedenza di un edificio o di un cantiere: il controllo (`ok` oppure i motivi `invalidPrecedence`, `unknownBuilding`) e il cambiamento; `core/buildings/controls.js` |
+| `checkSwitch(state, id)` / `setSwitch(state, id, on)` | l'interruttore di un edificio: il controllo (`ok` oppure `unknownBuilding`) e il cambiamento; `core/buildings/controls.js` |
 | `capacityOf(data, building)` | la capacità per spazio o per materiale |
 | `damageBuilding(state, data, building, amount, addFact)` | se l'edificio è stato distrutto: a integrità 0 sparisce, tutte le parti insieme, con il fatto `buildingDestroyed`; un edificio indistruttibile non si danneggia |
 

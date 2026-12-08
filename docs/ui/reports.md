@@ -2,6 +2,8 @@
 
 Una sola pagina, con le sezioni una sotto l'altra in ordine fisso (vedi [ui.md](ui.md)). Ogni sezione è una fascia ad altezza fissa con immagine, nome, breve descrizione e riepilogo. Si espande in verticale per mostrare i dettagli. Prima stesura.
 
+Per ora ci sono le sezioni Edifici fermi ed Energia, dal turno previsto: si apre col pulsante Report della barra (tasto F2) e si chiude con lo stesso pulsante, con Esc o col tasto destro. Edifici fermi elenca gli edifici completati con rendimento sotto 1, uno sotto ogni loro motivo.
+
 ## Regole
 
 - Ogni fascia chiusa risponde a una sola domanda: "va tutto bene qui?". I totali si leggono senza espandere né scorrere.

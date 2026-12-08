@@ -1,16 +1,30 @@
 /**
- * Lo stato degli edifici piazzati (docs/core/map.md, "core/buildings"). Per ora cantiere, attivo o scollegato:
- * fermo, a riposo e spento arrivano con lavoro ed energia.
+ * Lo stato degli edifici piazzati (docs/core/map.md, "core/buildings"): cantiere, attivo, fermo, a riposo,
+ * spento o scollegato. Gli ultimi quattro vengono dal lavoro previsto per il turno.
  */
 
-import { networkOf } from "../map/network.js";
-
-/** @returns {"construction" | "active" | "disconnected"} */
-export function buildingStatus(state, data, building)
+/**
+ * @param {{ efficiency: number, reasons: { reason: string }[] } | undefined} work il lavoro previsto dell'edificio
+ * @returns {"construction" | "active" | "stopped" | "idle" | "off" | "disconnected"}
+ */
+export function buildingStatus(building, work)
 {
-	if(networkOf(state, data)[building.id]?.connected === false)
+	const reasons = (work?.reasons ?? []).map((each) => each.reason);
+	if(reasons.includes("disconnected"))
 	{
 		return "disconnected";
 	}
-	return building.construction ? "construction" : "active";
+	if(building.construction)
+	{
+		return "construction";
+	}
+	if(reasons.includes("off"))
+	{
+		return "off";
+	}
+	if(reasons.includes("idle"))
+	{
+		return "idle";
+	}
+	return work?.efficiency === 0 ? "stopped" : "active";
 }

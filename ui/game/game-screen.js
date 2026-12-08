@@ -6,18 +6,19 @@
  */
 
 import { buildGameView } from "./game-view.js";
-import { intentForKey, toolForKey, layerForKey, isPickerKey, CANCEL_KEY } from "./keys.js";
-import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand } from "./pointer.js";
+import { intentForKey, toolForKey, layerForKey, isPickerKey, isReportKey, CANCEL_KEY } from "./keys.js";
+import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withReportToggled, withFocus } from "./pointer.js";
 import * as mapView from "../isometric/map-view.js";
 import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
 import * as toolbar from "./toolbar.js";
 import * as buildingPicker from "./building-picker.js";
 import * as buildingPanel from "./building-panel.js";
+import * as reportPage from "../reports/report-page.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
-export const COMMANDS = ["advanceTurn", "place"];
+export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff"];
 
 /**
  * @param {HTMLElement} element
@@ -58,11 +59,15 @@ export function mount(element, { game, data, images })
 	const cancel = () => change(cancelled(pointer));
 	const selectLayer = (layer) => change(withLayer(pointer, layer, data));
 	const setLineStart = (tile) => change({ ...pointer, lineStart: tile });
+	const toggleReport = () => change(withReportToggled(pointer));
+	const focusBuilding = (id) => change(withFocus(pointer, game.getState().buildings.find((building) => building.id === id)));
 
 	const context = {
-		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel
+		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel,
+		toggleReport, focusBuilding
 	};
-	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar].map((view) => view.mount(screen, context));
+	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, reportPage]
+		.map((view) => view.mount(screen, context));
 
 	function refresh()
 	{
@@ -75,6 +80,12 @@ export function mount(element, { game, data, images })
 		if(event.key === CANCEL_KEY)
 		{
 			cancel();
+			return;
+		}
+		if(isReportKey(event.key))
+		{
+			event.preventDefault();
+			toggleReport();
 			return;
 		}
 		if(isPickerKey(event.key))

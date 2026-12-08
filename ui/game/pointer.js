@@ -7,7 +7,9 @@
  * - `tool` / `building`: lo strumento della barra o l'edificio scelto nel selettore, mai tutti e due;
  * - `lineStart`: mentre si traccia una linea di condotti, la casella dove è cominciata;
  * - `pickerOpen`: se il selettore degli edifici è aperto;
- * - `selected`: la casella selezionata per il pannello, o null.
+ * - `selected`: la casella selezionata per il pannello, o null;
+ * - `reportOpen`: se la pagina Report è aperta;
+ * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta.
  */
 
 import { LAYERS } from "../shared/layers.js";
@@ -15,7 +17,7 @@ import { OK } from "../../core/game/game.js";
 
 export function createPointer()
 {
-	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null };
+	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, reportOpen: false, focus: null };
 }
 
 /** Sceglie uno strumento, o lo annulla con null: l'edificio scelto si annulla. */
@@ -25,6 +27,28 @@ export const withTool = (pointer, tool) => ({ ...pointer, tool, building: null, 
 export const withBuilding = (pointer, building) => ({ ...pointer, building, tool: null, lineStart: null, pickerOpen: false });
 
 export const withPickerToggled = (pointer) => ({ ...pointer, pickerOpen: !pointer.pickerOpen });
+
+export const withReportToggled = (pointer) => ({ ...pointer, reportOpen: !pointer.reportOpen });
+
+/**
+ * Un clic su un edificio del Report: il Report si chiude, la mappa va nello strato dell'edificio e si centra su di lui,
+ * che resta selezionato per il pannello. Il piazzamento in corso si annulla.
+ * @param {{ x: number, y: number, layer: string }} building
+ */
+export function withFocus(pointer, { x, y, layer })
+{
+	return {
+		...pointer,
+		reportOpen: false,
+		pickerOpen: false,
+		tool: null,
+		building: null,
+		lineStart: null,
+		layer,
+		selected: { x, y },
+		focus: { x, y, serial: (pointer.focus?.serial ?? 0) + 1 }
+	};
+}
 
 /**
  * Cambia lo strato che si guarda; la telecamera resta dov'è e lo strumento scelto pure.
@@ -36,9 +60,16 @@ export function withLayer(pointer, layer, data)
 	return { ...pointer, layer, building, lineStart: null };
 }
 
-/** Esc e il tasto destro: annullano il piazzamento; se non c'è, chiudono il selettore; se è chiuso, il pannello. */
+/**
+ * Esc e il tasto destro: chiudono il Report; se è chiuso annullano il piazzamento; se non c'è, chiudono il selettore;
+ * se è chiuso, il pannello.
+ */
 export function cancelled(pointer)
 {
+	if(pointer.reportOpen)
+	{
+		return { ...pointer, reportOpen: false };
+	}
 	if(pointer.tool || pointer.building || pointer.lineStart)
 	{
 		return { ...pointer, tool: null, building: null, lineStart: null };

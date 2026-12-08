@@ -234,3 +234,165 @@ html, body, #app
 	filter: grayscale(1) brightness(0.5);
 	cursor: not-allowed;
 }
+
+/* La barra degli strumenti di destra: il pulsante Report. */
+.toolbar-right
+{
+	left: auto;
+	right: 0;
+	border-right: none;
+	border-left: 1px solid rgb(119, 207, 60);
+}
+
+/* I controlli del pannello dell'edificio: precedenza e interruttore. */
+.building-panel-controls
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 4px;
+	margin-top: 6px;
+}
+
+.building-panel-controls button,
+.report-building,
+.report-close
+{
+	padding: 2px 6px;
+	color: inherit;
+	font: inherit;
+	background: rgba(0, 0, 0, 0.6);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+
+.building-panel-controls button.pressed
+{
+	background: rgb(60, 110, 30);
+}
+
+.building-panel-switch
+{
+	margin-left: auto;
+}
+
+/* La pagina Report, sopra la mappa (docs/ui/reports.md). */
+.report-page
+{
+	position: absolute;
+	top: 34px;
+	left: 50%;
+	bottom: 50px;
+	width: min(640px, 90%);
+	transform: translateX(-50%);
+	overflow-y: auto;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.9);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+}
+
+.report-header
+{
+	display: flex;
+	justify-content: space-between;
+	align-items: center;
+	margin-bottom: 8px;
+	font-size: 18px;
+	font-weight: bold;
+}
+
+.report-section
+{
+	margin-bottom: 6px;
+	border: 1px solid rgb(70, 120, 40);
+}
+
+.report-section.danger
+{
+	border-color: rgb(220, 50, 40);
+}
+
+.report-band
+{
+	padding: 6px;
+	cursor: pointer;
+}
+
+.report-name
+{
+	font-weight: bold;
+}
+
+.report-description
+{
+	font-size: 12px;
+	opacity: 0.7;
+}
+
+.report-summary
+{
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 8px;
+	margin-top: 4px;
+}
+
+.report-chip
+{
+	padding: 0 6px;
+	border: 1px solid rgb(119, 207, 60);
+	border-radius: 8px;
+	font-size: 12px;
+}
+
+.report-details
+{
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 2px;
+	padding: 0 6px 6px;
+}
+
+.report-subtitle
+{
+	margin-top: 4px;
+	font-weight: bold;
+}
+
+.report-building
+{
+	border-color: transparent;
+	text-align: left;
+}
+
+.report-building:hover
+{
+	border-color: rgb(119, 207, 60);
+}
+
+/* La barra di bilancio: produzione in grigio chiaro, la differenza in verde se avanza, in rosso se manca. */
+.balance-bar
+{
+	display: flex;
+	width: 200px;
+	height: 12px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.balance-covered
+{
+	background: rgb(200, 200, 200);
+}
+
+.balance-surplus
+{
+	background: rgb(80, 190, 60);
+}
+
+.balance-shortage
+{
+	background: rgb(220, 50, 40);
+}

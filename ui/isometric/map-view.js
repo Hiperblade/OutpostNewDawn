@@ -7,7 +7,8 @@
  * quale casella è sotto il puntatore; un clic senza trascinare piazza ciò che è in anteprima. Con il Condotto
  * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla.
  * Senza niente da piazzare, un clic seleziona la casella per il pannello; su un condotto verticale porta anche
- * allo strato dove conduce.
+ * allo strato dove conduce. Quando la vista chiede di centrare una casella (`focus`, per esempio da un clic nel
+ * Report) la telecamera va lì.
  */
 
 import { toTile, zoomAt, centerOn } from "./coordinates.js";
@@ -39,6 +40,8 @@ export function mount(element, context)
 	/** Mentre si traccia una linea di condotti. */
 	let tracing = false;
 	let frame = 0;
+	/** L'ultima richiesta di centrare già eseguita. */
+	let focusSerial = 0;
 
 	const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 
@@ -195,6 +198,11 @@ export function mount(element, context)
 				// La prima volta: al centro della zona migliore, altrimenti al centro del sito.
 				const target = view.landingZones[0] ?? { x: view.map.size.x / 2, y: view.map.size.y / 2 };
 				camera = centerOn(target, viewport(), 0.5);
+			}
+			if(view.focus && view.focus.serial !== focusSerial)
+			{
+				focusSerial = view.focus.serial;
+				camera = centerOn(view.focus, viewport(), camera.zoom);
 			}
 			redraw();
 		},

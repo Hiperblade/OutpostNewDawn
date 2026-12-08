@@ -47,12 +47,16 @@ test("il pannello di un edificio mostra immagine, nome, stato, avanzamento del c
 	const site = buildGameView(game, data, { selected: commandCenter }).panel;
 	assert.deepEqual(site, {
 		kind: "building",
+		id: game.getBuildingAt(commandCenter, "surface").id,
 		item: "commandCenter",
 		image: "images/buildings/site_surface.gif",
 		status: "construction",
 		progress: { points: 0, work: data.buildings.commandCenter.construction.work },
 		integrity: 1000,
-		maxIntegrity: 1000
+		maxIntegrity: 1000,
+		precedence: "normal",
+		on: null,
+		work: null
 	});
 	const module = buildGameView(game, data, { selected: center }).panel;
 	assert.equal(module.status, "active");

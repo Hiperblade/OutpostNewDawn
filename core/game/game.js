@@ -9,6 +9,9 @@ import { generateSite } from "../map/site-generator.js";
 import { landingZones } from "../map/landing-zones.js";
 import { checkPlacement, previewPlacement, landingItem, partsOf, deploymentsOf, buildableItems, buildingAt, OK } from "../map/placement.js";
 import { buildingStatus } from "../buildings/status.js";
+import { energyBalance } from "../production/energy.js";
+import { needsOf } from "../production/work.js";
+import { checkPrecedence, setPrecedence, checkSwitch, setSwitch } from "../buildings/controls.js";
 import { placeItem } from "../map/lifecycle.js";
 import { networkOf } from "../map/network.js";
 import { detectedResources, revealedResources, isRevealed } from "../map/reveal.js";
@@ -19,6 +22,8 @@ import { runTurn, forecast } from "../turn/turn.js";
 /** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
 export { LAYERS, LEVELING, morphology } from "../map/site-generator.js";
 export { OK } from "../map/placement.js";
+/** Le precedenze, dalla più alta, e i motivi di chi vorrebbe lavorare ma non ha ciò che serve. */
+export { PRECEDENCES, SHORTAGES } from "../production/work.js";
 
 /** Chi controlla, mostra e piazza: gli edifici o i robot di cantiere. */
 const BUILDING_PLACER = { check: checkPlacement, preview: previewPlacement, place: placeItem };
@@ -107,12 +112,31 @@ class Game
 	/** Lo stato previsto alla fine del turno; si ricalcola dopo ogni cambiamento. */
 	getForecast()
 	{
-		if(!this.#forecast)
-		{
-			const random = randomOf(this.#state);
-			this.#forecast = deepFreeze(forecast(this.#state, this.#context(random)));
-		}
-		return this.#forecast;
+		return this.#forecastTurn().state;
+	}
+
+	/** Il resoconto del turno previsto: in `work` il lavoro di ogni edificio e cantiere. */
+	getForecastReport()
+	{
+		return this.#forecastTurn().report;
+	}
+
+	/** La precedenza di un edificio o di un cantiere: "high", "normal" o "low". "ok" oppure { reason, data }. */
+	setPrecedence(id, value)
+	{
+		return this.#command(checkPrecedence(this.#state, id, value), (state) => setPrecedence(state, id, value));
+	}
+
+	/** Accende un edificio. "ok" oppure { reason, data }. */
+	turnOn(id)
+	{
+		return this.#command(checkSwitch(this.#state, id), (state) => setSwitch(state, id, true));
+	}
+
+	/** Spegne un edificio: non lavora e non consuma. "ok" oppure { reason, data }. */
+	turnOff(id)
+	{
+		return this.#command(checkSwitch(this.#state, id), (state) => setSwitch(state, id, false));
 	}
 
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
@@ -130,12 +154,8 @@ class Game
 	/** Piazza un edificio: apre il cantiere. "ok" oppure { reason, data }, e allora lo stato non cambia. */
 	place(item, tile, layer)
 	{
-		const result = this.canPlace(item, tile, layer);
-		if(result === OK)
-		{
-			this.#change((state) => this.#placer(item).place(state, this.#data, item, { x: tile.x, y: tile.y }, layer));
-		}
-		return result;
+		return this.#command(this.canPlace(item, tile, layer),
+			(state) => this.#placer(item).place(state, this.#data, item, { x: tile.x, y: tile.y }, layer));
 	}
 
 	getLastReport()
@@ -185,10 +205,23 @@ class Game
 		return isRevealed(this.#state, tile.x, tile.y, layer);
 	}
 
-	/** Lo stato dell'edificio con quell'id: "construction", "active" o "disconnected". */
+	/** Lo stato dell'edificio con quell'id nel turno previsto: "construction", "active", "stopped", "idle", "off" o "disconnected". */
 	getBuildingStatus(id)
 	{
-		return buildingStatus(this.#state, this.#data, this.#state.buildings.find((building) => building.id === id));
+		return buildingStatus(this.#state.buildings.find((building) => building.id === id), this.getForecastReport().work?.[id]);
+	}
+
+	/** Il bilancio dell'energia del turno previsto: prodotta, fabbisogno, riserve e capacità a fine turno, chi produce e chi consuma. */
+	getEnergyBalance()
+	{
+		const { state, report } = this.#forecastTurn();
+		return energyBalance(state, this.#data, report.work);
+	}
+
+	/** Ciò che l'edificio con quell'id consuma e produce a pieno rendimento: { consumption, production }, scarti compresi. */
+	getFullNeeds(id)
+	{
+		return needsOf(this.#data, this.#state.buildings.find((building) => building.id === id));
 	}
 
 	/** Quanti robot di quel tipo sono liberi. */
@@ -224,6 +257,27 @@ class Game
 	#placer(item)
 	{
 		return isRobot(this.#data, item) ? ROBOT_PLACER : BUILDING_PLACER;
+	}
+
+	/** Esegue un comando se il controllo è "ok"; restituisce l'esito del controllo. */
+	#command(result, apply)
+	{
+		if(result === OK)
+		{
+			this.#change(apply);
+		}
+		return result;
+	}
+
+	/** Il turno previsto, { state, report }, calcolato una volta per stato. */
+	#forecastTurn()
+	{
+		if(!this.#forecast)
+		{
+			const random = randomOf(this.#state);
+			this.#forecast = deepFreeze(forecast(this.#state, this.#context(random)));
+		}
+		return this.#forecast;
 	}
 
 	/** Cambia lo stato su una copia, poi la congela; la previsione va ricalcolata. */

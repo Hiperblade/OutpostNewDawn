@@ -47,6 +47,6 @@ Ogni passo è `nameStep(state, context)` e lo esporta il modulo che lo possiede;
 | Funzione | Restituisce |
 |---|---|
 | `runTurn(state, context)` | il resoconto; esegue i passi e la chiusura |
-| `forecast(state, context)` | lo stato previsto, su una copia di stato e generatore |
-| `closeTurn(state)` | i materiali persi; conserva l'eccedenza fino alla capacità (`settleStock`, [colony.md](colony.md)) e fa avanzare il turno |
+| `forecast(state, context)` | `{ state, report }`: lo stato previsto e il resoconto del turno previsto, su una copia di stato e generatore |
+| `closeTurn(state, context)` | conserva l'eccedenza fino alla capacità (`settleStock`, [colony.md](colony.md)), registra l'energia persa (fatto `energyLost`) e fa avanzare il turno |
 | `warningsStep(state, context)` | aggiunge gli avvisi al resoconto |

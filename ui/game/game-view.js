@@ -123,6 +123,51 @@ function buildablesOf(game, data, layer)
 }
 
 /**
+ * Il lavoro previsto di un edificio, per il pannello: rendimento, motivi, e per ogni materiale prodotto e consumato
+ * la quantità del turno accanto a quella piena.
+ */
+function workOf(game, building, work)
+{
+	const full = game.getFullNeeds(building.id);
+	const rows = (fullAmounts, done) => Object.entries(fullAmounts)
+		.map(([material, amount]) => ({ material, amount: done[material] ?? 0, full: amount }));
+	return {
+		efficiency: work.efficiency,
+		production: rows(full.production, work.production),
+		consumption: rows(full.consumption, work.consumption),
+		reasons: work.reasons
+	};
+}
+
+/**
+ * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Energia ed Edifici fermi.
+ * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
+ * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
+ */
+function reportOf(game)
+{
+	const { work } = game.getForecastReport();
+	const completed = game.getState().buildings.filter((building) => !building.construction && work[building.id]);
+
+	const reasons = [];
+	const stoppedBuildings = completed.filter((building) => work[building.id].efficiency < 1);
+	for(const building of stoppedBuildings)
+	{
+		for(const { reason, material } of work[building.id].reasons)
+		{
+			let group = reasons.find((each) => each.reason === reason && each.material === material);
+			if(!group)
+			{
+				group = { reason, ...(material ? { material } : {}), buildings: [] };
+				reasons.push(group);
+			}
+			group.buildings.push({ id: building.id, item: building.building, efficiency: work[building.id].efficiency });
+		}
+	}
+	return { energy: game.getEnergyBalance(), stopped: { count: stoppedBuildings.length, reasons } };
+}
+
+/**
  * Il pannello della casella selezionata: l'edificio che c'è, oppure la casella stessa.
  * Di una casella nascosta si dice solo che lo è; la risorsa si vede se è visibile anche sulla mappa.
  */
@@ -134,13 +179,18 @@ function panelOf(game, data, tile, layer, resources)
 		const { placement, construction } = data.buildings[building.building];
 		return {
 			kind: "building",
+			id: building.id,
 			item: building.building,
 			// Un cantiere ha l'immagine del cantiere in ogni strato; un edificio quella della sua prima parte.
 			image: buildingImage(building.construction ? construction.image : placement.parts[0].image),
 			status: game.getBuildingStatus(building.id),
 			progress: building.construction ? { points: building.construction.points, work: construction.work } : null,
 			integrity: building.integrity,
-			maxIntegrity: data.rules.maintenance.maxIntegrity
+			maxIntegrity: data.rules.maintenance.maxIntegrity,
+			precedence: building.precedence,
+			// Un cantiere non si spegne e non ha rendimento.
+			on: building.construction ? null : building.on,
+			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id])
 		};
 	}
 	if(!game.isRevealed(tile, layer))
@@ -212,6 +262,8 @@ export function buildGameView(game, data, pointer = {})
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
 		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
+		report: pointer.reportOpen ? reportOf(game) : null,
+		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};
 }

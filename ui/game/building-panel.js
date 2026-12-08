@@ -1,10 +1,37 @@
 /**
  * Il pannello dell'edificio (docs/ui/ui.md, "Pannello dell'edificio"), in basso a sinistra sopra la barra
- * degli strumenti. Mostra la casella selezionata: l'edificio che c'è (immagine, nome, stato, avanzamento
- * del cantiere, integrità) o la casella stessa (morfologia, turni di Ruspa, risorsa).
+ * degli strumenti. Mostra la casella selezionata: l'edificio che c'è (immagine, nome, stato con i motivi, avanzamento
+ * del cantiere, rendimento, produzione e consumo del turno, integrità, precedenza e interruttore) o la casella stessa
+ * (morfologia, turni di Ruspa, risorsa). I valori del turno sono quelli previsti: cambiano a ogni comando.
  */
 
-const STATUS_TEXTS = { construction: "statusConstruction", active: "statusActive", disconnected: "statusDisconnected" };
+import { PRECEDENCES, SHORTAGES } from "../../core/game/game.js";
+
+const STATUS_TEXTS = {
+	construction: "statusConstruction",
+	active: "statusActive",
+	stopped: "statusStopped",
+	idle: "statusIdle",
+	off: "statusOff",
+	disconnected: "statusDisconnected"
+};
+
+/** Le righe del lavoro di un edificio completato: rendimento, motivi, produzione e consumo sui valori pieni. */
+function workLines(work, getText)
+{
+	if(!work)
+	{
+		return [];
+	}
+	return [
+		getText("panelEfficiency", { percent: Math.round(work.efficiency * 100) }),
+		// Spento, a riposo e scollegato li dice già lo stato; qui ciò che manca.
+		...work.reasons.filter((each) => SHORTAGES.includes(each.reason))
+			.map(({ reason, material }) => getText(`reason.${reason}`, { material })),
+		...work.production.map((row) => getText("panelProduces", row)),
+		...work.consumption.map((row) => getText("panelConsumes", row))
+	];
+}
 
 /**
  * Che cosa mostra il pannello: { image, title, lines }; l'immagine e il titolo mancano se non ci sono.
@@ -20,6 +47,7 @@ function contentOf(panel, getText)
 			lines: [
 				getText(STATUS_TEXTS[panel.status]),
 				...(panel.progress ? [getText("panelProgress", panel.progress)] : []),
+				...workLines(panel.work, getText),
 				getText("panelIntegrity", { integrity: panel.integrity, max: panel.maxIntegrity })
 			]
 		};
@@ -38,8 +66,38 @@ function contentOf(panel, getText)
 }
 
 /**
+ * I controlli di un edificio: i pulsanti della precedenza e, se non è un cantiere, l'interruttore.
+ * Mandano i comandi della Partita.
+ */
+function controlsOf(panel, { getText, send })
+{
+	const controls = document.createElement("div");
+	controls.className = "building-panel-controls";
+	const label = document.createElement("span");
+	label.textContent = getText("panelPrecedence");
+	controls.append(label);
+	for(const precedence of PRECEDENCES)
+	{
+		const button = document.createElement("button");
+		button.textContent = getText(`precedence.${precedence}`);
+		button.classList.toggle("pressed", panel.precedence === precedence);
+		button.addEventListener("click", () => send({ command: "setPrecedence", args: [panel.id, precedence] }));
+		controls.append(button);
+	}
+	if(panel.on !== null)
+	{
+		const button = document.createElement("button");
+		button.className = "building-panel-switch";
+		button.textContent = getText(panel.on ? "switchOff" : "switchOn");
+		button.addEventListener("click", () => send({ command: panel.on ? "turnOff" : "turnOn", args: [panel.id] }));
+		controls.append(button);
+	}
+	return controls;
+}
+
+/**
  * @param {HTMLElement} element
- * @param {{ getText: Function }} context
+ * @param {{ getText: Function, send: Function }} context
  */
 export function mount(element, context)
 {
@@ -74,6 +132,10 @@ export function mount(element, context)
 				const picture = document.createElement("img");
 				picture.src = image;
 				children.unshift(picture);
+			}
+			if(panel.kind === "building")
+			{
+				children.push(controlsOf(panel, context));
 			}
 			box.replaceChildren(...children);
 		},

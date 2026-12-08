@@ -46,7 +46,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `available(state, material)` | conservato + prodotto − consumato | |
 | `take(state, material, amount)` | quanto ha preso davvero | mai più del disponibile |
 | `put(state, material, amount)` | | nel turno; il limite di capacità vale alla chiusura |
-| `capacity(state, space)` | la capacità di uno spazio o della scorta interna di un materiale | |
-| `settleStock(state)` | i materiali persi, per il resoconto | a fine turno: conserva fino alla capacità, azzera i flussi |
+| `capacity(state, data, material)` | la capacità di uno spazio o della scorta interna di un materiale | per ora la somma di `operation.capacity` degli edifici completati: serve solo per l'energia |
+| `settleStock(state, data)` | i materiali persi, per il resoconto | a fine turno: conserva fino alla capacità, azzera i flussi. Per ora la capacità vale solo per l'energia; gli altri materiali restano tutti fino agli spazi |
 | `addStock(state, materials)` / `removeStock(state, materials)` | | per ora le scorte sono solo `state.stock`, senza capacità: `core/colony/stock.js` |
 | `missingMaterials(stock, cost)` | i materiali che mancano, con la quantità; vuoto se c'è tutto | |

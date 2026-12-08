@@ -3,6 +3,7 @@
  */
 
 import { STEPS } from "./steps.js";
+import { settleStock } from "../colony/stock.js";
 
 /**
  * Gioca un turno sullo stato che riceve, cambiandolo.
@@ -18,26 +19,31 @@ export function runTurn(state, context)
 	{
 		step(state, stepContext);
 	}
-	closeTurn(state);
+	closeTurn(state, stepContext);
 	return report;
 }
 
 /**
- * Lo stato previsto alla fine del turno, su una copia dello stato.
+ * Il turno previsto, su una copia dello stato: { state, report }, lo stato alla fine del turno e il suo resoconto.
  * Il generatore casuale del contesto deve essere già una copia: la previsione lo consuma.
  */
 export function forecast(state, context)
 {
 	const copy = structuredClone(state);
-	runTurn(copy, context);
-	return copy;
+	const report = runTurn(copy, context);
+	return { state: copy, report };
 }
 
 /**
- * La chiusura del turno. Per ora solo il turno che avanza; la conservazione dei materiali
- * arriva con i materiali (settleStock, docs/core/colony.md).
+ * La chiusura del turno: le scorte si conservano fino alla capacità (per ora solo l'energia, fatto `energyLost`),
+ * i flussi ripartono da zero, il turno avanza.
  */
-export function closeTurn(state)
+export function closeTurn(state, { data, report })
 {
+	const lost = settleStock(state, data);
+	if(lost.power)
+	{
+		report.facts.push({ type: "energyLost", amount: lost.power });
+	}
 	state.turn += 1;
 }

@@ -31,10 +31,15 @@ Ciò che un edificio produce è subito disponibile per chi viene dopo.
 - Una produzione finita che non trova posto resta in coda, ferma, e il resoconto lo segnala.
 - La coda di produzione è la lista di **tutte** le ricette sbloccate, in un ordine scelto dal giocatore, ciascuna con la quantità da produrre. Una ricetta con quantità 0 resta nella lista ma non lavora; una nuova ricetta sbloccata entra in fondo. Finito un pezzo, la quantità cala di uno e, se ne restano, il successivo riparte da zero punti.
 
+## Arrotondamenti
+
+Il rendimento è una frazione da 0 a 1. Il consumo si arrotonda in su, ma mai oltre il disponibile; produzione e scarti si arrotondano in giù. Le quantità restano intere e niente si crea dal nulla.
+
 ## Chi non lavora
 
 - **Scollegato** (fuori dalle reti con un Headquarter): non lavora, non avanza, si danneggia. Un cantiere scollegato non riceve punti e non paga.
-- **A riposo**: ciò che produce non serve né agli edifici accesi e collegati né agli elementi delle code. Non consuma energia né personale, ma la sua capacità conta.
+- **A riposo**: un laboratorio o un'industria, cioè un edificio che produce solo materiali delle categorie `research` e `production`, quando ciò che produce non serve né agli altri richiedenti che lavorano (accesi, collegati e non a riposo) né agli elementi delle code. Non consuma energia né personale, ma la sua capacità conta.
+- **Spento**: il giocatore lo spegne con l'interruttore; non lavora e non consuma. Un cantiere non si spegne.
 - Un Impianto a Microonde occupa un satellite solo se lavora davvero.
 
 Il resoconto del turno registra, per ogni edificio, **tutti** i motivi per cui non ha lavorato o ha lavorato meno; quale mostrare per primo lo decide l'interfaccia.
@@ -63,5 +68,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Note |
 |---|---|
-| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca; registra nel resoconto tutti i motivi di chi non lavora. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep` |
+| `workStep(state, context)` | passo del turno: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca. Per ogni edificio e cantiere il resoconto ha in `work[id]` `{ efficiency, production, consumption, reasons }`; i motivi sono `disconnected`, `off`, `idle`, `missingStaff`, `missingLabor` e `missingMaterial` con il materiale. Un cantiere scollegato non lavora: il fatto `disconnected`, con il danno, lo registra `maintenanceStep`. Per ora mancano le code, quindi laboratori e industrie stanno sempre a riposo, e il personale, che vale 0. I satelliti in orbita producono a inizio passo (il raggio del Satellite a Microonde) |
+| `needsOf(data, building)` | ciò che un richiedente consuma e produce a pieno rendimento, `{ consumption, production }`: per un cantiere il costo per turno; la produzione comprende gli scarti |
+| `energyBalance(state, data, work)` | il bilancio dell'energia (`core/production/energy.js`): prodotta, fabbisogno (la consumata più quella che manca a chi lavora meno solo per l'energia, come il margine di energia del glossario), riserve e capacità dei Condensatori a fine turno, chi produce e chi consuma |
 | `maintenanceStep(state, context)` | passo del turno: riparazioni, danni, edifici scollegati, distruzioni. Per ora solo gli scollegati: ognuno perde `rules.maintenance.disconnectedDamage` di integrità su `maxIntegrity`, con il fatto `disconnected` |
