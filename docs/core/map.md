@@ -14,7 +14,7 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
   - nessuna parte su una casella inaccessibile;
   - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati, tranne la spianatura: al completamento il dispiegamento spiana le loro caselle;
   - limite per colonia, costo di piazzamento, lancio da un Silos quando serve.
-  I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
+  I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `missingResource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). `missingResource` dice che sul punto di piazzamento manca la risorsa richiesta (`requires`), con il suo tipo in `resource`; il punto di piazzamento con la risorsa richiesta non ha il motivo `resource`. Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
   Non si piazza mai ciò che è `deployedOnly`; ciò che è `alwaysAvailable` si piazza sempre.
 - **Ciclo di vita dell'edificio**: piazzamento, completamento (`deploys`, `revealsNearTiles`), distruzione di tutte le parti insieme.
 - **Rivelazione**: al completamento, `revealsNearTiles: r` rivela il quadrato di raggio `r` intorno alla parte più bassa, nel suo strato (il Condotto verticale, con `r` = 1, il 3×3). I fatti sono `tilesRevealed { building, layer, tiles }` e, per ogni tipo di risorsa visto per la prima volta, `discovery { id }` con il `discovery` della risorsa.
@@ -66,9 +66,11 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `detectedResources(state, data)` | `[{ type, layer, x, y }]` | i giacimenti rilevati dai satelliti, in tutti gli strati |
 | `revealedResources(state)` | `[{ type, layer, x, y }]` | le risorse sulle caselle rivelate del sottosuolo e della profondità |
 | `tileIndex(size, x, y)` / `tileKey(layer, x, y)` | l'indice della casella negli array di uno strato / la chiave della casella in uno strato | `core/map/tiles.js`: l'unico posto che sa come si indirizza una casella |
-| `freeTileProblem(state, occupied, part, hidden)` | il problema di una casella comune a edifici e robot (fuori dal sito, nascosta, occupata, risorsa), o `null` | `hidden`: la casella può essere nascosta |
+| `freeTileProblem(state, occupied, part, { hidden, requires })` | il problema di una casella comune a edifici e robot (fuori dal sito, nascosta, occupata, risorsa, `missingResource`), o `null` | `hidden`: la casella può essere nascosta; `requires`: la casella deve avere quella risorsa (la parte di sopra di chi ha `placement.requires`) |
+| `buildingAt(state, data, tile, layer)` | l'edificio che ha una parte nella casella dello strato, o `undefined` | |
 | `occupiedTiles(state, data)` | le chiavi delle caselle occupate da edifici e robot | |
 | `landingProblem(state, data, item)` | `{ reason: "notLanded" }` per ciò che non atterra, prima dell'atterraggio; o `null` | |
+| `buildableItems(state, data, layer)` | `[{ item, problem }]` | gli edifici sbloccati (o sempre disponibili) dello strato, in ordine di priorità, mai quelli dispiegati né quelli della mappa orbitale; `problem` è quello che non dipende dalle caselle, o `null` |
 | `deploymentsOf(data, item, tile)` | `[{ building, tile }]` | gli edifici dispiegati da `item` in `tile` |
 | `networkOf(state, data)` | `{ [id]: { connected, sides } }` | per ogni edificio con condotti: se è collegato a un Headquarter e i lati collegati, nell'ordine n, e, s, w |
 | `morphology(leveling)` | `levelled`, `clear`, `rough`, `impervious` o `inaccessible` | la fascia di una spianatura (GLOSSARY.md) |
@@ -83,7 +85,7 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 |---|---|
 | `selectBuildings(state, selector)` | gli edifici che rispettano il selettore |
 | `partsOf(data, item, tile, layer)` | le caselle occupate dalle parti, `[{ x, y, layer, top }]`; `layer` è lo strato della parte più alta |
-| `buildingStatus(state, building)` | `construction`, `active`, `stopped`, `idle` o `disconnected` |
+| `buildingStatus(state, data, building)` | `construction`, `active`, `stopped`, `idle` o `disconnected`; per ora solo `construction`, `active` e `disconnected` (`core/buildings/status.js`) |
 | `capacityOf(data, building)` | la capacità per spazio o per materiale |
 | `damageBuilding(state, data, building, amount, addFact)` | se l'edificio è stato distrutto: a integrità 0 sparisce, tutte le parti insieme, con il fatto `buildingDestroyed`; un edificio indistruttibile non si danneggia |
 

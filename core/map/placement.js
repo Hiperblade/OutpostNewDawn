@@ -70,11 +70,20 @@ export function occupiedTiles(state, data)
 	return occupied;
 }
 
+/** L'edificio che ha una parte nella casella (x, y) dello strato, o undefined. */
+export function buildingAt(state, data, tile, layer)
+{
+	return state.buildings.find((building) => partsOf(data, building.building, building, building.layer)
+		.some((part) => part.x === tile.x && part.y === tile.y && part.layer === layer));
+}
+
 /**
  * I problemi di una casella comuni a edifici e robot: fuori dal sito, nascosta, occupata, con una risorsa; o null.
- * `hidden`: la casella può essere nascosta (la parte di sotto di un condotto verticale, che la rivela).
+ * @param {{ hidden?: boolean, requires?: string | null }} [rules] `hidden`: la casella può essere nascosta
+ *   (la parte di sotto di un condotto verticale, che la rivela); `requires`: sulla casella deve esserci
+ *   una risorsa di quel tipo (il punto di piazzamento di una miniera), e allora non è un problema
  */
-export function freeTileProblem(state, occupied, part, hidden = false)
+export function freeTileProblem(state, occupied, part, { hidden = false, requires = null } = {})
 {
 	const { size, resources } = state.site;
 	const where = { x: part.x, y: part.y, layer: part.layer };
@@ -91,7 +100,11 @@ export function freeTileProblem(state, occupied, part, hidden = false)
 		return { reason: "occupied", data: where };
 	}
 	const resource = resources.find((r) => r.x === part.x && r.y === part.y && r.layer === part.layer);
-	if(resource)
+	if(requires && resource?.type !== requires)
+	{
+		return { reason: "missingResource", data: { ...where, resource: requires } };
+	}
+	if(resource && !requires)
 	{
 		return { reason: "resource", data: { ...where, resource: resource.type } };
 	}
@@ -100,11 +113,11 @@ export function freeTileProblem(state, occupied, part, hidden = false)
 
 /**
  * Il problema di una casella per un edificio, o null. `levelled`: la casella deve essere spianata;
- * `hidden`: può essere nascosta.
+ * `hidden` e `requires` come in freeTileProblem.
  */
-function tileProblem(state, occupied, part, { levelled, hidden })
+function tileProblem(state, occupied, part, { levelled, hidden, requires })
 {
-	const problem = freeTileProblem(state, occupied, part, hidden);
+	const problem = freeTileProblem(state, occupied, part, { hidden, requires });
 	if(problem)
 	{
 		return problem;
@@ -176,10 +189,12 @@ export function previewPlacement(state, data, item, tile, layer)
 	const own = partsOf(data, item, tile, layer).map((part) => ({
 		part,
 		levelled: part.top && building.placement.levelGround !== false,
-		hidden: !part.top && building.verticalPassage === true
+		hidden: !part.top && building.verticalPassage === true,
+		// La risorsa richiesta sta sul punto di piazzamento, nello strato dell'edificio.
+		requires: part.top && part.x === tile.x && part.y === tile.y ? building.placement.requires ?? null : null
 	}));
 	const deployed = deploymentsOf(data, item, tile).flatMap((deployment) =>
-		partsOf(data, deployment.building, deployment.tile, layer).map((part) => ({ part, levelled: false, hidden: false }))
+		partsOf(data, deployment.building, deployment.tile, layer).map((part) => ({ part, levelled: false, hidden: false, requires: null }))
 	);
 	return [...own, ...deployed].map(({ part, ...rules }) => ({
 		x: part.x,
@@ -187,6 +202,21 @@ export function previewPlacement(state, data, item, tile, layer)
 		layer: part.layer,
 		problem: tileProblem(state, occupied, part, rules)
 	}));
+}
+
+/**
+ * Gli edifici che si possono scegliere per uno strato: quelli sbloccati (o sempre disponibili), mai quelli
+ * dispiegati né quelli della mappa orbitale, in ordine di priorità. Ciascuno con il problema che non dipende
+ * dalle caselle (atterraggio, limite, costo), o null.
+ * @returns {{ item: string, problem: object | null }[]}
+ */
+export function buildableItems(state, data, layer)
+{
+	return Object.entries(data.buildings)
+		.filter(([item, building]) => building.placement.layer === layer && building.placement.map !== "orbit"
+			&& !building.deployedOnly && (building.alwaysAvailable || isUnlocked(state, data, "building", item)))
+		.sort(([, a], [, b]) => a.priority - b.priority)
+		.map(([item]) => ({ item, problem: itemProblem(state, data, item, layer) }));
 }
 
 /** "ok" oppure { reason, data }. */

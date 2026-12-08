@@ -7,7 +7,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -57,6 +57,7 @@ const INTERFACE_IMAGES = [
 	...Object.values(ROBOT_IMAGES),
 	...BUTTON_BASES,
 	...Object.values(TOOLS).map((tool) => tool.icon),
+	BUILDINGS_BUTTON.icon,
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 

@@ -6,12 +6,14 @@
  */
 
 import { buildGameView } from "./game-view.js";
-import { intentForKey, toolForKey, layerForKey } from "./keys.js";
-import { LAYERS } from "../shared/layers.js";
+import { intentForKey, toolForKey, layerForKey, isPickerKey, CANCEL_KEY } from "./keys.js";
+import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand } from "./pointer.js";
 import * as mapView from "../isometric/map-view.js";
 import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
 import * as toolbar from "./toolbar.js";
+import * as buildingPicker from "./building-picker.js";
+import * as buildingPanel from "./building-panel.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
@@ -27,13 +29,8 @@ export function mount(element, { game, data, images })
 	screen.className = "game-screen";
 	element.append(screen);
 
-	/**
-	 * Lo stato del puntatore, che serve alla vista della partita: lo strato che si guarda, la casella sotto
-	 * il puntatore, lo strumento scelto e, mentre si traccia una linea di condotti, la casella dove è cominciata.
-	 */
-	const pointer = { layer: LAYERS[0], hover: null, tool: null, lineStart: null };
-	const context = { data, images, getText, send, hover, selectTool, setLineStart, selectLayer };
-	const views = [mapView, colonyBar, toolbar, layerBar].map((view) => view.mount(screen, context));
+	/** Lo stato del puntatore (ui/game/pointer.js): lo cambiano solo le funzioni qui sotto. */
+	let pointer = createPointer();
 
 	/** Un'intenzione è { command, args } con il nome di un comando della Partita. */
 	function send(intent)
@@ -42,36 +39,30 @@ export function mount(element, { game, data, images })
 		{
 			throw new Error(`comando sconosciuto: ${intent.command}`);
 		}
-		game[intent.command](...intent.args);
+		const result = game[intent.command](...intent.args);
+		change(afterCommand(pointer, intent, result));
+	}
+
+	/** Cambia lo stato del puntatore e ridisegna. */
+	function change(next)
+	{
+		pointer = next;
 		refresh();
 	}
 
-	function hover(tile)
-	{
-		pointer.hover = tile;
-		refresh();
-	}
+	const hover = (tile) => change({ ...pointer, hover: tile });
+	const selectTool = (tool) => change(withTool(pointer, tool));
+	const selectBuilding = (building) => change(withBuilding(pointer, building));
+	const togglePicker = () => change(withPickerToggled(pointer));
+	const select = (tile) => change({ ...pointer, selected: tile });
+	const cancel = () => change(cancelled(pointer));
+	const selectLayer = (layer) => change(withLayer(pointer, layer, data));
+	const setLineStart = (tile) => change({ ...pointer, lineStart: tile });
 
-	/** Sceglie uno strumento della barra, o lo annulla con null. */
-	function selectTool(tool)
-	{
-		Object.assign(pointer, { tool, lineStart: null });
-		refresh();
-	}
-
-	/** Cambia lo strato che si guarda; la telecamera resta dov'è e lo strumento scelto pure. */
-	function selectLayer(layer)
-	{
-		Object.assign(pointer, { layer, lineStart: null });
-		refresh();
-	}
-
-	/** La casella dove comincia la linea di condotti; null quando la linea è finita. */
-	function setLineStart(tile)
-	{
-		pointer.lineStart = tile;
-		refresh();
-	}
+	const context = {
+		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel
+	};
+	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar].map((view) => view.mount(screen, context));
 
 	function refresh()
 	{
@@ -81,6 +72,16 @@ export function mount(element, { game, data, images })
 
 	function onKeyDown(event)
 	{
+		if(event.key === CANCEL_KEY)
+		{
+			cancel();
+			return;
+		}
+		if(isPickerKey(event.key))
+		{
+			togglePicker();
+			return;
+		}
 		const tool = toolForKey(event.key);
 		if(tool !== undefined)
 		{

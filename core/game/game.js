@@ -7,10 +7,11 @@
 
 import { generateSite } from "../map/site-generator.js";
 import { landingZones } from "../map/landing-zones.js";
-import { checkPlacement, previewPlacement, landingItem, partsOf, deploymentsOf, OK } from "../map/placement.js";
+import { checkPlacement, previewPlacement, landingItem, partsOf, deploymentsOf, buildableItems, buildingAt, OK } from "../map/placement.js";
+import { buildingStatus } from "../buildings/status.js";
 import { placeItem } from "../map/lifecycle.js";
 import { networkOf } from "../map/network.js";
-import { detectedResources, revealedResources } from "../map/reveal.js";
+import { detectedResources, revealedResources, isRevealed } from "../map/reveal.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots } from "../robots/robots.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
@@ -164,6 +165,30 @@ class Game
 	isRobot(item)
 	{
 		return isRobot(this.#data, item);
+	}
+
+	/** Gli edifici che si possono scegliere per lo strato, in ordine di priorità: { item, problem }. */
+	getBuildableItems(layer)
+	{
+		return buildableItems(this.#state, this.#data, layer);
+	}
+
+	/** L'edificio che ha una parte nella casella dello strato, com'è nello stato, o undefined. */
+	getBuildingAt(tile, layer)
+	{
+		return buildingAt(this.#state, this.#data, tile, layer);
+	}
+
+	/** Se la casella dello strato è rivelata; in superficie lo sono tutte. */
+	isRevealed(tile, layer)
+	{
+		return isRevealed(this.#state, tile.x, tile.y, layer);
+	}
+
+	/** Lo stato dell'edificio con quell'id: "construction", "active" o "disconnected". */
+	getBuildingStatus(id)
+	{
+		return buildingStatus(this.#state, this.#data, this.#state.buildings.find((building) => building.id === id));
 	}
 
 	/** Quanti robot di quel tipo sono liberi. */

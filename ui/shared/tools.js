@@ -12,6 +12,9 @@ export const TOOLS = {
 	verticalPipe: { items: { surface: "verticalPipeSurface", underground: "verticalPipeDeep" }, mode: "single", key: "v", icon: "button_pipeDown.gif", text: "toolVerticalPipe" }
 };
 
+/** Il pulsante Edifici, accanto agli strumenti: apre e chiude il selettore degli edifici. */
+export const BUILDINGS_BUTTON = { key: "e", icon: "button_building.gif", text: "toolBuildings" };
+
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);
 

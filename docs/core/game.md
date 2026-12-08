@@ -67,6 +67,10 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingItem()` | prima dell'atterraggio `{ item, layer }`, ciò che si piazza (il Modulo d'Atterraggio); dopo `null` |
 | `getNetwork()` | per ogni edificio con condotti `{ connected, sides }` ([map.md](map.md), "Condotti") |
 | `getAvailableRobots(type)` | quanti robot di quel tipo sono liberi |
+| `getBuildableItems(layer)` | gli edifici del selettore per lo strato, `[{ item, problem }]` ([map.md](map.md)) |
+| `getBuildingAt(tile, layer)` | l'edificio che ha una parte nella casella dello strato, com'è nello stato, o `undefined` |
+| `isRevealed(tile, layer)` | se la casella dello strato è rivelata; in superficie lo sono tutte |
+| `getBuildingStatus(id)` | lo stato dell'edificio: `construction`, `active` o `disconnected` |
 | `getParts(item, tile, layer)` | le caselle di `item` messo in `tile`, `[{ x, y, layer, top }]` |
 | `getDeployments(item, tile)` | gli edifici che `item` dispiega se sta in `tile`, `[{ building, tile }]` |
 | `isRobot(item)` | se `item` è un robot di cantiere e non un edificio |

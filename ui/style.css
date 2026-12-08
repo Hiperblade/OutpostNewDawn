@@ -140,3 +140,97 @@ html, body, #app
 {
 	cursor: default;
 }
+
+/* Il pannello dell'edificio, in basso a sinistra sopra la barra degli strumenti. */
+.building-panel
+{
+	position: absolute;
+	left: 0;
+	bottom: 43px;
+	width: 200px;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.8);
+	border: 1px solid rgb(119, 207, 60);
+	border-left: none;
+	font-size: 14px;
+}
+
+.building-panel img
+{
+	display: block;
+	max-width: 100%;
+	max-height: 120px;
+	margin: 0 auto 6px;
+}
+
+.building-panel-title
+{
+	font-weight: bold;
+	margin-bottom: 4px;
+}
+
+/* Il selettore degli edifici, sopra la barra degli strumenti, accanto al pannello. */
+.building-picker
+{
+	position: absolute;
+	left: 210px;
+	bottom: 43px;
+	width: 460px;
+	padding: 6px;
+	background: rgba(0, 0, 0, 0.85);
+	border: 1px solid rgb(119, 207, 60);
+}
+
+.building-tabs
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 3px;
+	margin-bottom: 6px;
+}
+
+.building-tab
+{
+	padding: 2px 8px;
+	border: 1px solid rgb(119, 207, 60);
+	background: black;
+	color: rgb(119, 207, 60);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.building-tab.pressed
+{
+	background: rgb(119, 207, 60);
+	color: black;
+}
+
+.building-grid
+{
+	display: flex;
+	flex-wrap: wrap;
+	gap: 4px;
+}
+
+.building-choice
+{
+	width: 72px;
+	height: 72px;
+	border: 1px solid rgba(119, 207, 60, 0.5);
+	background-color: black;
+	background-repeat: no-repeat;
+	background-position: center bottom;
+	background-size: contain;
+	cursor: pointer;
+}
+
+.building-choice:hover
+{
+	border-color: rgb(119, 207, 60);
+}
+
+.building-choice.unavailable
+{
+	filter: grayscale(1) brightness(0.5);
+	cursor: not-allowed;
+}

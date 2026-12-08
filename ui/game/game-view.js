@@ -3,7 +3,7 @@
  * da ciò che la Partita fa leggere. Le viste ricevono questo e nient'altro.
  */
 
-import { OK, LEVELING } from "../../core/game/game.js";
+import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, stepLayer } from "../shared/layers.js";
 import { buildingImage, robotImage, resourceImage, terrainImage } from "../shared/images.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
@@ -75,14 +75,26 @@ function previewLine(game, data, placement, from, to)
 }
 
 /**
- * Che cosa si sta piazzando: prima dell'atterraggio il Modulo, poi lo strumento scelto, se lavora nello strato
- * che si guarda. Il Modulo si piazza nel suo strato: l'anteprima si vede solo lì.
+ * Che cosa si sta piazzando: prima dell'atterraggio il Modulo, poi lo strumento o l'edificio scelto, se lavora
+ * nello strato che si guarda. Il Modulo si piazza nel suo strato: l'anteprima si vede solo lì.
  */
-function placementOf(game, data, { hover, tool, lineStart }, layer)
+function placementOf(game, data, { hover, tool, lineStart }, chosenBuilding, layer)
 {
 	const landing = game.getLandingItem();
 	const item = TOOLS[tool]?.items[layer];
-	const placement = landing ? { ...landing, mode: "single" } : item && { item, layer, mode: TOOLS[tool].mode };
+	let placement = null;
+	if(landing)
+	{
+		placement = { ...landing, mode: "single" };
+	}
+	else if(chosenBuilding)
+	{
+		placement = { item: chosenBuilding, layer, mode: "single" };
+	}
+	else if(item)
+	{
+		placement = { item, layer, mode: TOOLS[tool].mode };
+	}
 	if(!placement || placement.layer !== layer)
 	{
 		return null;
@@ -99,12 +111,55 @@ function placementOf(game, data, { hover, tool, lineStart }, layer)
 	return { ...placement, preview };
 }
 
+/** Gli edifici del selettore per lo strato: { item, category, image, problem }; prima dell'atterraggio col motivo `notLanded`. */
+function buildablesOf(game, data, layer)
+{
+	return game.getBuildableItems(layer).map(({ item, problem }) => ({
+		item,
+		category: data.buildings[item].category,
+		image: buildingImage(data.buildings[item].placement.parts[0].image),
+		problem
+	}));
+}
+
+/**
+ * Il pannello della casella selezionata: l'edificio che c'è, oppure la casella stessa.
+ * Di una casella nascosta si dice solo che lo è; la risorsa si vede se è visibile anche sulla mappa.
+ */
+function panelOf(game, data, tile, layer, resources)
+{
+	const building = game.getBuildingAt(tile, layer);
+	if(building)
+	{
+		const { placement, construction } = data.buildings[building.building];
+		return {
+			kind: "building",
+			item: building.building,
+			// Un cantiere ha l'immagine del cantiere in ogni strato; un edificio quella della sua prima parte.
+			image: buildingImage(building.construction ? construction.image : placement.parts[0].image),
+			status: game.getBuildingStatus(building.id),
+			progress: building.construction ? { points: building.construction.points, work: construction.work } : null,
+			integrity: building.integrity,
+			maxIntegrity: data.rules.maintenance.maxIntegrity
+		};
+	}
+	if(!game.isRevealed(tile, layer))
+	{
+		return { kind: "tile", hidden: true };
+	}
+	const { size, layers } = game.getState().site;
+	const leveling = layers[layer][tile.x + tile.y * size.x];
+	const resource = resources.find((each) => each.x === tile.x && each.y === tile.y);
+	return { kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null };
+}
+
 /**
  * @param {object} game la Partita
  * @param {object} data i dati caricati
- * @param {{ layer?: string, hover?: object, tool?: string, lineStart?: object }} [pointer] lo strato che si guarda
- *   (la superficie se manca), la casella sotto il puntatore, lo strumento scelto (una chiave di TOOLS) e,
- *   mentre si traccia una linea, la casella dove è cominciata
+ * @param {{ layer?: string, hover?: object, tool?: string, building?: string, lineStart?: object,
+ *   selected?: object }} [pointer] lo strato che si guarda (la superficie se manca), la casella sotto il puntatore,
+ *   lo strumento scelto (una chiave di TOOLS) o l'edificio scelto nel selettore, mentre si traccia una linea
+ *   la casella dove è cominciata, la casella selezionata per il pannello
  */
 export function buildGameView(game, data, pointer = {})
 {
@@ -114,6 +169,11 @@ export function buildGameView(game, data, pointer = {})
 	const network = game.getNetwork();
 	const landed = !game.getLandingItem();
 	const enabledTools = landed ? toolsForLayer(layer) : [];
+	const buildables = buildablesOf(game, data, layer);
+	const chosenBuilding = buildables.some((entry) => entry.item === pointer.building) ? pointer.building : null;
+	// In superficie, finché non c'è la minimappa, i giacimenti rilevati; sotto, le risorse delle caselle rivelate.
+	const resources = (layer === LAYERS[0] ? game.getDetectedResources() : game.getRevealedResources())
+		.filter((resource) => resource.layer === layer);
 	return {
 		turn: state.turn,
 		map: {
@@ -126,9 +186,8 @@ export function buildGameView(game, data, pointer = {})
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
 			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
 		},
-		// In superficie, finché non c'è la minimappa, i giacimenti rilevati; sotto, le risorse delle caselle rivelate.
-		resources: (layer === LAYERS[0] ? game.getDetectedResources() : game.getRevealedResources())
-			.filter((resource) => resource.layer === layer && data.resources[resource.type].image)
+		resources: resources
+			.filter((resource) => data.resources[resource.type].image)
 			.map((resource) => ({ x: resource.x, y: resource.y, image: resourceImage(data.resources[resource.type].image) })),
 		buildings: state.buildings.flatMap((building) =>
 		{
@@ -147,7 +206,11 @@ export function buildGameView(game, data, pointer = {})
 			.map((robot) => ({ x: robot.x, y: robot.y, image: robotImage(robot.type) })),
 		tool: enabledTools.includes(pointer.tool) ? pointer.tool : null,
 		enabledTools,
-		placement: placementOf(game, data, pointer, layer),
+		buildables,
+		building: chosenBuilding,
+		pickerOpen: Boolean(pointer.pickerOpen),
+		placement: placementOf(game, data, pointer, chosenBuilding, layer),
+		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

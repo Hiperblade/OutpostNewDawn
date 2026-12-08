@@ -5,8 +5,9 @@
  * Si trascina per scorrere (col tasto centrale sempre, col sinistro se non si sta tracciando una linea),
  * la rotellina cambia lo zoom intorno al puntatore. Passando sopra il sito la mappa dice alla schermata
  * quale casella è sotto il puntatore; un clic senza trascinare piazza ciò che è in anteprima. Con il Condotto
- * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla lo strumento.
- * Senza niente da piazzare, un clic su un condotto verticale porta allo strato dove conduce.
+ * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla.
+ * Senza niente da piazzare, un clic seleziona la casella per il pannello; su un condotto verticale porta anche
+ * allo strato dove conduce.
  */
 
 import { toTile, zoomAt, centerOn } from "./coordinates.js";
@@ -23,7 +24,7 @@ const CLICK_TOLERANCE = 4;
 /**
  * @param {HTMLElement} element
  * @param {{ images: Map<string, HTMLImageElement>, getText: Function, send: Function, hover: Function,
- *   selectTool: Function, setLineStart: Function, selectLayer: Function }} context
+ *   setLineStart: Function, selectLayer: Function, select: Function, cancel: Function }} context
  */
 export function mount(element, context)
 {
@@ -143,6 +144,8 @@ export function mount(element, context)
 		}
 		else if(click && tile)
 		{
+			// Senza niente da piazzare il clic seleziona la casella; sul condotto verticale cambia anche strato.
+			context.select(tile);
 			const passage = view.buildings.find((sprite) => sprite.passage && sprite.x === tile.x && sprite.y === tile.y);
 			if(passage)
 			{
@@ -177,7 +180,7 @@ export function mount(element, context)
 	canvas.addEventListener("contextmenu", (event) =>
 	{
 		event.preventDefault();
-		context.selectTool(null);
+		context.cancel();
 	});
 	canvas.addEventListener("wheel", onWheel, { passive: false });
 	window.addEventListener("resize", redraw);

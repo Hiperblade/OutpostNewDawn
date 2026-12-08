@@ -153,8 +153,9 @@ Disposizione di OutpostTLH:
 
 ### Selettore degli edifici
 
-- Ha le schede per categoria (`category` dei dati) e mostra gli edifici sbloccati dello strato o della mappa che si sta guardando.
-- Ogni miniatura mostra costo e limite. Se ora non si può piazzare è grigia, con il motivo nel suggerimento.
+- Ha le schede per categoria (`category` dei dati) e mostra gli edifici sbloccati dello strato o della mappa che si sta guardando. Si apre con il pulsante Edifici della barra (tasto E), sopra la barra; scegliere un edificio lo chiude. Prima dell'atterraggio gli edifici si vedono già, grigi col motivo `notLanded`.
+- Ogni miniatura mostra costo e limite. Se ora non si può piazzare è grigia, con il motivo nel suggerimento. Per ora la miniatura è l'immagine dell'edificio, con nome e motivo nel suggerimento; costo e limite arrivano con materiali e scorte.
+- Gli edifici della mappa orbitale restano fuori finché non c'è la mappa orbitale.
 
 ### Piazzamento
 
@@ -171,6 +172,7 @@ Disposizione di OutpostTLH:
 - Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci.
 - Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
+- Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, scollegato), avanzamento del cantiere e integrità; di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
 
 ### Barra della colonia e obiettivi
 
@@ -187,7 +189,7 @@ Disposizione di OutpostTLH:
 
 ### Tastiera
 
-Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, Esc annulla lo strumento; 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono.
+Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici; 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
 
 ## Editor e albero degli studi
 
@@ -212,7 +214,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { layer, hover, tool, lineStart })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
 | `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
 | `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
@@ -224,6 +226,6 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `ui/shared` | `terrainImage(planetType, layer, leveling)` / `buildingImage(image, sides)` / `robotImage(type)` / `resourceImage(image)` | l'immagine di una casella / di un edificio o cantiere, con la variante dei lati collegati / di un robot al lavoro / di un giacimento |
 | `ui/game` | `COMMANDS` | i comandi della Partita che le viste possono chiedere |
 
-Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), setLineStart(tile), selectLayer(layer) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre quattro cambiano solo lo stato del puntatore nella schermata, che la vista della partita usa: la casella sotto il puntatore (o `null`), lo strumento della barra (o `null`), la casella dove comincia la linea di condotti (o `null`) e lo strato che si guarda.
+Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), selectBuilding(item), togglePicker(), setLineStart(tile), selectLayer(layer), select(tile), cancel() }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre cambiano solo lo stato del puntatore nella schermata (`ui/game/pointer.js`, transizioni pure e provate), che la vista della partita usa: la casella sotto il puntatore (o `null`), lo strumento della barra o l'edificio scelto nel selettore (o `null`, mai tutti e due), la casella dove comincia la linea di condotti (o `null`), lo strato che si guarda, se il selettore è aperto e la casella selezionata per il pannello (o `null`). Dopo un piazzamento riuscito l'edificio scelto torna `null`; cambiando strato pure, se l'edificio non va in quello strato. Il pannello di un cantiere ha l'immagine del cantiere in ogni strato.
 
 Prima dell'atterraggio la mappa è in modalità di piazzamento del Modulo d'Atterraggio: sotto il puntatore l'anteprima del Modulo e delle parti che dispiega, ogni casella verde o rossa, con il motivo; un clic senza trascinare lo piazza, trascinare scorre la mappa.

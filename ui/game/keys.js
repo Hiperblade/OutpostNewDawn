@@ -3,7 +3,7 @@
  * stanno con gli strumenti (ui/shared/tools.js), quelli degli strati con gli strati (ui/shared/layers.js).
  */
 
-import { TOOLS } from "../shared/tools.js";
+import { TOOLS, BUILDINGS_BUTTON } from "../shared/tools.js";
 import { LAYERS, LAYER_KEYS, STEP_BUTTONS, stepLayer } from "../shared/layers.js";
 
 export const KEYS = {
@@ -24,17 +24,16 @@ export function intentForKey(key)
 }
 
 /**
- * Lo strumento scelto con un tasto: il nome dello strumento, null per annullare, undefined se il tasto non c'entra.
+ * Lo strumento scelto con un tasto, o undefined se il tasto non c'entra.
  * @param {string} key
  */
 export function toolForKey(key)
 {
-	if(key === CANCEL_KEY)
-	{
-		return null;
-	}
 	return Object.keys(TOOLS).find((tool) => TOOLS[tool].key === key.toLowerCase());
 }
+
+/** Se il tasto apre o chiude il selettore degli edifici. */
+export const isPickerKey = (key) => key.toLowerCase() === BUILDINGS_BUTTON.key;
 
 /**
  * Lo strato scelto con un tasto, o undefined se il tasto non c'entra o non si può andare oltre.
