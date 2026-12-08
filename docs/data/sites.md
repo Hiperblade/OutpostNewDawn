@@ -97,6 +97,18 @@ Se un seme non le rispetta, il generatore prova il seme successivo (seme + 1, po
   - la forma è una di quelle note;
   - le tre quote di uno strato non superano insieme il 100%.
 
+### I siti del gioco
+
+Ogni sito ha i parametri di tutti e tre gli strati, scelti guardando nome e foto; lo strumento dei siti li mostra e li cambia:
+
+- **Superficie:** forma e quote seguono il carattere del sito (le creste per canyon, faglie e colate, la conca per crateri e caldere, le isole per banchisa, delta, palude e mesa).
+- **Sottosuolo e profondità:** partono da valori comuni al tipo di pianeta:
+  - roccia dura e pietrame più impervi;
+  - suolo della giungla più accidentato;
+  - profondità dei vulcani e del ghiaccio più inaccessibile, per il magma e le sacche d'acqua.
+- **Sottosuolo sotto la superficie:** sotto creste e conche il sottosuolo ripete la forma, a zone più piccole; sotto le isole ha più caselle inaccessibili, perché il suolo è impregnato d'acqua.
+- **Ritocchi dei singoli siti:** sottosuolo più facile sotto pianure e altopiani; profondità più chiusa sotto fumarole, geyser e oasi.
+
 ## Alla creazione della partita
 
 Tutto il sito si decide quando si crea la partita, con il seme del sito: la morfologia dei tre strati e la posizione di tutte le risorse. Durante la partita rivelare una casella mostra soltanto ciò che c'era già; lo stato salvato ricorda quali caselle sono rivelate. "Ricomincia la partita" riparte dallo stesso sito.
