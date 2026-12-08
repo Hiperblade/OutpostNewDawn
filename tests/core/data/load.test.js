@@ -170,7 +170,7 @@ test("un sito con parametri sbagliati blocca il caricamento", async () =>
 	await assert.rejects(wrong((site) => site.terrain.surface.shape = "spiral"), /sites\.arida-canyon.*forma.*"spiral"/);
 	await assert.rejects(wrong((site) => site.terrain.deep = { rough: 60, impervious: 30, inaccessible: 20, scale: 8, shape: "patches" }),
 		/sites\.arida-canyon.*deep.*110/);
-	await assert.rejects(wrong((site) => site.id = "arida-dune"), /sites\.arida-canyon.*"arida-dune"/);
+	await assert.rejects(wrong((site) => site.id = "arida-dunes"), /sites\.arida-canyon.*"arida-dunes"/);
 	await assert.rejects(wrong((site) => site.terrain.surface.height = 3), /sites\.arida-canyon.*proprietà sconosciuta "height"/);
 	await assert.rejects(wrong((site) => site.terrain.surface.rough = -5), /sites\.arida-canyon.*surface.*"rough".*-5/);
 	await assert.rejects(wrong((site) => site.terrain.surface.scale = 0), /sites\.arida-canyon.*surface.*"scale".*0/);

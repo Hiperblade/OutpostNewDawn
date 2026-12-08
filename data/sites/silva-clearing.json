@@ -1,18 +1,18 @@
 {
-	"id": "glacies-geyser",
-	"photo": "site_ice_5.png",
+	"id": "silva-clearing",
+	"photo": "site_jungle_5.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 305,
+	"seed": 505,
 	"terrain": {
 		"surface": {
 			"rough": 30,
 			"impervious": 20,
 			"inaccessible": 10,
-			"scale": 10,
-			"shape": "patches"
+			"scale": 14,
+			"shape": "basin"
 		}
 	}
 }

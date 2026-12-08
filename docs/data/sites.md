@@ -13,7 +13,7 @@ Schema di `data/planets.json` e dei file in `data/sites/`. I termini sono nel [g
   },
   "planets": [
     { "id": "ignis", "type": "volcanic", "image": "planet_volcanic.png",
-      "sites": ["ignis-caldera", "ignis-colate"] }
+      "sites": ["ignis-caldera", "ignis-lava-flows"] }
   ]
 }
 ```

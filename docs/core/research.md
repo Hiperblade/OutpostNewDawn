@@ -87,3 +87,15 @@ Esempio: laboratori che producono 3 unità di superficie e 5 di sottosuolo.
 | 1 | 1 S + 2 U | 2 | 1 / 1 |
 | 2 | 1 U | 1 | 1 / 0 |
 | 3 | 1 S | 1 | 0 / 0 |
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `studyStatus(state, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti |
+| `isUnlocked(state, kind, id)` | sì/no | `kind` è `building` o `recipe`; tiene conto delle rimozioni della missione |
+| `addDiscovery(state, id)` | | |
+
+L'avanzamento della coda sta in `workStep` ([production.md](production.md)).

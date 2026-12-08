@@ -48,6 +48,21 @@ Se un giorno servisse un ritocco a mano, si aggiungerà al file un campo `overri
 ## Codice
 
 - **`editor/core`:** la logica propria dell'editor, pura e testata: la bozza con le sue modifiche, annulla e ripeti, gli indici.
-- **`editor/ui`:** le viste, con le stesse regole del gioco (`monta` e `aggiorna`).
+- **`editor/ui`:** le viste, con le stesse regole del gioco (`mount` e `update`).
 - Le regole del gioco restano in `core/`.
 - **Annulla e ripeti:** Ctrl+Z e Ctrl+Y, per missioni e campagne. Ogni modifica salva una copia della bozza.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Modulo | Funzione | Restituisce |
+|---|---|---|
+| `editor/core` | `createDraft(file)` | una bozza |
+| `editor/core` | `applyChange(draft, change)` | la nuova bozza, con la copia per annulla |
+| `editor/core` | `undo(draft)` / `redo(draft)` | la bozza |
+| `editor/core` | `siteStats(site, playableSite)` | `{ seed, terrain, resources, playable }` |
+| `editor/ui` | `toScreen(x, y, size)` | la cella della griglia del sito, sdraiata come la minimappa |
+| `editor/ui` | `mount` / `update` / `unmount` | come le viste del gioco |
+
+Il controllo di missioni e dati è quello del core (`validateMission`, `validateData`).

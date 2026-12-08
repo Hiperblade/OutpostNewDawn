@@ -2,26 +2,28 @@
 
 Decisioni di progettazione sulla Partita, i suoi comandi e il salvataggio; i termini sono nel [glossario](../../GLOSSARY.md). Prima stesura.
 
+Nel codice la Partita è `Game`; i nomi dei comandi sono in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)).
+
 ## La Partita
 
 Il solo punto d'ingresso al core per l'interfaccia e per i test.
 
-- `avanzaTurno()` gioca il turno ([turn.md](turn.md)) e restituisce il resoconto.
+- `advanceTurn()` gioca il turno ([turn.md](turn.md)) e restituisce il resoconto.
 - Comandi:
 
   | Comando | Cosa fa |
   |---|---|
-  | `piazza(cosa, casella, mappa)` | edifici, condotti, robot (il Robot Esploratore su un punto di interesse); con `launch` consuma un lancio e il propellente, sul sito o sulla mappa orbitale ([orbit.md](orbit.md)) |
-  | `demolisci(casella, strato)` | usa una Ruspa |
-  | `accoda` / `togli` / `riordina` | coda di ricerca |
-| `impostaQuantità(ricetta, n)` / `riordina` | coda di produzione |
-  | `impostaPrecedenza(edificio \| cantiere \| coda, valore)` | |
-  | `accendi` / `spegni` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia (arrivi per tipo) |
-  | `lanciaNavicella()` | assembla e lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni |
-  | `continuaDopoVittoria()` | |
+  | `place(item, tile, layer)` | edifici, condotti, robot (il Robot Esploratore su un punto di interesse) sul sito, nello strato indicato. Per gli oggetti della mappa orbitale (`placement.map: "orbit"`) è `place(item, tile)`, senza strato: la mappa la sceglie l'oggetto. Con `launch` consuma un lancio e il propellente ([orbit.md](orbit.md)) |
+  | `demolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi |
+  | `enqueue(study)` / `dequeue(study)` / `reorder(queue, order)` | coda di ricerca |
+  | `setQuantity(recipe, n)` / `reorder(queue, order)` | coda di produzione |
+  | `setPriority(target, value)` | `target` è un edificio, un cantiere o una coda |
+  | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia (arrivi per tipo) |
+  | `launchShip()` | assembla e lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni |
+  | `continueAfterVictory()` | |
 
-  Ogni comando restituisce `ok` oppure `{ motivo, dati }` e aggiorna da solo la previsione.
-- L'interfaccia legge stato, previsione, censimento e le domande sulla mappa (`puòPiazzare`, zone di atterraggio…); lo cambia solo con i comandi. Nei test lo stato che riceve è congelato.
+  Ogni comando restituisce `ok` oppure `{ reason, data }` e aggiorna da solo la previsione.
+- L'interfaccia legge stato, previsione, censimento e le domande sulla mappa (`canPlace`, zone di atterraggio…); lo cambia solo con i comandi. Nei test lo stato che riceve è congelato.
 - Dopo ogni turno la Partita scrive il salvataggio automatico attraverso l'adapter di storage; a partita persa lo cancella. I salvataggi manuali (5 slot con nome) sono comandi espliciti.
 
 ## Semi
@@ -35,5 +37,53 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test.
 - Contiene l'intero stato più il numero di versione del formato.
 - Migrazioni in un elenco ordinato, ciascuna `dati vecchi → dati nuovi` con il suo test; al caricamento si applicano quelle mancanti.
 - Se lo stato cita edifici, studi o materiali che i dati non hanno più, il caricamento fallisce con un motivo chiaro.
-- Storage come adapter: leggi, scrivi, cancella, elenca per chiave. `localStorage` nel gioco, in memoria nei test. Lo stesso adapter tiene l'avanzamento della campagna.
+- Storage come adapter: `read`, `write`, `remove`, `list` per chiave. `localStorage` nel gioco, in memoria nei test. Lo stesso adapter tiene l'avanzamento della campagna.
 - Il salvataggio su file (scaricare e caricare il JSON) è compito dell'interfaccia, con la stessa trasformazione in testo.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+### core/game
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `seed` è il seme della partita; quello del sito sta nella missione |
+| `loadGame(name, { data, storage })` | `Game` oppure `{ reason, data }` | dal menù iniziale, senza una partita aperta |
+| `listSaves(storage)` | elenco di `{ name, turn, mission }` | i 5 slot manuali e il salvataggio automatico |
+| `deleteSave(storage, name)` | `ok` | |
+
+Metodi di `Game`, oltre ai comandi della tabella sopra:
+
+| Metodo | Restituisce |
+|---|---|
+| `advanceTurn()` | il resoconto del turno |
+| `getState()` | lo stato (congelato nei test) |
+| `getForecast()` | lo stato previsto alla fine del turno |
+| `getCensus()` | i conteggi del censimento ([population.md](population.md)) |
+| `getLastReport()` | il resoconto dell'ultimo turno |
+| `canPlace(item, tile, layer)` | `ok` oppure `{ reason, data }`: lo stesso `checkPlacement` di `place` ([map.md](map.md)) |
+| `getLandingZones()` | le zone di atterraggio consigliate |
+| `save(name)` | `ok` oppure `{ reason, data }` |
+| `restart()` | un nuovo `Game`: stessa missione, carico e seme del sito, nuovo seme della partita |
+
+### core/save
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `serialize(state)` | testo | con `FORMAT_VERSION` |
+| `deserialize(text, data)` | stato oppure `{ reason, data }` | applica le migrazioni mancanti, poi controlla che edifici, studi e materiali citati esistano nei dati |
+| `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
+| `FORMAT_VERSION` | numero | |
+| `readCampaignProgress(storage)` | l'avanzamento delle campagne | |
+| `writeCampaignProgress(storage, progress)` | `ok` | |
+
+L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`.
+
+### core/random.js
+
+| Funzione | Restituisce |
+|---|---|
+| `createRandom(seed, state?)` | `{ next(), getState() }`: `next()` dà un numero in [0, 1); con `state` riprende da uno stato salvato |
+
+Lo stato del generatore della partita fa parte del salvataggio; la previsione ne usa una copia (`createRandom(seed, random.getState())`).

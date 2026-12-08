@@ -1,18 +1,18 @@
 {
-	"id": "silva-radura",
-	"photo": "site_jungle_5.png",
+	"id": "glacies-glacier",
+	"photo": "site_ice_4.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 505,
+	"seed": 304,
 	"terrain": {
 		"surface": {
-			"rough": 30,
+			"rough": 20,
 			"impervious": 20,
 			"inaccessible": 10,
-			"scale": 14,
-			"shape": "basin"
+			"scale": 22,
+			"shape": "ridges"
 		}
 	}
 }

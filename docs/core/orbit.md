@@ -4,7 +4,7 @@ Decisioni di progettazione su mappa orbitale, satelliti, lanci e navicella; i te
 
 ## La mappa orbitale
 
-- È la seconda mappa della partita. La gestisce `core/map` e la disegna la stessa vista isometrica del sito.
+- È la seconda mappa della partita. La griglia la gestisce `core/map`; satelliti, lanci, Scalo orbitale e navicella sono di `core/orbit`. La disegna la stessa vista isometrica del sito.
 - Un solo strato. Il terreno è tutto stellato e libero: niente spianatura, niente caselle nascoste.
 - Al centro c'è il pianeta. L'immagine viene dal suo tipo in `planets.json` e la sceglie l'interfaccia. Sulle caselle del pianeta non si piazza niente.
 - Tutti i posti sono risorse segnaposto (categoria `slot`). Satelliti e componenti le richiedono con il solito `requires`.
@@ -48,7 +48,7 @@ Lo Spazioporto dichiara il gruppo che apre:
 ## Lancio
 
 - Ogni Silos di Lancio attivo produce un lancio a turno, un flusso come le unità di controllo.
-- Lanciare vuol dire piazzare con `piazza(cosa, casella, "orbit")`. Il piazzamento consuma l'oggetto dalla Rimessa, il propellente e un lancio.
+- Lanciare vuol dire piazzare con `place(item, tile)`: satelliti e componenti hanno `placement.map: "orbit"`, quindi non serve lo strato. Il piazzamento consuma l'oggetto dalla Rimessa, il propellente e un lancio.
 - Il Modulo d'Atterraggio Automatizzato si piazza allo stesso modo, ma sul sito.
 - Gli edifici che si piazzano così dichiarano `"launch": true` in `placement`.
 
@@ -67,4 +67,15 @@ Lo Spazioporto dichiara il gruppo che apre:
 ## La navicella
 
 - **Componenti:** lo Spazioporto produce scafo e motori. Il carburante è una ricetta che usa il propellente. Ogni componente si lancia sul suo posto dello Scalo orbitale.
-- **`lanciaNavicella()`:** è valido solo se tutti i posti del gruppo sono pieni. È istantaneo: i posti si svuotano e la misura `shipsLaunched` sale di uno.
+- **`launchShip()`:** è valido solo se tutti i posti del gruppo sono pieni. È istantaneo: i posti si svuotano e la misura `shipsLaunched` sale di uno.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `orbitStep(state, context)` | | passo del turno: vita dei satelliti, avvisi di scadenza, lanci dei Silos |
+| `freeSlots(state, orbit)` | i posti liberi di un'orbita o di un gruppo | |
+| `openSlots(state, group)` | | al completamento del primo Spazioporto |
+| `launchShip(state)` | `ok` oppure `{ reason, data }` | il comando `launchShip()` della Partita |

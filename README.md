@@ -10,11 +10,12 @@ JavaScript puro con moduli ES, senza compilazione e senza librerie esterne. Il c
 index.html            il gioco
 core/                 le regole del gioco, senza browser (ADR 0004); progetto in docs/core/
   data/               caricamento e controllo dei dati di data/
-  game/               la Partita: avanzaTurno e comandi
+  game/               la Partita (`Game`): advanceTurn e comandi
   turn/               i passi del turno
   map/                sito e mappa orbitale, caselle, risorse, piazzamento
-  buildings/          ciclo di vita e proprietà degli edifici
+  buildings/          proprietà degli edifici, selettori
   robots/             robot di cantiere al lavoro
+  orbit/              satelliti, lanci, Scalo orbitale, navicella
   colony/             materiali e spazi
   population/         persone, arrivi, censimento
   production/         il passaggio unico del lavoro, rendimento
@@ -22,6 +23,7 @@ core/                 le regole del gioco, senza browser (ADR 0004); progetto in
   mission/            missioni, tappe, obiettivi, misure
   events/             eventi, inneschi, modificatori ambientali
   save/               salvataggio e migrazioni
+  random.js           il generatore casuale con seme
 ui/                   l'interfaccia del gioco; progetto in docs/ui/
   app.js              ingresso e passaggio fra schermate
   start/              menù iniziale, missioni, campagne, partita libera
@@ -54,4 +56,7 @@ sound/
 tests/                stessa struttura di core/ e ui/; helpers/ per leggere i file nei test
 ```
 
-Nomi di file e cartelle in inglese e minuscolo.
+## Convenzioni
+
+- **Codice in inglese** ([ADR 0006](docs/adr/0006-codice-in-inglese.md)): identificatori, nomi di file e cartelle (minuscoli, con trattini), chiavi e id nei dati, segnaposto dei testi.
+- **In italiano**: documenti, glossario, commenti, nomi dei test, messaggi d'errore e testi per il giocatore.

@@ -4,7 +4,7 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## Una sola strada per creare una partita
 
-- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `missioneLibera(scelte)`, senza presentazione né limite di turni.
+- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(choices)`, senza presentazione né limite di turni.
 - Il carico scelto fa parte della partita: "Ricomincia la partita" riparte con lo stesso carico, come con la stessa missione.
 
 ## File della missione
@@ -16,7 +16,7 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## Regole della missione
 
-Un modulo risponde alle domande sulla missione (è escluso?, turni rimasti, limite superato?), così nessun altro modulo legge il file della missione campo per campo.
+Un modulo risponde alle domande sulla missione (è escluso?, turni rimasti, tappa in corso), così nessun altro modulo legge il file della missione campo per campo.
 
 - **Limite di turni N**: la partita può durare N turni; se alla fine del turno N non è vinta, è persa. Nel file resta la scorciatoia `turnLimit`, che il core traduce in una condizione di sconfitta sempre attiva (`turn`, almeno N+1). Turni rimasti = N − turni giocati.
 
@@ -71,3 +71,19 @@ Le parti della navicella e le loro quantità stanno nei dati dello Spazioporto.
 ## Avanzamento della campagna
 
 Si salva a parte, con lo stesso adapter di storage, non dentro la partita. In futuro potrà far parte di un profilo del giocatore.
+
+## Interfaccia
+
+Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono indicativi. Le funzioni che non sono qui restano interne al modulo.
+
+| Funzione | Restituisce | Note |
+|---|---|---|
+| `freeGameMission(choices)` | una missione | |
+| `validateMission(mission, data)` | elenco di errori | lo usa anche l'editor |
+| `isExcluded(mission, kind, id)` | sì/no | edifici, ricette, studi rimossi |
+| `turnsLeft(mission, state)` | turni oppure nessun limite | il limite superato è già una condizione di sconfitta |
+| `currentStage(mission, state)` | la tappa in corso con i suoi obiettivi | |
+| `objectiveSteps(objective, state, data)` | i requisiti da mostrare | per `showSteps` |
+| `outcomeStep(state, context)` | | passo del turno: obiettivi, tappe, vittoria, sconfitta |
+
+Ogni misura in `core/mission/measures/` esporta `{ defaults, measure(state, params, data) }`; `measure` restituisce un numero.

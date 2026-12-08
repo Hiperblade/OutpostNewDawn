@@ -1,17 +1,17 @@
 {
-	"id": "lapis-monoliti",
-	"photo": "site_stone_4.png",
+	"id": "saxum-slopes",
+	"photo": "site_rock_3.png",
 	"size": {
 		"x": 150,
 		"y": 300
 	},
-	"seed": 704,
+	"seed": 603,
 	"terrain": {
 		"surface": {
-			"rough": 25,
-			"impervious": 20,
+			"rough": 30,
+			"impervious": 30,
 			"inaccessible": 15,
-			"scale": 4,
+			"scale": 18,
 			"shape": "patches"
 		}
 	}
