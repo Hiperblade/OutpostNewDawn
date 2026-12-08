@@ -8,6 +8,9 @@
 
 export const TOOLS = {
 	dozer: { items: { surface: "dozer", underground: "dozer", deep: "dozer" }, mode: "single", key: "r", icon: "button_roboDozer.gif", text: "toolDozer" },
+	digger: { items: { underground: "digger", deep: "digger" }, mode: "single", key: "s", icon: "button_roboDigger.gif", text: "toolDigger" },
+	miner: { items: { surface: "miner", underground: "miner", deep: "miner" }, mode: "single", key: "m", icon: "button_roboMiner.gif", text: "toolMiner" },
+	explorer: { items: { surface: "explorer" }, mode: "single", key: "x", icon: "button_roboExplorer.gif", text: "toolExplorer" },
 	pipe: { items: { surface: "pipeSurface", underground: "pipeUnderground", deep: "pipeDeep" }, mode: "line", key: "c", icon: "button_pipeNorthEastSouthWest.gif", text: "toolPipe" },
 	verticalPipe: { items: { surface: "verticalPipeSurface", underground: "verticalPipeDeep" }, mode: "single", key: "v", icon: "button_pipeDown.gif", text: "toolVerticalPipe" }
 };

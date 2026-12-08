@@ -56,7 +56,8 @@ test("il pannello di un edificio mostra immagine, nome, stato, avanzamento del c
 		maxIntegrity: 1000,
 		precedence: "normal",
 		on: null,
-		work: null
+		work: null,
+		demolish: null
 	});
 	const module = buildGameView(game, data, { selected: center }).panel;
 	assert.equal(module.status, "active");

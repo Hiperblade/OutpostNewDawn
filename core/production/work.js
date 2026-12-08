@@ -8,15 +8,17 @@
  *   in giù) sono moltiplicati per il rendimento. Il personale arriva con la popolazione: per ora non ce n'è.
  * - Un cantiere riceve al massimo `rules.constructionPointsPerTurn` punti dalla manodopera dei RoboWorker e paga
  *   il costo per turno in proporzione; senza i materiali resta fermo e la manodopera va avanti.
- * - Chi non lavora: scollegato, spento, a riposo (laboratori e industrie, se ciò che producono non serve a nessuno).
+ * - Chi non lavora: scollegato, spento, in demolizione, a riposo (laboratori e industrie, se ciò che producono non
+ *   serve a nessuno).
  *
  * Per ogni edificio e cantiere il resoconto ha in `work[id]` { efficiency, production, consumption, reasons },
- * con tutti i motivi per cui non ha lavorato o ha lavorato meno.
+ * con tutti i motivi per cui non ha lavorato o ha lavorato meno; in `labor` { available, used } la manodopera dei RoboWorker.
  */
 
 import { completeBuilding } from "../map/lifecycle.js";
 import { addStock, removeStock, missingMaterials } from "../colony/stock.js";
 import { networkOf } from "../map/network.js";
+import { isBeingDemolished } from "../buildings/demolition.js";
 
 /** Le precedenze, dalla più alta. */
 export const PRECEDENCES = ["high", "normal", "low"];
@@ -79,6 +81,10 @@ function sortOutWorkers(state, data)
 		else if(!building.construction && building.on === false)
 		{
 			results[building.id] = notWorking([{ reason: "off" }]);
+		}
+		else if(isBeingDemolished(state, building))
+		{
+			results[building.id] = notWorking([{ reason: "demolishing" }]);
 		}
 		else
 		{
@@ -263,7 +269,8 @@ export function workStep(state, context)
 	{
 		addStock(state, data.buildings[satellite.building].operation?.production ?? {});
 	}
-	let labor = (state.stock.roboWorker ?? 0) * data.population.work.roboWorker;
+	const availableLabor = (state.stock.roboWorker ?? 0) * data.population.work.roboWorker;
+	let labor = availableLabor;
 	const { workers, results } = sortOutWorkers(state, data);
 	for(const { building, needs } of workOrder(data, workers))
 	{
@@ -279,4 +286,5 @@ export function workStep(state, context)
 		}
 	}
 	report.work = results;
+	report.labor = { available: availableLabor, used: availableLabor - labor };
 }

@@ -14,7 +14,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
   | Comando | Cosa fa |
   |---|---|
   | `place(item, tile, layer)` | edifici, condotti, robot (il Robot Esploratore su un punto di interesse) sul sito, nello strato indicato. Per gli oggetti della mappa orbitale (`placement.map: "orbit"`) è `place(item, tile)`, senza strato: la mappa la sceglie l'oggetto. Con `launch` consuma un lancio e il propellente ([orbit.md](orbit.md)) |
-  | `demolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi |
+  | `demolish(tile, layer)` / `canDemolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi. Motivi: `noBuilding`, `indestructible`, `alreadyDemolishing` e quelli della Ruspa ([map.md](map.md)) |
   | `enqueue(study)` / `dequeue(study)` / `reorder(queue, order)` | coda di ricerca |
   | `setQuantity(recipe, n)` / `reorder(queue, order)` | coda di produzione |
   | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
@@ -81,6 +81,9 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getDeployments(item, tile)` | gli edifici che `item` dispiega se sta in `tile`, `[{ building, tile }]` |
 | `isRobot(item)` | se `item` è un robot di cantiere e non un edificio |
 | `getDetectedResources()` | i giacimenti rilevati dai satelliti, in tutti gli strati: `[{ type, layer, x, y }]` ([map.md](map.md)) |
+| `getKnownResources()` | i giacimenti conosciuti: in superficie quelli vicini alla colonia, sotto quelli rivelati |
+| `getPointsOfInterest()` | i punti di interesse, `[{ type, layer, x, y, explored }]` |
+| `getRobots()` | i robot del turno previsto: `{ labor, controlUnits, types, working }`; `labor` e `controlUnits` sono `{ available, used }`, `types` `[{ type, total, working, free }]`, `working` `[{ type, x, y, layer, at, task, waiting }]` con `at` la casella dove si trova e `task` `level`, `demolish`, `reveal` o `explore` |
 | `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(name)` | `ok` oppure `{ reason, data }` |

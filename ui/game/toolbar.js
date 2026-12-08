@@ -1,7 +1,8 @@
 /**
  * La barra degli strumenti (docs/ui/ui.md, "Barra degli strumenti"). Per ora a sinistra gli strumenti
  * di ui/shared/tools.js e il pulsante Edifici: un clic sceglie lo strumento, un altro clic lo annulla. Sono accesi
- * gli strumenti che lavorano nello strato che si guarda; prima dell'atterraggio nessuno. A destra il pulsante Report.
+ * gli strumenti che lavorano nello strato che si guarda; prima dell'atterraggio nessuno. Uno strumento che manda
+ * un robot mostra quanti ne sono liberi. A destra il pulsante Report.
  */
 
 import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, interfaceImage } from "../shared/tools.js";
@@ -30,8 +31,11 @@ export function mount(element, context)
 	{
 		const button = toolButton(context.getText, entry);
 		button.addEventListener("click", () => context.selectTool(current === tool ? null : tool));
+		const count = document.createElement("span");
+		count.className = "toolbar-count";
+		button.append(count);
 		bar.append(button);
-		return { tool, button };
+		return { tool, button, count };
 	});
 	const buildings = toolButton(context.getText, BUILDINGS_BUTTON);
 	buildings.addEventListener("click", () => context.togglePicker());
@@ -46,9 +50,13 @@ export function mount(element, context)
 		update(view)
 		{
 			current = view.tool;
-			for(const { tool, button } of buttons)
+			for(const { tool, button, count } of buttons)
 			{
 				button.disabled = !view.enabledTools.includes(tool);
+				// Gli strumenti dei robot si chiamano come il robot che mandano.
+				const free = view.freeRobots[tool];
+				count.hidden = free === undefined;
+				count.textContent = free ?? "";
 				button.classList.toggle("pressed", tool === view.tool);
 			}
 			buildings.disabled = view.buildables.length === 0;

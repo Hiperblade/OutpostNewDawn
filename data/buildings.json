@@ -305,6 +305,8 @@
         {"dx": 0, "dy": 0, "layer": 1, "image": "mine.gif"}
       ],
       "requires": "metal",
+      "robot": "miner",
+      "hiddenBelow": true,
       "levelGround": false
     },
     "construction": {"work": 8, "costPerTurn": {}, "image": "site_surface.gif"},
@@ -321,6 +323,8 @@
         {"dx": 0, "dy": 0, "layer": 1, "image": "mine_deep.gif"}
       ],
       "requires": "mineral",
+      "robot": "miner",
+      "hiddenBelow": true,
       "levelGround": false
     },
     "construction": {"work": 8, "costPerTurn": {}, "image": "site_underground.gif"},
@@ -338,6 +342,8 @@
       "layer": "deep",
       "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mine_radioactive.gif"}],
       "requires": "radioactive",
+      "robot": "miner",
+      "hiddenBelow": true,
       "levelGround": false
     },
     "construction": {"work": 8, "costPerTurn": {}, "image": "site_deep.gif"},

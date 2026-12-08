@@ -16,7 +16,7 @@ export const SCHEMAS = {
 		category: ANY, priority: ANY, indestructible: ANY, verticalPassage: ANY,
 		deployedOnly: ANY, alwaysAvailable: ANY, risk: ANY,
 		placement: {
-			layer: ANY, requires: ANY, levelGround: ANY, limit: ANY, cost: AMOUNTS, launch: ANY, map: ANY,
+			layer: ANY, requires: ANY, robot: ANY, hiddenBelow: ANY, levelGround: ANY, limit: ANY, cost: AMOUNTS, launch: ANY, map: ANY,
 			parts: { [ITEMS]: { dx: ANY, dy: ANY, layer: ANY, image: ANY } }
 		},
 		construction: { work: ANY, costPerTurn: AMOUNTS, image: ANY },

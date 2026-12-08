@@ -4,6 +4,7 @@
 
 import { STEPS } from "./steps.js";
 import { settleStock, createLedger } from "../colony/stock.js";
+import { learnSurfaceDeposits } from "../map/deposits.js";
 
 /**
  * Gioca un turno sullo stato che riceve, cambiandolo.
@@ -36,11 +37,12 @@ export function forecast(state, context)
 }
 
 /**
- * La chiusura del turno: l'eccedenza del turno si conserva fino alla capacità e il resto va perso (fatto
+ * La chiusura del turno: i giacimenti di superficie vicini agli edifici diventano conosciuti; l'eccedenza del turno si conserva fino alla capacità e il resto va perso (fatto
  * `materialsLost`), i flussi ripartono da zero, il turno avanza. `ledger` è il registro del turno (createLedger).
  */
 export function closeTurn(state, { data, report, ledger })
 {
+	learnSurfaceDeposits(state, data, (fact) => report.facts.push(fact));
 	const lost = settleStock(state, data, ledger);
 	if(Object.keys(lost).length > 0)
 	{

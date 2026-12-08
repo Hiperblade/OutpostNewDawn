@@ -1,6 +1,7 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Materiali e Spazi,
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Manodopera e robot,
+ * Materiali e Spazi,
  * dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
@@ -21,6 +22,10 @@ const SECTIONS = [
 	{
 		id: "maintenance", name: "reportMaintenance", description: "reportMaintenanceDescription",
 		summary: maintenanceSummary, details: maintenanceDetails, problem: ({ maintenance }) => maintenance.level === "danger"
+	},
+	{
+		id: "workforce", name: "reportWorkforce", description: "reportWorkforceDescription",
+		summary: workforceSummary, details: workforceDetails, problem: ({ workforce }) => workforce.working.some((robot) => robot.waiting)
 	},
 	{
 		id: "materials", name: "reportMaterials", description: "reportMaterialsDescription",
@@ -135,6 +140,43 @@ function maintenanceDetails({ maintenance }, context)
 	];
 }
 
+/** Un elemento cliccabile che centra la mappa su una casella. */
+function tileLink(context, tile, layer, text)
+{
+	const link = element("button", "report-building", text);
+	link.addEventListener("click", (event) =>
+	{
+		event.stopPropagation();
+		context.focusTile(tile, layer);
+	});
+	return link;
+}
+
+function workforceSummary({ workforce }, { getText })
+{
+	const robots = workforce.types.reduce((sum, type) => ({ working: sum.working + type.working, total: sum.total + type.total }), { working: 0, total: 0 });
+	const waiting = workforce.working.filter((robot) => robot.waiting).length;
+	return [
+		fillBar(workforce.labor.used, workforce.labor.available),
+		element("span", "", getText("reportLabor", workforce.labor)),
+		element("span", "", getText("reportRobots", robots)),
+		element("span", "", getText("reportControlUnits", workforce.controlUnits)),
+		...(waiting > 0 ? [element("span", "report-chip", getText("reportRobotsWaiting", { count: waiting }))] : [])
+	];
+}
+
+/** Una riga per tipo di robot, poi quelli al lavoro: un clic centra la mappa sulla loro casella. */
+function workforceDetails({ workforce }, context)
+{
+	const { getText } = context;
+	return [
+		...workforce.types.map((type) => element("div", "", getText("reportRobotType", { item: type.type, ...type }))),
+		...(workforce.working.length > 0 ? [element("div", "report-subtitle", getText("reportRobotsWorking"))] : []),
+		...workforce.working.map((robot) => tileLink(context, robot.at, robot.layer,
+			getText(robot.waiting ? "reportRobotWaiting" : "reportRobotWorking", { item: robot.type, task: getText(`task.${robot.task}`) })))
+	];
+}
+
 function materialsSummary({ materials }, { getText })
 {
 	const losing = materials.filter((row) => row.lost > 0).length;
@@ -203,7 +245,8 @@ function stoppedDetails({ stopped }, context)
 
 /**
  * @param {HTMLElement} parent
- * @param {{ getText: Function, toggleReport: Function, focusBuilding: (id: number) => void }} context
+ * @param {{ getText: Function, toggleReport: Function, focusBuilding: (id: number) => void,
+ *   focusTile: (tile: { x: number, y: number }, layer: string) => void }} context
  */
 export function mount(parent, context)
 {

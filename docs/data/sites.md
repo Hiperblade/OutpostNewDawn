@@ -21,6 +21,7 @@ Schema di `data/planets.json` e dei file in `data/sites/`. I termini sono nel [g
 - `environment`: i modificatori ambientali predefiniti del tipo (0-100, 50 normale): `volcanicActivity`, `seismicActivity`, `ionosphere`, `troposphere`, `cryosphere`, `biosphere`. Pianeta, sito e missione possono cambiarli.
 - `abundance`: quante risorse di ogni tipo si piazzano a caso nel sito. Vale per metallo, minerali e radioattivi. Fumarole e Nidi alieni hanno un'abbondanza di base unica (`linkedAbundance` in cima al file: fumarole 20, Nidi 4) moltiplicata per modificatore / 50: fumarole con l'attività vulcanica, Nidi con la biosfera.
 - `pointOfInterestAspect`: l'aspetto predefinito dei punti di interesse su quel tipo di pianeta.
+- `pointOfInterestContent`: il contenuto predefinito dei punti di interesse su quel tipo di pianeta, per ora `{ "materials": { … } }`: ciò che l'Esploratore porta al rientro.
 - `orbitSlots` (facoltativo): posti per orbita su quel tipo di pianeta, per esempio `{ "orbitMicrowave": 3 }`; se manca vale [`data/orbit.json`](../core/orbit.md).
 - `image` del pianeta: la usa anche la mappa orbitale, al centro.
 - Nomi di pianeti e siti stanno in `data/texts/it/`, sotto il loro id.
@@ -85,6 +86,7 @@ Se un seme non le rispetta, il generatore prova il seme successivo (seme + 1, po
 - La zona d'atterraggio è un quadrato di lato `landingArea` senza risorse e senza caselle inaccessibili in superficie. Fra quelle buone si sceglie la più vicina al centro della mappa.
 - "Metallo vicino" vuol dire un giacimento di metallo a distanza in linea d'aria non oltre `metalWithin`, contata dal centro della zona.
 - Si provano al massimo 50 semi; se nessuno va bene, il generatore lo dice con un errore.
+- Dopo i giacimenti, il generatore piazza `pointsOfInterest` punti di interesse in superficie, lo stesso numero su ogni sito; quelli con un nome e un testo li piazza la missione.
 - Fumarole e Nidi seguono i modificatori del tipo di pianeta, cambiati da quelli passati al generatore (per ora dalla missione; il file del sito non ne ha).
 - Il risultato contiene il seme usato, la spianatura delle caselle dei tre strati, le risorse (tipo, strato, posizione) e la zona d'atterraggio.
 - Le forme:

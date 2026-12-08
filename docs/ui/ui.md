@@ -138,7 +138,7 @@ Disposizione di OutpostTLH:
 
 ### Barra degli strumenti
 
-- **A sinistra:** Ruspa, Scavatrice, RoboMiner, Esploratore; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici.
+- **A sinistra:** Ruspa (R), Scavatrice (S), RoboMiner (M), Esploratore (X), ciascuno con il numero dei robot liberi; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici. La Scavatrice lavora solo sotto, l'Esploratore solo in superficie. La Ruspa su un edificio lo demolisce.
 - **A destra:** Turno successivo; Studi, Produzione, Report; Aiuto, Salvataggi, Musica.
 - Il pulsante Cura non c'è più: curano le Strutture Mediche accese.
 
@@ -169,7 +169,7 @@ Disposizione di OutpostTLH:
 - Immagine e nome.
 - Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
-- Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci.
+- Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
 - Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
 - Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.

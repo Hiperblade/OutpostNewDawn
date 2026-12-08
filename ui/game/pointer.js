@@ -31,9 +31,9 @@ export const withPickerToggled = (pointer) => ({ ...pointer, pickerOpen: !pointe
 export const withReportToggled = (pointer) => ({ ...pointer, reportOpen: !pointer.reportOpen });
 
 /**
- * Un clic su un edificio del Report: il Report si chiude, la mappa va nello strato dell'edificio e si centra su di lui,
- * che resta selezionato per il pannello. Il piazzamento in corso si annulla.
- * @param {{ x: number, y: number, layer: string }} building
+ * Un clic su un edificio o un robot del Report: il Report si chiude, la mappa va nel suo strato e si centra sulla sua
+ * casella, che resta selezionata per il pannello. Il piazzamento in corso si annulla.
+ * @param {{ x: number, y: number, layer: string }} target
  */
 export function withFocus(pointer, { x, y, layer })
 {

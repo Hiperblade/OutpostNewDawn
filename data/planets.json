@@ -15,7 +15,8 @@
         "biosphere": 10
       },
       "abundance": {"metal": 50, "mineral": 30, "radioactive": 20},
-      "pointOfInterestAspect": "meteorite"
+      "pointOfInterestAspect": "meteorite",
+      "pointOfInterestContent": {"materials": {"radioactiveOre": 20, "metalOre": 40}}
     },
     "asteroid": {
       "color": "#8a8a8a",
@@ -28,7 +29,8 @@
         "biosphere": 0
       },
       "abundance": {"metal": 90, "mineral": 30, "radioactive": 10},
-      "pointOfInterestAspect": "crashedProbe"
+      "pointOfInterestAspect": "crashedProbe",
+      "pointOfInterestContent": {"materials": {"ironBar": 20, "cristalOre": 20}}
     },
     "ice": {
       "color": "#a9cce3",
@@ -41,7 +43,8 @@
         "biosphere": 10
       },
       "abundance": {"metal": 40, "mineral": 60, "radioactive": 5},
-      "pointOfInterestAspect": "crashedShip"
+      "pointOfInterestAspect": "crashedShip",
+      "pointOfInterestContent": {"materials": {"food": 40, "mediKit": 10}}
     },
     "desert": {
       "color": "#d4ac0d",
@@ -54,7 +57,8 @@
         "biosphere": 10
       },
       "abundance": {"metal": 50, "mineral": 60, "radioactive": 15},
-      "pointOfInterestAspect": "crashedProbe"
+      "pointOfInterestAspect": "crashedProbe",
+      "pointOfInterestContent": {"materials": {"ironBar": 20, "goods": 20}}
     },
     "jungle": {
       "color": "#27ae60",
@@ -67,7 +71,8 @@
         "biosphere": 90
       },
       "abundance": {"metal": 60, "mineral": 40, "radioactive": 5},
-      "pointOfInterestAspect": "alienCarcass"
+      "pointOfInterestAspect": "alienCarcass",
+      "pointOfInterestContent": {"materials": {"food": 40, "mediKit": 20}}
     },
     "rock": {
       "color": "#a04000",
@@ -80,7 +85,8 @@
         "biosphere": 20
       },
       "abundance": {"metal": 70, "mineral": 40, "radioactive": 10},
-      "pointOfInterestAspect": "alienRuins"
+      "pointOfInterestAspect": "alienRuins",
+      "pointOfInterestContent": {"materials": {"ironBar": 30, "mineralOre": 30}}
     },
     "stone": {
       "color": "#7f8c8d",
@@ -93,7 +99,8 @@
         "biosphere": 20
       },
       "abundance": {"metal": 60, "mineral": 50, "radioactive": 10},
-      "pointOfInterestAspect": "meteorite"
+      "pointOfInterestAspect": "meteorite",
+      "pointOfInterestContent": {"materials": {"goods": 20, "cristalOre": 20}}
     }
   },
   "planets": [

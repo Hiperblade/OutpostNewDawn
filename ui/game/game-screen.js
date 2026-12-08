@@ -18,7 +18,7 @@ import * as reportPage from "../reports/report-page.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
-export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff"];
+export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish"];
 
 /**
  * @param {HTMLElement} element
@@ -61,10 +61,11 @@ export function mount(element, { game, data, images })
 	const setLineStart = (tile) => change({ ...pointer, lineStart: tile });
 	const toggleReport = () => change(withReportToggled(pointer));
 	const focusBuilding = (id) => change(withFocus(pointer, game.getState().buildings.find((building) => building.id === id)));
+	const focusTile = (tile, layer) => change(withFocus(pointer, { ...tile, layer }));
 
 	const context = {
 		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel,
-		toggleReport, focusBuilding
+		toggleReport, focusBuilding, focusTile
 	};
 	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, reportPage]
 		.map((view) => view.mount(screen, context));

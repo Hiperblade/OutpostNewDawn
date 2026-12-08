@@ -93,6 +93,22 @@ html, body, #app
 	cursor: pointer;
 }
 
+.toolbar-button
+{
+	position: relative;
+}
+
+.toolbar-count
+{
+	position: absolute;
+	right: 1px;
+	bottom: 0;
+	font-size: 11px;
+	color: white;
+	text-shadow: 0 0 2px black;
+	pointer-events: none;
+}
+
 .toolbar-button.pressed
 {
 	outline: 2px solid rgb(119, 207, 60);

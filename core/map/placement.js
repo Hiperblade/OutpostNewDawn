@@ -125,7 +125,8 @@ function tileProblem(state, occupied, part, { levelled, hidden, requires })
 	const { size, layers } = state.site;
 	const where = { x: part.x, y: part.y, layer: part.layer };
 	const leveling = layers[part.layer][tileIndex(size, part.x, part.y)];
-	if(morphology(leveling) === "inaccessible")
+	// La casella di una risorsa richiesta accoglie il suo edificio qualunque sia il terreno.
+	if(morphology(leveling) === "inaccessible" && !requires)
 	{
 		return { reason: "inaccessible", data: where };
 	}
@@ -136,8 +137,11 @@ function tileProblem(state, occupied, part, { levelled, hidden, requires })
 	return null;
 }
 
-/** I problemi che non dipendono dalle caselle: disponibilità, strato, limite, costo. */
-function itemProblem(state, data, item, layer)
+/**
+ * I problemi che non dipendono dalle caselle: disponibilità, robot, strato, limite, costo. Un edificio che si piazza
+ * solo con un robot (`placement.robot`, le miniere col RoboMiner) ha il motivo `needsRobot`, se non lo piazza `robot`.
+ */
+function itemProblem(state, data, item, layer, robot)
 {
 	const building = data.buildings[item];
 	if(!building)
@@ -153,6 +157,10 @@ function itemProblem(state, data, item, layer)
 	if(notLanded)
 	{
 		return notLanded;
+	}
+	if(building.placement.robot && building.placement.robot !== robot)
+	{
+		return { reason: "needsRobot", data: { item, robot: building.placement.robot } };
 	}
 	if(layer !== building.placement.layer)
 	{
@@ -174,8 +182,10 @@ function itemProblem(state, data, item, layer)
 /**
  * Ogni casella dell'edificio e degli edifici che dispiega, con il suo problema (null se va bene).
  * Le parti nello strato più alto chiedono terreno spianato se `levelGround` (vero se non indicato);
+ * la parte sulla risorsa richiesta (`requires`) va bene anche su terreno inaccessibile;
  * le parti dispiegate no, perché il dispiegamento spiana le sue caselle. Nessuna parte va su una casella inaccessibile.
- * La parte di sotto di un passaggio fra strati (`verticalPassage`) può stare su una casella nascosta: è lui che la rivela.
+ * La parte di sotto di un passaggio fra strati (`verticalPassage`) può stare su una casella nascosta: è lui che la rivela;
+ * così anche le parti di sotto di chi ha `placement.hiddenBelow` (il pozzo di una miniera).
  * @returns {{ x: number, y: number, layer: string, problem: object | null }[]}
  */
 export function previewPlacement(state, data, item, tile, layer)
@@ -189,7 +199,7 @@ export function previewPlacement(state, data, item, tile, layer)
 	const own = partsOf(data, item, tile, layer).map((part) => ({
 		part,
 		levelled: part.top && building.placement.levelGround !== false,
-		hidden: !part.top && building.verticalPassage === true,
+		hidden: !part.top && (building.verticalPassage === true || building.placement.hiddenBelow === true),
 		// La risorsa richiesta sta sul punto di piazzamento, nello strato dell'edificio.
 		requires: part.top && part.x === tile.x && part.y === tile.y ? building.placement.requires ?? null : null
 	}));
@@ -206,7 +216,7 @@ export function previewPlacement(state, data, item, tile, layer)
 
 /**
  * Gli edifici che si possono scegliere per uno strato: quelli sbloccati (o sempre disponibili), mai quelli
- * dispiegati né quelli della mappa orbitale, in ordine di priorità. Ciascuno con il problema che non dipende
+ * dispiegati, quelli della mappa orbitale e quelli che piazza un robot, in ordine di priorità. Ciascuno con il problema che non dipende
  * dalle caselle (atterraggio, limite, costo), o null.
  * @returns {{ item: string, problem: object | null }[]}
  */
@@ -214,15 +224,15 @@ export function buildableItems(state, data, layer)
 {
 	return Object.entries(data.buildings)
 		.filter(([item, building]) => building.placement.layer === layer && building.placement.map !== "orbit"
-			&& !building.deployedOnly && (building.alwaysAvailable || isUnlocked(state, data, "building", item)))
+			&& !building.deployedOnly && !building.placement.robot && (building.alwaysAvailable || isUnlocked(state, data, "building", item)))
 		.sort(([, a], [, b]) => a.priority - b.priority)
 		.map(([item]) => ({ item, problem: itemProblem(state, data, item, layer) }));
 }
 
-/** "ok" oppure { reason, data }. */
-export function checkPlacement(state, data, item, tile, layer)
+/** "ok" oppure { reason, data }. `robot`: il robot che piazza l'edificio, se c'è. */
+export function checkPlacement(state, data, item, tile, layer, { robot = null } = {})
 {
-	const problem = itemProblem(state, data, item, layer)
+	const problem = itemProblem(state, data, item, layer, robot)
 		?? previewPlacement(state, data, item, tile, layer).find((part) => part.problem)?.problem;
 	return problem ?? OK;
 }

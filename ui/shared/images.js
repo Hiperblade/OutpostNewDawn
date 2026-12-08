@@ -44,7 +44,7 @@ export function buildingImage(image, sides = "")
 export const resourceImage = (image) => `images/resources/${image}`;
 
 /** Le immagini dei robot al lavoro. */
-const ROBOT_IMAGES = { dozer: "RoboDozer.gif" };
+const ROBOT_IMAGES = { dozer: "RoboDozer.gif", digger: "RoboDigger.gif", miner: "RoboMiner.gif", explorer: "RoboExplorer.gif" };
 
 /** L'immagine di un robot al lavoro. */
 export function robotImage(type)

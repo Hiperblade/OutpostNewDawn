@@ -16,7 +16,10 @@ import { checkPrecedence, setPrecedence, checkSwitch, setSwitch } from "../build
 import { placeItem } from "../map/lifecycle.js";
 import { networkOf } from "../map/network.js";
 import { detectedResources, revealedResources, isRevealed } from "../map/reveal.js";
-import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots } from "../robots/robots.js";
+import { knownResources, mapResources } from "../map/deposits.js";
+import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots, robotsSummary } from "../robots/robots.js";
+import { demolitionProblem, removeBuilding } from "../buildings/demolition.js";
+import { pointsOfInterest } from "../map/points-of-interest.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -26,9 +29,6 @@ export { OK } from "../map/placement.js";
 /** Le precedenze, dalla più alta, e i motivi di chi vorrebbe lavorare ma non ha ciò che serve. */
 export { PRECEDENCES, SHORTAGES } from "../production/work.js";
 
-/** Chi controlla, mostra e piazza: gli edifici o i robot di cantiere. */
-const BUILDING_PLACER = { check: checkPlacement, preview: previewPlacement, place: placeItem };
-const ROBOT_PLACER = { check: checkRobot, preview: previewRobot, place: placeRobot };
 
 /**
  * @param {{ mission: object, cargo?: Record<string, number>, data: object, seed: number }} options
@@ -52,7 +52,10 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 			resources: site.resources,
 			landing: site.landing,
 			// La superficie è tutta rivelata; qui le caselle rivelate degli altri strati.
-			revealed: { underground: [], deep: [] }
+			revealed: { underground: [], deep: [] },
+			// I giacimenti di superficie conosciuti e i punti di interesse esplorati, come indici delle caselle.
+			known: [],
+			explored: []
 		},
 		orbit: { satellites: satellitesInCargo(cargo, data) },
 		// Per ora la ricerca è solo questo: gli studi di base completati a inizio partita.
@@ -143,20 +146,52 @@ class Game
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
 	canPlace(item, tile, layer)
 	{
-		return this.#placer(item).check(this.#state, this.#data, item, tile, layer);
+		return this.#placer(item).check(item, tile, layer);
 	}
 
 	/** Ogni casella dell'edificio e di quelli che dispiega, con il suo problema o null. */
 	previewPlacement(item, tile, layer)
 	{
-		return this.#placer(item).preview(this.#state, this.#data, item, tile, layer);
+		return this.#placer(item).preview(item, tile, layer);
 	}
 
 	/** Piazza un edificio: apre il cantiere. "ok" oppure { reason, data }, e allora lo stato non cambia. */
 	place(item, tile, layer)
 	{
 		return this.#command(this.canPlace(item, tile, layer),
-			(state) => this.#placer(item).place(state, this.#data, item, { x: tile.x, y: tile.y }, layer));
+			(state) => this.#placer(item).place(state, item, { x: tile.x, y: tile.y }, layer));
+	}
+
+	/**
+	 * Demolisce l'edificio con una parte nella casella dello strato: un cantiere si annulla subito, un edificio lo
+	 * demolisce una Ruspa (docs/core/game.md). "ok" oppure { reason, data }.
+	 */
+	demolish(tile, layer)
+	{
+		const building = buildingAt(this.#state, this.#data, tile, layer);
+		if(building?.construction)
+		{
+			return this.#command(this.canDemolish(tile, layer),
+				(state) => removeBuilding(state, state.buildings.find((each) => each.id === building.id)));
+		}
+		return this.#command(this.canDemolish(tile, layer), (state) => placeRobot(state, this.#data, "dozer", tile, layer));
+	}
+
+	/** "ok" oppure { reason, data }: lo stesso controllo di demolish. */
+	canDemolish(tile, layer)
+	{
+		const building = buildingAt(this.#state, this.#data, tile, layer);
+		if(!building)
+		{
+			return { reason: "noBuilding", data: { x: tile.x, y: tile.y, layer } };
+		}
+		// Prima ciò che non dipende dalle Ruspe: un indistruttibile non si demolisce mai.
+		const problem = demolitionProblem(this.#state, this.#data, building);
+		if(problem || building.construction)
+		{
+			return problem ?? OK;
+		}
+		return this.canPlace("dozer", tile, layer);
 	}
 
 	getLastReport()
@@ -280,6 +315,40 @@ class Game
 		return detectedResources(this.#state, this.#data);
 	}
 
+	/** I giacimenti conosciuti: in superficie quelli vicini alla colonia, sotto quelli rivelati. { type, layer, x, y } */
+	getKnownResources()
+	{
+		return knownResources(this.#state);
+	}
+
+	/** I punti di interesse, visibili fin dall'inizio, ciascuno con `explored`: { type, layer, x, y, explored }. */
+	getPointsOfInterest()
+	{
+		return pointsOfInterest(this.#state);
+	}
+
+	/**
+	 * Le risorse che la mappa dello strato mostra (docs/core/map.md): giacimenti rilevati e conosciuti, punti di
+	 * interesse con `aspect` ed `explored`. { type, layer, x, y, aspect?, explored? }
+	 */
+	getMapResources(layer)
+	{
+		return mapResources(this.#state, this.#data, layer);
+	}
+
+	/**
+	 * I robot nel turno previsto (docs/core/map.md, "core/robots"): { labor, controlUnits, types, working }.
+	 * `labor` e `controlUnits` sono { available, used }; `types` ha per ogni tipo { type, total, working, free };
+	 * `working` ha i robot al lavoro all'inizio del turno, { type, x, y, layer, at, task, waiting }: `at` è la casella
+	 * dove si trova (per l'Esploratore lungo la strada, x e y sono il punto di interesse), `task` è
+	 * "level", "demolish", "reveal" o "explore" e `waiting` dice se è fermo per le unità di controllo.
+	 */
+	getRobots()
+	{
+		const { report } = this.#forecastTurn();
+		return { labor: report.labor, ...robotsSummary(this.#state, report) };
+	}
+
 	/** Le risorse sulle caselle rivelate del sottosuolo e della profondità: { type, layer, x, y }. */
 	getRevealedResources()
 	{
@@ -291,10 +360,24 @@ class Game
 		return landingZones(this.#state, this.#data);
 	}
 
-	/** Chi controlla, mostra e piazza `item`: i robot di cantiere o gli edifici. */
+	/** Chi controlla, mostra e piazza `item`: un edificio, oppure un robot con le unità di controllo del turno previsto. */
 	#placer(item)
 	{
-		return isRobot(this.#data, item) ? ROBOT_PLACER : BUILDING_PLACER;
+		const data = this.#data;
+		if(!isRobot(data, item))
+		{
+			return {
+				check: (...args) => checkPlacement(this.#state, data, ...args),
+				preview: (...args) => previewPlacement(this.#state, data, ...args),
+				place: (state, ...args) => placeItem(state, data, ...args)
+			};
+		}
+		const turn = () => ({ controlUnits: this.#forecastTurn().report.robots.controlUnits.available });
+		return {
+			check: (...args) => checkRobot(this.#state, data, ...args, turn()),
+			preview: (...args) => previewRobot(this.#state, data, ...args, turn()),
+			place: (state, ...args) => placeRobot(state, data, ...args)
+		};
 	}
 
 	/** Esegue un comando se il controllo è "ok"; restituisce l'esito del controllo. */

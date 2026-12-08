@@ -11,7 +11,7 @@ L'elenco sta in un solo posto (`core/turn/steps.js`). Ogni passo è una funzione
 3. **Lavoro**: il passaggio unico per edifici, cantieri, coda di produzione e coda di ricerca ([production.md](production.md)). Un cantiere che raggiunge i suoi punti si completa qui (dispiegamento, rivelazione delle caselle) e lavora dal turno dopo.
 4. **Manutenzione**: riparazioni, danni, edifici scollegati, distruzioni.
 5. **Orbite**: durata dei satelliti, lanci dai Silos.
-6. **Robot**: usura, lavoro di Ruspa, Scavatrice, Esploratore.
+6. **Robot**: usura, lavoro di Ruspa, Scavatrice, Esploratore, finché ci sono unità di controllo.
 7. **Popolazione**: invecchiamento, istruzione, sussistenza, malattie, mortalità naturale; usa ciò che è stato prodotto in questo turno.
 8. **Arrivi**.
 9. **Nuovi eventi**: partono qui, con effetto dal turno dopo.
@@ -48,5 +48,5 @@ Ogni passo è `nameStep(state, context)` e lo esporta il modulo che lo possiede;
 |---|---|
 | `runTurn(state, context)` | il resoconto; esegue i passi e la chiusura |
 | `forecast(state, context)` | `{ state, report }`: lo stato previsto e il resoconto del turno previsto, su una copia di stato e generatore |
-| `closeTurn(state, context)` | conserva l'eccedenza del turno fino alla capacità (`settleStock`, [colony.md](colony.md)), registra ciò che va perso (fatto `materialsLost`) e fa avanzare il turno |
+| `closeTurn(state, context)` | rende conosciuti i giacimenti di superficie vicini agli edifici (`learnSurfaceDeposits`), conserva l'eccedenza del turno fino alla capacità (`settleStock`, [colony.md](colony.md)), registra ciò che va perso (fatto `materialsLost`) e fa avanzare il turno |
 | `warningsStep(state, context)` | aggiunge gli avvisi al resoconto |

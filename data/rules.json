@@ -7,7 +7,8 @@
     "underground": {"rough": 25, "impervious": 25, "inaccessible": 25, "scale": 8, "shape": "patches"},
     "deep": {"rough": 25, "impervious": 25, "inaccessible": 25, "scale": 8, "shape": "patches"}
   },
-  "playableSite": {"landingArea": 3, "metalWithin": 15, "resourceBorder": 1},
+  "playableSite": {"landingArea": 3, "metalWithin": 15, "resourceBorder": 1, "pointsOfInterest": 4},
+  "knownDepositDistance": 10,
   "landingZones": {"count": 4, "radius": 12, "maxExtra": 30, "edge": 3},
   "warnings": {"foodTurns": 5, "satelliteExpiryTurns": 5}
 }

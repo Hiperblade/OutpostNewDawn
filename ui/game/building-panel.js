@@ -13,6 +13,7 @@ const STATUS_TEXTS = {
 	stopped: "statusStopped",
 	idle: "statusIdle",
 	off: "statusOff",
+	demolishing: "statusDemolishing",
 	disconnected: "statusDisconnected"
 };
 
@@ -60,13 +61,15 @@ function contentOf(panel, getText)
 		title: getText(panel.morphology),
 		lines: [
 			getText("panelLeveling", { turns: panel.leveling }),
-			panel.resource ? getText("panelResource", { resource: panel.resource }) : getText("panelNoResource")
+			panel.resource ? getText("panelResource", { resource: panel.resource }) : getText("panelNoResource"),
+			...(panel.explored === undefined ? [] : [getText(panel.explored ? "panelExplored" : "panelNotExplored")])
 		]
 	};
 }
 
 /**
- * I controlli di un edificio: i pulsanti della precedenza e, se non è un cantiere, l'interruttore.
+ * I controlli di un edificio: i pulsanti della precedenza, se non è un cantiere l'interruttore, e se si può
+ * demolire il pulsante Demolisci.
  * Mandano i comandi della Partita.
  */
 function controlsOf(panel, { getText, send })
@@ -90,6 +93,18 @@ function controlsOf(panel, { getText, send })
 		button.className = "building-panel-switch";
 		button.textContent = getText(panel.on ? "switchOff" : "switchOn");
 		button.addEventListener("click", () => send({ command: panel.on ? "turnOff" : "turnOn", args: [panel.id] }));
+		controls.append(button);
+	}
+	if(panel.demolish)
+	{
+		// Senza Ruspe libere o già in demolizione il pulsante è spento, col motivo nel suggerimento.
+		const { x, y, layer, problem } = panel.demolish;
+		const button = document.createElement("button");
+		button.className = "building-panel-demolish";
+		button.textContent = getText("demolish");
+		button.disabled = Boolean(problem);
+		button.title = problem ? getText(problem.reason, problem.data) : "";
+		button.addEventListener("click", () => send({ command: "demolish", args: [{ x, y }, layer] }));
 		controls.append(button);
 	}
 	return controls;

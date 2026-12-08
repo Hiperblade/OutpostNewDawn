@@ -43,7 +43,9 @@ test("in superficie si vedono i giacimenti rilevati dai satelliti, sotto solo le
 	const game = createGame({ mission, data, seed: 3 });
 	const { resources } = game.getState().site;
 	const metals = resources.filter((r) => r.type === "metal");
-	assert.deepEqual(buildGameView(game, data).resources, metals.map(({ x, y }) => ({ x, y, image: "images/resources/metal.gif" })));
+	// Oltre ai punti di interesse, che si vedono sempre.
+	const deposits = buildGameView(game, data).resources.filter((r) => !r.image.includes("crashed_probe"));
+	assert.deepEqual(deposits, metals.map(({ x, y }) => ({ x, y, image: "images/resources/metal.gif" })));
 	assert.deepEqual(buildGameView(game, data, { layer: "underground" }).resources, [], "i minerali rilevati restano sulle caselle nascoste");
 
 	// Sotto si vede solo ciò che il Condotto verticale ha rivelato.

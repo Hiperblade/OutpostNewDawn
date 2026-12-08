@@ -138,7 +138,8 @@ function isLandable(x, y, side, size, surface, occupied)
 
 /**
  * Quante risorse di ogni tipo: metallo, minerali e radioattivi secondo l'abbondanza del tipo di pianeta;
- * fumarole e Nidi secondo l'abbondanza di base per modificatore ambientale / 50.
+ * fumarole e Nidi secondo l'abbondanza di base per modificatore ambientale / 50; poi
+ * `rules.playableSite.pointsOfInterest` punti di interesse.
  */
 function resourceCounts(site, data, options)
 {
@@ -154,6 +155,8 @@ function resourceCounts(site, data, options)
 	{
 		counts[type] = Math.round(linked.base * environment[linked.modifier] / 50);
 	}
+	// I punti di interesse, in superficie, per ultimi: lo stesso numero su ogni sito.
+	counts.pointOfInterest = data.rules.playableSite.pointsOfInterest;
 	return counts;
 }
 

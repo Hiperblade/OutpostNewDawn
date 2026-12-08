@@ -44,13 +44,13 @@ test("una casella impervia chiede più turni di Ruspa", () =>
 	assert.equal(game.getState().robots.length, 1);
 });
 
-test("la Ruspa si rifiuta prima dell'atterraggio, su terreno già spianato, su un edificio e quando non ce ne sono libere", () =>
+test("la Ruspa si rifiuta prima dell'atterraggio, su terreno già spianato, su un indistruttibile e quando non ce ne sono libere", () =>
 {
 	const before = createGame({ mission, cargo: { dozer: 3 }, data, seed: 9 });
 	assert.equal(before.canPlace("dozer", { x: 50, y: 50 }, "surface").reason, "notLanded");
 
 	const { game, center } = landedGame({ mission, data, cargo: { roboWorker: 10, dozer: 1 } });
-	assert.equal(game.canPlace("dozer", center, "surface").reason, "occupied");
+	assert.equal(game.canPlace("dozer", center, "surface").reason, "indestructible", "il Modulo d'Atterraggio non si demolisce");
 	const [first, second] = clearRow(game, center, 2);
 	game.place("dozer", first, "surface");
 	assert.deepEqual(game.canPlace("dozer", second, "surface"), { reason: "noRobots", data: { item: "dozer" } });

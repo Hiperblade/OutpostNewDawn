@@ -153,6 +153,7 @@ function coverageOf({ coverage, damaging, percent, available, needed })
  * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
  * Materiali e Spazi.
  * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
+ * - `workforce`: manodopera e robot della Partita (manodopera, unità di controllo, robot per tipo, robot al lavoro);
  * - `maintenance`: la copertura, le squadre d'emergenza e gli edifici danneggiati, con l'integrità massima;
  * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
@@ -179,6 +180,7 @@ function reportOf(game)
 	}
 	const maintenance = game.getMaintenance();
 	return {
+		workforce: game.getRobots(),
 		energy: game.getEnergyBalance(),
 		stopped: { count: stoppedBuildings.length, reasons },
 		maintenance: {
@@ -189,6 +191,19 @@ function reportOf(game)
 		materials: game.getMaterialBalance(),
 		spaces: game.getSpaces()
 	};
+}
+
+/**
+ * Le risorse della mappa dello strato (Game.getMapResources) con la loro immagine: un punto di interesse ha quella
+ * del suo aspetto.
+ * @returns {{ type: string, x: number, y: number, image: string, explored?: boolean }[]}
+ */
+function visibleResources(game, data, layer)
+{
+	return game.getMapResources(layer).map(({ type, x, y, aspect, explored }) => ({
+		type, x, y, explored,
+		image: resourceImage(aspect ? data.resources[type].aspects[aspect] : data.resources[type].image)
+	})).filter((resource) => !resource.image.endsWith("undefined"));
 }
 
 /**
@@ -214,7 +229,8 @@ function panelOf(game, data, tile, layer, resources)
 			precedence: building.precedence,
 			// Un cantiere non si spegne e non ha rendimento.
 			on: building.construction ? null : building.on,
-			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id])
+			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id]),
+			demolish: demolishOf(game, building, tile, layer)
 		};
 	}
 	if(!game.isRevealed(tile, layer))
@@ -224,7 +240,21 @@ function panelOf(game, data, tile, layer, resources)
 	const { size, layers } = game.getState().site;
 	const leveling = layers[layer][tile.x + tile.y * size.x];
 	const resource = resources.find((each) => each.x === tile.x && each.y === tile.y);
-	return { kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null };
+	return {
+		kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null,
+		...(resource?.type === "pointOfInterest" ? { explored: resource.explored } : {})
+	};
+}
+
+/** La demolizione dal pannello: la casella e il problema, o null; null per chi non si demolisce mai. */
+function demolishOf(game, building, tile, layer)
+{
+	const result = game.canDemolish(tile, layer);
+	if(result !== OK && result.reason === "indestructible")
+	{
+		return null;
+	}
+	return { x: tile.x, y: tile.y, layer, problem: result === OK ? null : result };
 }
 
 /**
@@ -245,9 +275,8 @@ export function buildGameView(game, data, pointer = {})
 	const enabledTools = landed ? toolsForLayer(layer) : [];
 	const buildables = buildablesOf(game, data, layer);
 	const chosenBuilding = buildables.some((entry) => entry.item === pointer.building) ? pointer.building : null;
-	// In superficie, finché non c'è la minimappa, i giacimenti rilevati; sotto, le risorse delle caselle rivelate.
-	const resources = (layer === LAYERS[0] ? game.getDetectedResources() : game.getRevealedResources())
-		.filter((resource) => resource.layer === layer);
+	const resources = visibleResources(game, data, layer);
+	const robots = game.getRobots();
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
@@ -261,9 +290,7 @@ export function buildGameView(game, data, pointer = {})
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
 			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
 		},
-		resources: resources
-			.filter((resource) => data.resources[resource.type].image)
-			.map((resource) => ({ x: resource.x, y: resource.y, image: resourceImage(data.resources[resource.type].image) })),
+		resources: resources.map(({ x, y, image }) => ({ x, y, image })),
 		buildings: state.buildings.flatMap((building) =>
 		{
 			const link = network[building.id];
@@ -276,11 +303,12 @@ export function buildGameView(game, data, pointer = {})
 					...passageOf(data, building, layer)
 				}));
 		}),
-		robots: state.robots
+		robots: robots.working
 			.filter((robot) => robot.layer === layer)
-			.map((robot) => ({ x: robot.x, y: robot.y, image: robotImage(robot.type) })),
+			.map((robot) => ({ x: robot.at.x, y: robot.at.y, image: robotImage(robot.type) })),
 		tool: enabledTools.includes(pointer.tool) ? pointer.tool : null,
 		enabledTools,
+		freeRobots: Object.fromEntries(robots.types.map(({ type, free }) => [type, free])),
 		buildables,
 		building: chosenBuilding,
 		pickerOpen: Boolean(pointer.pickerOpen),
