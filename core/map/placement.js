@@ -10,7 +10,7 @@ import { isRevealed } from "./reveal.js";
 import { tileIndex, tileKey } from "./tiles.js";
 import { missingMaterials } from "../colony/stock.js";
 import { isAvailable } from "../research/research.js";
-import { ORBIT, placementLayer } from "../orbit/orbital.js";
+import { ORBIT, placementLayer, usableSlots } from "../orbit/orbital.js";
 
 export const OK = "ok";
 
@@ -225,8 +225,8 @@ export function buildableItems(state, data, layer)
 {
 	return Object.entries(data.buildings)
 		.filter(([item, building]) => placementLayer(data, item) === layer && !building.deployedOnly
-			// Sulla mappa orbitale solo ciò che va sui posti delle orbite: lo Scalo orbitale arriva con il #23.
-			&& (layer !== ORBIT || building.placement.requires in data.orbit.orbits) && !building.placement.robot
+			// Sulla mappa orbitale solo ciò che ha un posto aperto: i componenti della navicella dopo lo Scalo orbitale.
+			&& (layer !== ORBIT || usableSlots(state.orbit).some((slot) => slot.type === building.placement.requires)) && !building.placement.robot
 			&& isAvailable(state, data, "building", item))
 		.sort(([, a], [, b]) => a.priority - b.priority)
 		.map(([item, building]) => ({ item, problem: itemProblem(state, data, item, building.placement.layer) }));

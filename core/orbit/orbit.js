@@ -2,16 +2,17 @@
  * La mappa orbitale e i lanci (docs/core/orbit.md): i posti sugli anelli, i satelliti con la loro vita, i lanci dei
  * Silos. La griglia è quella di `data/orbit.json`; lo stato tiene solo ciò che cambia.
  *
- * `state.orbit` = { slots, satellites, opened, launchesUsed, nextId }:
- * - `slots`: [{ type, x, y, orbit } | { type, x, y, group }], i posti generati alla creazione (quelli dei gruppi sono chiusi);
- * - `satellites`: [{ id, building, x, y, turnsLeft }];
+ * `state.orbit` = { slots, satellites, components, opened, openGroups, launchesUsed, nextId }:
+ * - `slots`: [{ type, x, y, orbit } | { type, x, y, group }], i posti generati alla creazione (quelli dei gruppi sono
+ *   chiusi finché un edificio con `opensSlots` non apre il gruppo, e il gruppo entra in `openGroups`);
+ * - `satellites`: [{ id, building, x, y, turnsLeft }]; `components`: [{ id, building, x, y }], i pezzi della navicella;
  * - `opened`: se la mappa orbitale è aperta (dal primo edificio completato che produce lanci);
  * - `launchesUsed`: i lanci usati prima del turno che si gioca.
  */
 
 import { createRandom } from "../random.js";
 import { itemProblem, OK } from "../map/placement.js";
-import { ORBIT, isOrbital } from "./orbital.js";
+import { ORBIT, isOrbital, usableSlots } from "./orbital.js";
 import { removeStock } from "../colony/stock.js";
 
 /** Il flusso che producono i Silos di Lancio: un lancio. */
@@ -57,17 +58,31 @@ export function createOrbit(data, mission, seed)
 	{
 		slots.push(...groupSlots.map(({ type, x, y }) => ({ type, x, y, group })));
 	}
-	return { slots, satellites: [], opened: false, launchesUsed: 0, nextId: 1 };
+	return { slots, satellites: [], components: [], opened: false, openGroups: [], launchesUsed: 0, nextId: 1 };
 }
 
-/** I posti che si vedono e si usano: quelli delle orbite (i gruppi si aprono con lo Scalo orbitale, #23). */
-const openSlots = (orbit) => orbit.slots.filter((slot) => slot.orbit !== undefined);
-
-/** Il satellite in un posto, o undefined. */
-const satelliteAt = (orbit, tile) => orbit.satellites.find((satellite) => satellite.x === tile.x && satellite.y === tile.y);
+/** Il satellite o il componente in un posto, o undefined. */
+const objectAt = (orbit, tile) => [...orbit.satellites, ...orbit.components].find((each) => each.x === tile.x && each.y === tile.y);
 
 /** I posti liberi di un'orbita. */
-export const freeSlots = (state, orbit) => openSlots(state.orbit).filter((slot) => slot.orbit === orbit && !satelliteAt(state.orbit, slot));
+export const freeSlots = (state, orbit) => usableSlots(state.orbit).filter((slot) => slot.orbit === orbit && !objectAt(state.orbit, slot));
+
+/**
+ * Apre i posti di un gruppo (lo Scalo orbitale, al completamento del primo Spazioporto): restano aperti anche se
+ * l'edificio viene distrutto. Il fatto `slotsOpened` solo la prima volta.
+ */
+export function openSlots(state, group, addFact)
+{
+	if(!state.orbit.openGroups.includes(group))
+	{
+		state.orbit.openGroups.push(group);
+		addFact({ type: "slotsOpened", group });
+	}
+}
+
+/** I gruppi che gli edifici completati hanno aperto: per un salvataggio vecchio. */
+export const groupsOpenedBy = (state, data) => [...new Set(state.buildings.filter((building) => !building.construction)
+	.map((building) => data.buildings[building.building].lifecycle?.opensSlots).filter(Boolean))];
 
 /** Mette in orbita un satellite in un posto, con la vita piena. */
 function addSatellite(state, data, item, tile)
@@ -123,12 +138,12 @@ function slotProblem(state, data, item, tile)
 	{
 		return { reason: "outsideSite", data: where };
 	}
-	const slot = openSlots(state.orbit).find((each) => each.x === tile.x && each.y === tile.y);
+	const slot = usableSlots(state.orbit).find((each) => each.x === tile.x && each.y === tile.y);
 	if(!slot)
 	{
 		return { reason: "wrongTile", data: where };
 	}
-	if(satelliteAt(state.orbit, tile))
+	if(objectAt(state.orbit, tile))
 	{
 		return { reason: "occupied", data: where };
 	}
@@ -160,12 +175,53 @@ export function previewLaunch(state, data, item, tile, launches)
 	return [{ x: tile.x, y: tile.y, layer: ORBIT, problem: problem === OK ? null : problem }];
 }
 
-/** Lancia: toglie l'oggetto dalla Rimessa e il propellente, usa un lancio, mette il satellite in orbita. */
+/**
+ * Lancia: toglie l'oggetto dal magazzino o dalla Rimessa e il propellente, usa un lancio, mette in orbita il satellite
+ * (con la vita piena) o il componente della navicella (senza vita).
+ */
 export function launch(state, data, item, tile)
 {
 	removeStock(state, data.buildings[item].placement.cost ?? {});
 	useLaunch(state);
-	addSatellite(state, data, item, tile);
+	if(data.buildings[item].lifecycle?.lifetime)
+	{
+		addSatellite(state, data, item, tile);
+	}
+	else
+	{
+		state.orbit.components.push({ id: state.orbit.nextId++, building: item, x: tile.x, y: tile.y });
+	}
+}
+
+/** I posti di un gruppo aperto con il componente che c'è (l'oggetto, o null). */
+const dockOf = (orbit, group) => orbit.slots.filter((slot) => slot.group === group)
+	.map(({ type, x, y }) => ({ type, x, y, item: orbit.components.find((each) => each.x === x && each.y === y)?.building ?? null }));
+
+/**
+ * "ok" oppure { reason, data }: la navicella parte se un gruppo aperto ha tutti i posti pieni. I motivi: `dockClosed`
+ * se non c'è un gruppo aperto, `shipIncomplete` { missing } con i tipi dei posti vuoti del primo gruppo aperto.
+ */
+export function checkLaunchShip(state)
+{
+	const { openGroups } = state.orbit;
+	if(openGroups.length === 0)
+	{
+		return { reason: "dockClosed", data: {} };
+	}
+	if(openGroups.some((group) => dockOf(state.orbit, group).every((slot) => slot.item !== null)))
+	{
+		return OK;
+	}
+	return { reason: "shipIncomplete", data: { missing: dockOf(state.orbit, openGroups[0]).filter((slot) => slot.item === null).map((slot) => slot.type) } };
+}
+
+/** Lancia la navicella dopo checkLaunchShip: i componenti del gruppo pieno lasciano i posti, le navicelle lanciate salgono di 1. */
+export function launchShip(state)
+{
+	const group = state.orbit.openGroups.find((each) => dockOf(state.orbit, each).every((slot) => slot.item !== null));
+	const docked = dockOf(state.orbit, group);
+	state.orbit.components = state.orbit.components.filter((component) => !docked.some((slot) => slot.x === component.x && slot.y === component.y));
+	state.outcome.shipsLaunched += 1;
 }
 
 /** Se c'è un edificio completato che produce lanci: allora la mappa orbitale si apre, e resta aperta. */
@@ -201,13 +257,16 @@ export function orbitStep(state, context)
 
 /**
  * La mappa orbitale per l'interfaccia: aperta o no, la griglia con il centro del pianeta, i lanci disponibili e usati,
- * per orbita i posti occupati sui totali, i posti aperti con il satellite che c'è, i satelliti con la vita residua
- * (`expiring` se è già arrivato l'avviso della fine).
+ * per orbita i posti occupati sui totali, i posti aperti con l'id dell'oggetto che c'è (`object`, o null), i satelliti
+ * con la vita residua (`expiring` se è già arrivato l'avviso della fine), i componenti, e lo Scalo orbitale: null se è
+ * chiuso, altrimenti i suoi posti con il componente (`item`, o null).
  */
 export function orbitStatus(state, data, launches)
 {
 	const { orbit } = state;
-	const slots = openSlots(orbit).map(({ type, x, y, orbit: ring }) => ({ type, x, y, orbit: ring, satellite: satelliteAt(orbit, { x, y })?.id ?? null }));
+	const slots = usableSlots(orbit).map(({ type, x, y, orbit: ring, group }) => ({
+		type, x, y, ...(ring ? { orbit: ring } : { group }), object: objectAt(orbit, { x, y })?.id ?? null
+	}));
 	return {
 		open: orbit.opened,
 		size: data.orbit.size,
@@ -217,13 +276,15 @@ export function orbitStatus(state, data, launches)
 		orbits: Object.keys(data.orbit.orbits).map((name) =>
 		{
 			const ring = slots.filter((slot) => slot.orbit === name);
-			return { orbit: name, used: ring.filter((slot) => slot.satellite !== null).length, total: ring.length };
+			return { orbit: name, used: ring.filter((slot) => slot.object !== null).length, total: ring.length };
 		}),
 		slots,
 		satellites: orbit.satellites.map(({ id, building, x, y, turnsLeft }) => ({
 			id, building, x, y, turnsLeft,
 			orbit: data.buildings[building].placement.requires,
 			expiring: turnsLeft <= data.rules.warnings.satelliteExpiryTurns
-		}))
+		})),
+		components: orbit.components.map(({ id, building, x, y }) => ({ id, building, x, y })),
+		dock: orbit.openGroups.length > 0 ? dockOf(orbit, orbit.openGroups[0]).map(({ type, item }) => ({ type, item })) : null
 	};
 }

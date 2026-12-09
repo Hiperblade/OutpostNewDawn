@@ -9,6 +9,7 @@ import { revealTiles, discoverResources } from "./reveal.js";
 import { addDiscovery } from "../research/research.js";
 import { tileIndex } from "./tiles.js";
 import { addStock, removeStock } from "../colony/stock.js";
+import { openSlots } from "../orbit/orbit.js";
 
 /** Un nuovo edificio, ancora cantiere, con l'integrità piena. */
 function addConstruction(state, data, item, tile, layer)
@@ -77,6 +78,10 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 	if(lifecycle?.revealsNearTiles)
 	{
 		revealAround(state, data, building, lifecycle.revealsNearTiles, addFact);
+	}
+	if(lifecycle?.opensSlots)
+	{
+		openSlots(state, lifecycle.opensSlots, addFact);
 	}
 	addFact({ type: "buildingCompleted", building: building.id, item: building.building });
 }

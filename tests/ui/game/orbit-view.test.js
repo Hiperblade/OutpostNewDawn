@@ -47,7 +47,7 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 	assert.deepEqual(view.map.terrainImages, ["images/planets/terrains/terrain_orbit.png"]);
 	assert.deepEqual(view.map.planet, { x: 12, y: 12, radius: 4, image: "images/planets/planet_desert.png" });
 	const orbit = game.getOrbit();
-	assert.equal(view.resources.length, orbit.slots.filter((slot) => slot.satellite === null).length);
+	assert.equal(view.resources.length, orbit.slots.filter((slot) => slot.object === null).length);
 	assert.deepEqual(view.buildings.map(({ x, y, image }) => ({ x, y, image })),
 		orbit.satellites.map(({ x, y }) => ({ x, y, image: "images/buildings/mining_satellite.gif" })));
 	assert.deepEqual(view.robots, []);

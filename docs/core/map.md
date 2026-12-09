@@ -64,7 +64,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `checkPlacement(state, data, item, tile, layer)` | `ok` oppure `{ reason, data }` | l'unico controllo, per anteprima e comando: il primo problema dell'edificio o di `previewPlacement` |
 | `previewPlacement(state, data, item, tile, layer)` | `[{ x, y, layer, problem }]` | ogni casella dell'edificio e di quelli che dispiega, con il suo problema o `null` |
 | `placeItem(state, data, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement`; paga il costo di piazzamento. Con `deliversCargo` scendono anche i RoboWorker del carico |
-| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`; `opensSlots` arriva con lo Scalo orbitale (#23) |
+| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`, `opensSlots` (apre i posti del gruppo, [orbit.md](orbit.md)) |
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora, `[{ x, y }]` | il quadrato intorno a `center`, dentro il sito |
 | `discoverResources(state, data, tiles, layer, addFact)` | | le scoperte delle risorse sulle caselle appena rivelate |
 | `isRevealed(state, x, y, layer)` | sì/no | la superficie sempre |

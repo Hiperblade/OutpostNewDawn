@@ -42,7 +42,7 @@ Un obiettivo è **misura + confronto + durata + esito**:
 | `happyColonists` | `happiness` |
 | `pointsOfInterest` | |
 | `turn` | |
-| `shipsLaunched` | |
+| `shipsLaunched` | i requisiti portano allo Spazioporto |
 | `terraformPoints` | |
 | `discovery` | `discovery`: 1 se fatta, altrimenti 0 |
 | `wellbeing` | il benessere, da 0 a 1 |

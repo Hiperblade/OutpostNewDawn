@@ -38,6 +38,7 @@ import { baseEnvironment, environment as environmentNow } from "../events/enviro
 import { initialEvents, eventsStatus } from "../events/events.js";
 import { createRandom } from "../random.js";
 import { isOrbital } from "../orbit/orbital.js";
+import { checkLaunchShip, launchShip } from "../orbit/orbit.js";
 import { createOrbit, putInOrbit, needsLaunch, checkLaunch, previewLaunch, launch, launchProblem, useLaunch, orbitStatus } from "../orbit/orbit.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -432,6 +433,22 @@ class Game
 		return this.#command(checkSetQuantity(this.#state, this.#data, recipe, quantity), (state) => setQuantity(state, recipe, quantity));
 	}
 
+	/**
+	 * Lancia la navicella: i componenti dello Scalo orbitale lasciano i posti e le navicelle lanciate salgono di 1
+	 * (docs/core/orbit.md). "ok" oppure { reason, data } con `dockClosed` o `shipIncomplete` { missing }.
+	 */
+	launchShip()
+	{
+		return this.#command(checkLaunchShip(this.#state), (state) => launchShip(state));
+	}
+
+	/** "ok" oppure { reason, data }: lo stesso controllo di launchShip. */
+	canLaunchShip()
+	{
+		const playing = checkPlaying(this.#state);
+		return playing === OK ? checkLaunchShip(this.#state) : playing;
+	}
+
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
 	canPlace(item, tile, layer)
 	{
@@ -747,9 +764,10 @@ class Game
 
 	/**
 	 * La mappa orbitale (docs/core/orbit.md): `{ open, size, center, planetRadius, launches: { available, used }, orbits,
-	 * slots, satellites }`; `orbits` per orbita `{ orbit, used, total }`, i posti occupati sui totali;
-	 * i posti aperti `{ type, x, y, orbit, satellite }` (l'id del satellite o null), i satelliti
-	 * `{ id, building, x, y, turnsLeft, orbit, expiring }`. I lanci disponibili sono quelli del turno previsto meno quelli usati.
+	 * slots, satellites, components, dock }`; `orbits` per orbita `{ orbit, used, total }`, i posti occupati sui totali;
+	 * i posti aperti `{ type, x, y, orbit | group, object }` (l'id del satellite o del componente, o null), i satelliti
+	 * `{ id, building, x, y, turnsLeft, orbit, expiring }`, i componenti `{ id, building, x, y }`, lo Scalo orbitale
+	 * `dock` (null se chiuso, altrimenti `[{ type, item }]`). I lanci disponibili sono quelli del turno previsto meno quelli usati.
 	 */
 	getOrbit()
 	{

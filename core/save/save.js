@@ -11,7 +11,7 @@
 
 import { baseEnvironment } from "../events/environment.js";
 import { initialEvents, eventsOf } from "../events/events.js";
-import { createOrbit, putInOrbit, opensOrbit } from "../orbit/orbit.js";
+import { createOrbit, putInOrbit, opensOrbit, groupsOpenedBy } from "../orbit/orbit.js";
 
 /** La versione del formato che questo codice scrive. */
 export const FORMAT_VERSION = 3;
@@ -41,7 +41,7 @@ function withOrbit(state, data, mission)
 	{
 		satellites[building] = (satellites[building] ?? 0) + 1;
 	}
-	state.orbit = { ...createOrbit(data, mission, state.seeds.site), opened: opensOrbit(state, data) };
+	state.orbit = { ...createOrbit(data, mission, state.seeds.site), opened: opensOrbit(state, data), openGroups: groupsOpenedBy(state, data) };
 	for(const [item, amount] of Object.entries(putInOrbit(state, data, satellites, state.seeds.game)))
 	{
 		state.stock[item] = (state.stock[item] ?? 0) + amount;

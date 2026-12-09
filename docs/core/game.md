@@ -19,7 +19,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
   | `setQuantity(recipe, n)` / `reorder("production", order)` | lista di produzione: quanti pezzi produrre di una ricetta sbloccata (intero da 0 in su; 0 la ferma e la lascia nella lista), riordinarla con le stesse ricette. Motivi: `unknownRecipe`, `recipeLocked`, `invalidQuantity`, `unknownQueue`, `invalidOrder` |
   | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
   | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia: `target` è l'id di un edificio oppure un tipo di arrivo (`awakened`, `clone`, `born`). Spento non lavora e non consuma. Motivi: `unknownBuilding`, `unknownArrival` |
-  | `launchShip()` | assembla e lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni |
+  | `launchShip()` | lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni: `dockClosed`, `shipIncomplete { missing }`; `canLaunchShip()` è lo stesso controllo ([orbit.md](orbit.md)) |
   | (tutti i comandi) | a partita finita (persa, o vinta e non proseguita) rifiutano con il motivo `gameOver` `{ outcome }`; `advanceTurn` lo restituisce al posto del resoconto |
   | `continueAfterVictory()` | dopo la vittoria la colonia prosegue senza obiettivi né limite di turni; le sconfitte della colonia (Quartier generale, estinzione) valgono ancora. Motivo: `notWon` |
 
@@ -105,7 +105,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(slot)` | `ok` oppure `{ reason, data }`: `noStorage`, `badSlot` (non è 1-5), `gameOver` (partita persa), `storageFailed` |
 | `getMission()` | la missione della partita |
-| `getOrbit()` | `{ open, size, center, planetRadius, launches: { available, used }, orbits: [{ orbit, used, total }], slots: [{ type, x, y, orbit, satellite }], satellites: [{ id, building, x, y, turnsLeft, orbit, expiring }] }`: la mappa orbitale (`expiring` dall'avviso della fine); i posti aperti con l'id del satellite che c'è (o null); i lanci disponibili sono quelli del turno previsto meno quelli usati ([orbit.md](orbit.md)) |
+| `getOrbit()` | `{ open, size, center, planetRadius, launches: { available, used }, orbits: [{ orbit, used, total }], slots: [{ type, x, y, orbit | group, object }], satellites: [{ id, building, x, y, turnsLeft, orbit, expiring }], components: [{ id, building, x, y }], dock }`: la mappa orbitale (`expiring` dall'avviso della fine); i posti aperti con l'id del satellite o del componente che c'è (o null); `dock` è null con lo Scalo orbitale chiuso, altrimenti i suoi posti `[{ type, item }]`; i lanci disponibili sono quelli del turno previsto meno quelli usati ([orbit.md](orbit.md)) |
 | `getEvents()` | `{ active: [{ event, turnsLeft }], countdowns: [{ event, turns }], environment }`: gli eventi duraturi in corso (0 turni: finisce al prossimo turno), i conti alla rovescia visibili e i modificatori ambientali adesso ([events.md](events.md)) |
 | `saveText()` | il testo del salvataggio, lo stesso degli slot: per il salvataggio su file |
 | `getSaves()` | `{ slots, canSave }`: gli slot del suo storage come `listSaves`, e se ora si può salvare |

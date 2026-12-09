@@ -42,8 +42,7 @@ Lo Spazioporto dichiara il gruppo che apre:
 "lifecycle": { "deploys": [], "revealsNearTiles": 0, "opensSlots": "orbitalDock" }
 ```
 
-> Lo Scalo orbitale, `opensSlots`, i componenti e `launchShip()` arrivano con il #23: finché non c'è, i posti dei gruppi sono creati con la mappa ma restano chiusi e non si vedono.
-
+- I posti dei gruppi sono creati con la mappa ma restano chiusi e non si vedono finché il gruppo non entra in `openGroups`. All'apertura c'è il fatto `slotsOpened { group }`; un salvataggio della versione 2 ha già aperti i gruppi degli edifici completati.
 - Al completamento del primo Spazioporto i posti del gruppo si aprono: compaiono sulla mappa e si possono usare. Gli altri Spazioporti non aggiungono niente.
 - Se lo Spazioporto viene distrutto, i posti restano aperti e i componenti già in orbita restano dove sono.
 
@@ -53,7 +52,7 @@ Lo Spazioporto dichiara il gruppo che apre:
 - La mappa orbitale si apre quando si completa il primo edificio che produce lanci, e resta aperta anche se il Silos viene distrutto. Prima i lanci in orbita hanno il motivo `orbitClosed`.
 - Lanciare vuol dire piazzare con `place(item, tile)`: satelliti e componenti hanno `placement.map: "orbit"`, quindi non serve lo strato. Il piazzamento consuma subito l'oggetto dalla Rimessa, il propellente e un lancio; il satellite lavora dal turno che si gioca. Non ha cantiere né manutenzione.
 - Come per le unità di controllo dei robot, i lanci si contano sul turno previsto: un lancio già fatto resta anche se poi il Silos smette di lavorare. Annullare il cantiere del Modulo d'Atterraggio Automatizzato non restituisce né il lancio né i materiali.
-- Un anello sta fra il pianeta e il bordo della mappa, con al massimo due posti per casella di raggio (`checkOrbitData`, `checkOrbitSlots`). Il selettore mostra solo ciò che va sui posti delle orbite: lo Scalo orbitale arriva con il #23.
+- Un anello sta fra il pianeta e il bordo della mappa, con al massimo due posti per casella di raggio (`checkOrbitData`, `checkOrbitSlots`). Il selettore mostra solo ciò che ha un posto aperto: i componenti della navicella dopo l'apertura dello Scalo orbitale.
 - I motivi, in ordine: quelli dell'oggetto (disponibilità, `missingMaterials`), poi la casella (`outsideSite`; `wrongTile` sul pianeta o dove non c'è un posto aperto; `occupied`; `missingResource` se il posto è di un'altra orbita), poi `noLaunch`.
 - Il Modulo d'Atterraggio Automatizzato si piazza allo stesso modo, ma sul sito.
 - Gli edifici che si piazzano così dichiarano `"launch": true` in `placement`.
@@ -75,12 +74,14 @@ Lo Spazioporto dichiara il gruppo che apre:
 
 ## Lo stato
 
-`state.orbit` = `{ slots, satellites, opened, launchesUsed, nextId }`: i posti generati alla creazione (`{ type, x, y, orbit }` sugli anelli, `{ type, x, y, group }` nei gruppi), i satelliti `{ id, building, x, y, turnsLeft }`, se la mappa è aperta, i lanci usati prima del turno. Dimensione, raggio del pianeta e anelli restano in `data/orbit.json`. I posti di un anello sono ad angoli regolari, con una rotazione presa dal seme del sito, arrotondati alla casella; le caselle a distanza `planetRadius` o meno dal centro sono del pianeta.
+`state.orbit` = `{ slots, satellites, components, opened, openGroups, launchesUsed, nextId }`: i posti generati alla creazione (`{ type, x, y, orbit }` sugli anelli, `{ type, x, y, group }` nei gruppi), i satelliti `{ id, building, x, y, turnsLeft }`, i componenti della navicella, se la mappa è aperta, i gruppi aperti, i lanci usati prima del turno. Dimensione, raggio del pianeta e anelli restano in `data/orbit.json`. I posti di un anello sono ad angoli regolari, con una rotazione presa dal seme del sito, arrotondati alla casella; le caselle a distanza `planetRadius` o meno dal centro sono del pianeta.
 
 ## La navicella
 
 - **Componenti:** lo Spazioporto produce scafo e motori. Il carburante è una ricetta che usa il propellente. Ogni componente si lancia sul suo posto dello Scalo orbitale.
-- **`launchShip()`:** è valido solo se tutti i posti del gruppo sono pieni. È istantaneo: i posti si svuotano e la misura `shipsLaunched` sale di uno.
+- **In orbita:** i componenti lanciati stanno in `state.orbit.components` `{ id, building, x, y }`, senza vita né produzione. Un posto è occupato da un satellite o da un componente.
+- **`launchShip()`:** è valido solo se un gruppo aperto ha tutti i posti pieni; altrimenti `dockClosed` (nessun gruppo aperto) o `shipIncomplete { missing }` (i tipi dei posti vuoti). È istantaneo: i posti si svuotano e la misura `shipsLaunched` sale di uno. Non usa un lancio. L'obiettivo Lancio della navicella si valuta come gli altri, alla fine del turno che segue.
+- Con `showSteps` l'obiettivo mostra gli studi che portano allo Spazioporto (la misura dichiara `needs: { building: "spacePort" }`).
 
 ## Interfaccia
 
@@ -99,5 +100,8 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `freeSlots(state, orbit)` | i posti liberi di un'orbita | |
 | `ORBIT`, `isOrbital(data, item)`, `placementLayer(data, item)` | | in `core/orbit/orbital.js`: la mappa orbitale e dove si piazza un oggetto |
 | `checkOrbitSlots(where, orbitSlots, data, report)` | | in `core/orbit/validate.js`, per missioni e tipi di pianeta |
-| `openSlots(state, group)` | | #23: al completamento del primo Spazioporto |
-| `launchShip(state)` | `ok` oppure `{ reason, data }` | #23: il comando `launchShip()` della Partita |
+| `openSlots(state, group, addFact)` | | da `completeBuilding`, per `opensSlots`; il fatto `slotsOpened` solo la prima volta |
+| `groupsOpenedBy(state, data)` | i gruppi aperti dagli edifici completati | per la migrazione |
+| `checkLaunchShip(state)` | `ok` oppure `{ reason, data }` | `dockClosed`, `shipIncomplete { missing }` |
+| `launchShip(state)` | | il comando `launchShip()` della Partita, dopo checkLaunchShip |
+| `checkOrbitalBuildings(data, report)` | | in `core/orbit/validate.js`: `opensSlots` e `requires` degli oggetti orbitali |

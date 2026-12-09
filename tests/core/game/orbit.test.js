@@ -9,7 +9,7 @@ const data = await loadData(readData);
 const trial = await readData("missions/trial");
 
 const factsOf = (report, type) => report.facts.filter((fact) => fact.type === type);
-const freeSlot = (orbit, type) => orbit.slots.find((slot) => slot.type === type && slot.satellite === null);
+const freeSlot = (orbit, type) => orbit.slots.find((slot) => slot.type === type && slot.object === null);
 
 /** I dati con un Silos di Lancio che lancia senza personale né energia (e senza la parte di sotto), i satelliti e il Modulo d'Atterraggio Automatizzato sbloccati. */
 function launchData(lifetime = 80)
@@ -36,7 +36,7 @@ test("la mappa orbitale: i posti sugli anelli fuori dal pianeta, quanti ne dice 
 	assert.ok(!orbit.slots.some((slot) => slot.type === "shipHullSlot"), "lo Scalo orbitale è chiuso");
 	const [satellite] = orbit.satellites;
 	assert.deepEqual({ building: satellite.building, turnsLeft: satellite.turnsLeft, orbit: satellite.orbit }, { building: "miningSatellite", turnsLeft: 80, orbit: "orbitObservation" });
-	assert.equal(orbit.slots.find((slot) => slot.x === satellite.x && slot.y === satellite.y).satellite, satellite.id);
+	assert.equal(orbit.slots.find((slot) => slot.x === satellite.x && slot.y === satellite.y).object, satellite.id);
 
 	const changed = createGame({ mission: { ...trial, orbitSlots: { orbitMicrowave: 5, orbitObservation: 0 } }, data, seed: 9 });
 	assert.equal(changed.getOrbit().slots.filter((slot) => slot.type === "orbitMicrowave").length, 5);
@@ -118,5 +118,51 @@ test("migrazione 2 → 3: i satelliti di un salvataggio vecchio vanno su un post
 	const orbit = loadGameText(JSON.stringify(old), { data }).getOrbit();
 	assert.equal(orbit.satellites.length, 1);
 	assert.equal(orbit.satellites[0].turnsLeft, 80);
-	assert.equal(orbit.slots.find((slot) => slot.satellite === orbit.satellites[0].id).type, "orbitObservation");
+	assert.equal(orbit.slots.find((slot) => slot.object === orbit.satellites[0].id).type, "orbitObservation");
+});
+
+test("lo Spazioporto apre lo Scalo orbitale; i componenti si lanciano sui loro posti; la navicella parte a Scalo pieno e fa vincere", () =>
+{
+	const gameData = launchData();
+	gameData.buildings.spacePort = { ...gameData.buildings.spacePort, alwaysAvailable: true };
+	gameData.buildings.spacePort.placement = { ...gameData.buildings.spacePort.placement, parts: gameData.buildings.spacePort.placement.parts.slice(0, 1), levelGround: false };
+	gameData.buildings.spacePort.construction = { ...gameData.buildings.spacePort.construction, work: 1 };
+	delete gameData.buildings.spacePort.network;
+	gameData.buildings.spacePort.operation = {};
+	for(const item of ["shipHull", "shipEngine", "shipFuel"])
+	{
+		gameData.buildings[item].alwaysAvailable = true;
+	}
+	const mission = { ...trial, always: [{ measure: "shipsLaunched", value: 1, outcome: "victory" }] };
+	const cargo = { shipHull: 1, shipEngine: 1, shipFuel: 1, propellant: 40 };
+	const { game } = workGame({ mission, data: gameData, items: ["launchSilo"], cargo });
+	assert.equal(game.getOrbit().dock, null);
+	assert.deepEqual(game.canLaunchShip(), { reason: "dockClosed", data: {} });
+	assert.equal(game.canPlace("shipHull", { x: 20, y: 3 }).reason, "wrongTile", "lo Scalo è chiuso");
+
+	const [tile] = clearRow(game, game.getState().site.landing, 1, 30);
+	assert.equal(game.place("spacePort", tile, "surface"), "ok");
+	const report = game.advanceTurn();
+	assert.deepEqual(report.facts.filter((fact) => fact.type === "slotsOpened"), [{ type: "slotsOpened", group: "orbitalDock" }]);
+	assert.deepEqual(game.getOrbit().dock, [{ type: "shipHullSlot", item: null }, { type: "shipEngineSlot", item: null }, { type: "shipFuelSlot", item: null }]);
+	assert.equal(game.canPlace("shipHull", { x: 21, y: 3 }).reason, "missingResource", "ogni componente sul suo posto");
+
+	const placements = [["shipHull", { x: 20, y: 3 }], ["shipEngine", { x: 21, y: 3 }], ["shipFuel", { x: 22, y: 3 }]];
+	for(const [item, where] of placements)
+	{
+		assert.equal(game.place(item, where), "ok");
+		if(item !== "shipFuel")
+		{
+			assert.deepEqual(game.canLaunchShip().reason, "shipIncomplete");
+		}
+		game.advanceTurn();
+	}
+	assert.equal(game.getState().stock.propellant, 10);
+	assert.deepEqual(game.getOrbit().dock.map((slot) => slot.item), ["shipHull", "shipEngine", "shipFuel"]);
+	assert.equal(game.launchShip(), "ok");
+	assert.deepEqual(game.getOrbit().dock.map((slot) => slot.item), [null, null, null], "i posti si svuotano");
+	assert.equal(game.getState().outcome.shipsLaunched, 1);
+	assert.deepEqual(game.canLaunchShip().data, { missing: ["shipHullSlot", "shipEngineSlot", "shipFuelSlot"] });
+	const after = game.advanceTurn();
+	assert.ok(after.facts.some((fact) => fact.type === "victory"), "l'obiettivo si valuta alla fine del turno");
 });
