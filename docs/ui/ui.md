@@ -68,7 +68,7 @@ La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il si
 - **A sinistra: la coda**, che si riordina trascinando le righe. Ogni riga mostra la barra di avanzamento e i turni stimati dalla previsione.
 - **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. I requisiti si cliccano per passare a loro; gli edifici sbloccati sono miniature col nome.
 - **Sopra le informazioni: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca: unità prodotte e usate nel turno, e laboratori attivi, fermi o a riposo.
-- L'albero sta in `ui/shared/` (`studyTree(studies, visible)`: colonne per profondità, poi colonne e righe vuote compattate; in ogni colonna le righe seguono quella del primo requisito, così i figli stanno vicini al padre), perché lo usa anche l'editor (vedi sotto). Il pannello è `ui/reports/studies-page.js`, la sua vista `studies` di `buildGameView`.
+- L'albero sta in `ui/shared/` (`studyTree(studies, visible)`: colonne per profondità, poi colonne e righe vuote compattate; ogni studio sta sotto il suo primo requisito visibile: gli studi senza figli prendono una riga ciascuno e ogni padre sta a metà altezza fra il primo e l'ultimo dei suoi figli), perché lo usa anche l'editor (vedi sotto). Il pannello è `ui/reports/studies-page.js`, la sua vista `studies` di `buildGameView`.
 
 ### Pannello della produzione
 
