@@ -236,7 +236,7 @@ function livingOf(game)
  * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
  */
-function reportOf(game, data)
+function reportOf(game)
 {
 	const { work } = game.getForecastReport();
 	const completed = game.getState().buildings.filter((building) => !building.construction && work[building.id]);
@@ -400,7 +400,7 @@ export function buildGameView(game, data, pointer = {})
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
 		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
-		report: pointer.reportOpen ? reportOf(game, data) : null,
+		report: pointer.reportOpen ? reportOf(game) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

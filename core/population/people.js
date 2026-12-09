@@ -1,8 +1,8 @@
 /**
  * Le persone della colonia (docs/core/population.md). Ogni persona ha il suo stato: tipo (`born`, `awakened`, `clone`),
- * turno di nascita, istruzione, sana o malata. Il modulo le conserva in `state.population.cohorts` come insiemi di
- * persone uguali (stessa generazione, tipo, istruzione) { kind, born, education, sick, count }, dove `sick` è quanti
- * dell'insieme sono malati; è un dettaglio interno: fuori si usano solo le funzioni del modulo e il censimento.
+ * turno di nascita, istruzione, sana o malata. Il modulo le conserva in `state.population.cohorts`: ogni Generazione
+ * (glossario) vi è divisa in insiemi di persone uguali, dello stesso tipo e con la stessa istruzione,
+ * { kind, born, education, sick, count }, dove `born` è il turno di nascita e `sick` quanti dell'insieme sono malati; è un dettaglio interno: fuori si usano solo le funzioni del modulo e il censimento.
  *
  * La fase di vita non si memorizza: la calcola `lifePhase` dall'età e dall'istruzione.
  */
@@ -51,14 +51,15 @@ export const isClone = (cohort) => cohort.kind === "clone";
 export const healthyOf = (cohort) => cohort.count - cohort.sick;
 
 /**
- * Fa arrivare `count` persone di un tipo alla fine del turno, all'età `age`: adulte e istruite, oppure (`born`)
- * bambini senza istruzione.
+ * Fa arrivare `count` persone di un tipo alla fine del turno: adulte e istruite a `awakenedAge` anni (`grownUp`),
+ * oppure bambini a 0 anni senza istruzione.
  * @param {"awakened"|"clone"|"born"} kind
  */
-export function addPeople(state, rules, kind, count, age)
+export function addPeople(state, rules, kind, count, grownUp)
 {
 	const { students, university } = rules.educationLevels;
-	state.population.cohorts.push({ kind, born: state.turn + 1 - age, education: kind === "born" ? 0 : students + university, sick: 0, count });
+	const age = grownUp ? rules.awakenedAge : 0;
+	state.population.cohorts.push({ kind, born: state.turn + 1 - age, education: grownUp ? students + university : 0, sick: 0, count });
 }
 
 /** Toglie gli insiemi rimasti senza nessuno. */

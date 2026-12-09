@@ -24,7 +24,7 @@ import { census } from "../population/census.js";
 import { isHappy } from "../population/happiness.js";
 import { foodBalance } from "../population/subsistence.js";
 import { livingConditions } from "../population/conditions.js";
-import { preparations, arrivalKindOf, checkArrivalSwitch, setArrivalSwitch } from "../population/arrivals.js";
+import { preparations, colonySwitchOf, checkArrivalSwitch, setArrivalSwitch } from "../population/arrivals.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -260,9 +260,7 @@ class Game
 	 */
 	getColonySwitch(id)
 	{
-		const building = this.#state.buildings.find((each) => each.id === id);
-		const kind = building && !building.construction ? arrivalKindOf(this.#data, building) : undefined;
-		return kind ? { target: kind, on: this.#state.population.switches[kind] } : null;
+		return colonySwitchOf(this.#state, this.#data, this.#state.buildings.find((building) => building.id === id));
 	}
 
 	/** Se la casella dello strato è rivelata; in superficie lo sono tutte. */

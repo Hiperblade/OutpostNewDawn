@@ -4,11 +4,12 @@
  * completato in questo turno comincia dal turno dopo.
  * A preparazione finita arrivano quante più persone possibile, fino a `size`: servono i materiali di `perPerson`,
  * alloggi liberi, cibo prodotto nel turno oltre il fabbisogno e la Qualità dell'aria piena; per le nascite anche la
- * piena sussistenza, e in un turno nasce al massimo un bambino ogni `adultsPerBirth` adulti, contando tutti gli Asili.
+ * piena sussistenza, e in un turno nasce al massimo un bambino ogni `adultsPerBirth` adulti di inizio passo, contando
+ * tutti gli Asili.
  * Ne basta una; poi la preparazione riparte. Altrimenti l'arrivo aspetta, pronto.
  *
  * Ogni tipo di arrivo ha un interruttore per tutta la colonia, in `state.population.switches`: con l'interruttore
- * spento i suoi edifici non lavorano (motivo `suspended`).
+ * spento i suoi edifici non lavorano (motivo `suspended`) e non fa arrivare nessuno, nemmeno a preparazione finita.
  */
 
 import { OK } from "../map/placement.js";
@@ -18,11 +19,17 @@ import { census } from "./census.js";
 import { addPeople } from "./people.js";
 import { habitatOf, airQualityOf } from "./subsistence.js";
 
-/** I tipi di arrivo, nell'ordine in cui prendono il posto: coloni dalle capsule, cloni, nascite. */
-export const ARRIVAL_KINDS = ["awakened", "clone", "born"];
+/**
+ * I tipi di arrivo, nell'ordine in cui prendono il posto: coloni dalle capsule, cloni, nascite. Di ognuno il fatto,
+ * se arrivano adulti e istruiti (a `awakenedAge` anni) o bambini a 0 anni, il cibo che mangiano e se sono nascite.
+ */
+const ARRIVALS = {
+	awakened: { fact: "colonistsArrived", grownUp: true, food: "colonist", birth: false },
+	clone: { fact: "clonesArrived", grownUp: true, food: "clone", birth: false },
+	born: { fact: "childrenBorn", grownUp: false, food: "colonist", birth: true }
+};
 
-/** Il fatto di ogni tipo di arrivo. */
-const ARRIVAL_FACTS = { awakened: "colonistsArrived", clone: "clonesArrived", born: "childrenBorn" };
+export const ARRIVAL_KINDS = Object.keys(ARRIVALS);
 
 /** Il tipo di arrivo di un edificio, o undefined. */
 export const arrivalKindOf = (data, building) => data.buildings[building.building].arrivals?.kind;
@@ -36,6 +43,16 @@ export const checkArrivalSwitch = (kind) => (ARRIVAL_KINDS.includes(kind) ? OK :
 export function setArrivalSwitch(state, kind, on)
 {
 	state.population.switches[kind] = on;
+}
+
+/**
+ * L'interruttore di colonia di un edificio completato che fa arrivare persone, { target, on } con il tipo di arrivo;
+ * null per gli altri e per i cantieri.
+ */
+export function colonySwitchOf(state, data, building)
+{
+	const kind = building && !building.construction ? arrivalKindOf(data, building) : undefined;
+	return kind ? { target: kind, on: state.population.switches[kind] } : null;
 }
 
 /** Gli edifici completati che fanno arrivare persone, nell'ordine dei tipi e poi della priorità. */
@@ -66,24 +83,24 @@ export function preparations(state, data)
 
 /**
  * Quante persone possono arrivare ora da un edificio: i limiti di materiali, alloggi, cibo e aria, e per le nascite
- * la sussistenza e gli adulti. `born` sono i bambini già nati nel turno.
+ * la sussistenza e i bambini che possono ancora nascere nel turno (`birthsLeft`).
  */
-function roomFor(state, data, report, arrivals, born)
+function roomFor(state, data, report, arrivals, birthsLeft)
 {
 	const rules = data.population;
-	const birth = arrivals.kind === "born";
+	const { birth, food } = ARRIVALS[arrivals.kind];
 	if(airQualityOf(habitatOf(state, data)) < 1 || (birth && report.population.subsistence < 1))
 	{
 		return 0;
 	}
-	const { people, foodNeed, adults } = census(state, data);
-	const eats = arrivals.kind === "clone" ? rules.food.clone : rules.food.colonist;
+	const { people, foodNeed } = census(state, data);
+	const eats = rules.food[food];
 	const limits = [
 		arrivals.size,
 		Math.floor(((state.stock.residentialUnit ?? 0) - people * rules.housing) / rules.housing),
 		Math.floor((movements(state, report.work ?? {}, "food").production - foodNeed) / eats),
 		...Object.entries(arrivals.perPerson).map(([material, amount]) => Math.floor((state.stock[material] ?? 0) / amount)),
-		...(birth ? [Math.floor(adults / rules.adultsPerBirth) - born] : [])
+		...(birth ? [birthsLeft] : [])
 	];
 	return Math.max(0, Math.min(...limits));
 }
@@ -93,25 +110,27 @@ export function arrivalsStep(state, context)
 	const { data, report } = context;
 	const rules = data.population;
 	const completed = new Set(report.facts.filter((fact) => fact.type === "buildingCompleted").map((fact) => fact.building));
-	let born = 0;
+	// Il limite delle nascite conta gli adulti di inizio passo, non quelli appena arrivati.
+	let birthsLeft = Math.floor(census(state, data).adults / rules.adultsPerBirth);
 	for(const building of arrivalBuildings(state, data).filter((each) => !completed.has(each.id)))
 	{
 		const arrivals = data.buildings[building.building].arrivals;
 		const efficiency = report.work?.[building.id]?.efficiency ?? 0;
 		building.preparation = Math.min(arrivals.work, (building.preparation ?? 0) + arrivals.workPerTurn * efficiency);
-		if(building.preparation < arrivals.work)
+		if(building.preparation < arrivals.work || isSuspended(state, data, building))
 		{
 			continue;
 		}
-		const count = roomFor(state, data, report, arrivals, born);
+		const { fact, grownUp, birth } = ARRIVALS[arrivals.kind];
+		const count = roomFor(state, data, report, arrivals, birthsLeft);
 		if(count === 0)
 		{
 			continue;
 		}
 		removeStock(state, Object.fromEntries(Object.entries(arrivals.perPerson).map(([material, amount]) => [material, amount * count])));
-		addPeople(state, rules, arrivals.kind, count, arrivals.kind === "born" ? 0 : rules.awakenedAge);
-		born += arrivals.kind === "born" ? count : 0;
+		addPeople(state, rules, arrivals.kind, count, grownUp);
+		birthsLeft -= birth ? count : 0;
 		building.preparation = 0;
-		report.facts.push({ type: ARRIVAL_FACTS[arrivals.kind], building: building.id, item: building.building, count });
+		report.facts.push({ type: fact, building: building.id, item: building.building, count });
 	}
 }

@@ -11,9 +11,8 @@
 
 import { teach } from "./education.js";
 import { wellnessOf, cure, sicken } from "./health.js";
-import { missingShare } from "./conditions.js";
 import { subsist } from "./subsistence.js";
-import { age } from "./aging.js";
+import { endOfLife } from "./aging.js";
 import { measureHappiness } from "./happiness.js";
 
 export function populationStep(state, context)
@@ -22,7 +21,7 @@ export function populationStep(state, context)
 	const addFact = (fact) => report.facts.push(fact);
 
 	const schooling = teach(state, data);
-	const { housing, medical, wellness } = wellnessOf(state, data);
+	const { housing, medical, healthCover, wellness } = wellnessOf(state, data);
 	const cured = cure(state, data, report.work ?? {});
 	const illness = sicken(state, data, random, wellness);
 	if(illness.died > 0)
@@ -33,18 +32,18 @@ export function populationStep(state, context)
 	{
 		addFact({ type: "colonistsSick", count: illness.newlySick });
 	}
-	const fed = subsist(state, context, addFact);
-	const ended = age(state, data, random, 1 - missingShare(medical), addFact);
+	const sustenance = subsist(state, context, addFact);
+	const lifeEnds = endOfLife(state, data, random, healthCover, addFact);
 	const { recreation, goods, happiness } = measureHappiness(state, data, schooling);
 
-	Object.assign(state.population, { subsistence: fed.subsistence, wellness, happiness });
+	Object.assign(state.population, { subsistence: sustenance.subsistence, wellness, happiness });
 	report.population = {
-		...fed,
+		...sustenance,
 		wellness,
 		happiness,
-		needs: { habitat: fed.habitat, housing, medical, ...schooling, recreation, goods },
+		needs: { habitat: sustenance.habitat, housing, medical, ...schooling, recreation, goods },
 		cured,
 		illness,
-		deaths: { ...fed.deaths, retirees: ended.retirees, clones: ended.clones }
+		deaths: { ...sustenance.deaths, retirees: lifeEnds.retirees, clones: lifeEnds.clones }
 	};
 }

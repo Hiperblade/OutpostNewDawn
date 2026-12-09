@@ -45,7 +45,7 @@ function expireClones(state, rules, addFact)
 }
 
 /** @returns {{ retirees: number, clones: number }} i Pensionati morti di vecchiaia e i cloni arrivati a fine vita */
-export function age(state, data, random, healthCover, addFact)
+export function endOfLife(state, data, random, healthCover, addFact)
 {
 	const rules = data.population;
 	const retirees = oldAge(state, rules, random, healthCover);

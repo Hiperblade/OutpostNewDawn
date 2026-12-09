@@ -155,3 +155,27 @@ test("i beni danno un quarto di felicità anche senza svago", () =>
 	assert.deepEqual(population.needs.goods, { needed: 1, available: game.getState().stock.goods });
 	assert.equal(population.wellness, 0, "senza cure mediche");
 });
+
+test("con l'interruttore di colonia spento non arriva nessuno, anche se la preparazione era già finita", () =>
+{
+	const { game, ids } = colony({});
+	assert.equal(game.turnOff(ids.residential), "ok");
+	// Senza alloggi la preparazione finisce ma l'arrivo aspetta.
+	game.advanceTurn();
+	game.advanceTurn();
+	game.advanceTurn();
+	assert.equal(game.getPopulation().start.colonists, 0);
+	game.turnOff("awakened");
+	game.turnOn(ids.residential);
+	const report = game.advanceTurn();
+	assert.equal(factOf(report, "colonistsArrived"), undefined);
+	assert.equal(game.getPopulation().start.colonists, 0);
+});
+
+test("il limite delle nascite conta gli adulti di inizio turno, non quelli appena arrivati", () =>
+{
+	const { game } = colony({ items: ["nursery"], extra: { nursery: { consumption: {}, staff: 0 } } });
+	const report = untilArrival(game);
+	assert.equal(factOf(report, "childrenBorn"), undefined);
+	assert.ok(factOf(game.advanceTurn(), "childrenBorn"), "il turno dopo i 5 adulti contano");
+});

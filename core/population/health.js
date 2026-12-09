@@ -13,21 +13,22 @@ import { removeStock } from "../colony/stock.js";
 import { census } from "./census.js";
 import { cohortsOf, phaseOf, isClone, healthyOf, removeFrom } from "./people.js";
 import { countChances } from "../random.js";
-import { missingShare } from "./conditions.js";
+import { needOf, missingShare, coveredShare } from "./needs.js";
 
 /** Chi si cura per primo. */
 const CURE_ORDER = ["worker", "universityStudent", "student", "infant", "retiree"];
 
 /**
  * Alloggi e cure mediche del turno e il benessere che ne viene.
- * @returns {{ housing: { needed, available }, medical: { needed, available }, wellness: number }}
+ * @returns {{ housing: { needed, available }, medical: { needed, available }, healthCover: number, wellness: number }}
+ * `healthCover` è la parte di cure mediche coperta.
  */
 export function wellnessOf(state, data)
 {
 	const { people, colonists } = census(state, data);
-	const housing = { needed: people * data.population.housing, available: state.stock.residentialUnit ?? 0 };
-	const medical = { needed: colonists, available: state.stock.medicalUnit ?? 0 };
-	return { housing, medical, wellness: 1 - Math.max(missingShare(housing), missingShare(medical)) };
+	const housing = needOf(state, "housing", people * data.population.housing);
+	const medical = needOf(state, "medical", colonists);
+	return { housing, medical, healthCover: coveredShare(medical), wellness: 1 - Math.max(missingShare(housing), missingShare(medical)) };
 }
 
 /** I coloni malati, nell'ordine delle cure. */
@@ -37,9 +38,9 @@ const sickInCureOrder = (state, rules) => CURE_ORDER.flatMap((phase) => cohortsO
 /** Le Strutture Mediche curano i malati che possono, finché ci sono Kit Medici. @returns quanti ne hanno curati */
 export function cure(state, data, work)
 {
+	const curesOf = (building) => data.buildings[building.building].operation?.cures ?? 0;
 	const capacity = state.buildings
-		.filter((building) => data.buildings[building.building].operation?.cures && work[building.id]?.efficiency > 0)
-		.reduce((total, building) => total + Math.floor(data.buildings[building.building].operation.cures * work[building.id].efficiency), 0);
+		.reduce((total, building) => total + Math.floor(curesOf(building) * (work[building.id]?.efficiency ?? 0)), 0);
 	let left = Math.min(capacity, state.stock.mediKit ?? 0);
 	let cured = 0;
 	for(const cohort of sickInCureOrder(state, data.population))
@@ -72,7 +73,9 @@ export function sicken(state, data, random, wellness)
 		const newlySick = countChances(random, healthyOf(cohort), illness.rate * (1 - wellness));
 		cohort.sick += newlySick - recovered;
 		removeFrom(state, cohort, 0, died);
-		Object.assign(result, { recovered: result.recovered + recovered, died: result.died + died, newlySick: result.newlySick + newlySick });
+		result.recovered += recovered;
+		result.died += died;
+		result.newlySick += newlySick;
 	}
 	return result;
 }

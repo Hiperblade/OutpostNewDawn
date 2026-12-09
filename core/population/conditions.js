@@ -4,20 +4,7 @@
  */
 
 import { movements } from "../colony/balance.js";
-
-/** La parte che manca di un bisogno { needed, available }: 1 − disponibile/necessario, fra 0 e 1; 0 senza bisogno. */
-export const missingShare = ({ needed, available }) => (needed > 0 ? Math.max(0, 1 - available / needed) : 0);
-
-/** I bisogni, in ordine, e il materiale che li soddisfa. */
-const NEED_MATERIALS = {
-	habitat: "habitatUnit",
-	housing: "residentialUnit",
-	medical: "medicalUnit",
-	education: "educationUnit",
-	university: "highEducationUnit",
-	recreation: "recreationalUnit",
-	goods: "goods"
-};
+import { NEED_MATERIALS, missingShare } from "./needs.js";
 
 /**
  * @param {object} state lo stato alla fine del turno

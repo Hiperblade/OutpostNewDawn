@@ -15,7 +15,7 @@ import { networkOf } from "../map/network.js";
 import { removeStock, capacity } from "../colony/stock.js";
 import { movements } from "../colony/balance.js";
 import { census } from "./census.js";
-import { missingShare } from "./conditions.js";
+import { needOf, coveredShare } from "./needs.js";
 import { cohortsOf, phaseOf, isClone, removeOne } from "./people.js";
 
 /** L'ordine di chi muore di fame o soffocato: le fasi di vita, con i cloni come fase a parte. */
@@ -31,11 +31,11 @@ export function habitatOf(state, data)
 	const needed = state.buildings
 		.filter((building) => !building.construction && network[building.id]?.connected !== false)
 		.reduce((total, building) => total + (data.buildings[building.building].operation?.habitat ?? 0), 0);
-	return { needed, available: state.stock.habitatUnit ?? 0 };
+	return needOf(state, "habitat", needed);
 }
 
 /** La Qualità dell'aria: l'habitat prodotto sul fabbisogno degli edifici, al massimo 1. */
-export const airQualityOf = (habitat) => 1 - missingShare(habitat);
+export const airQualityOf = coveredShare;
 
 /** La fase per l'ordine di morte di un insieme di persone uguali. */
 const deathPhase = (state, rules, cohort) => (isClone(cohort) ? "clone" : phaseOf(state, rules, cohort));

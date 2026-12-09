@@ -6,9 +6,10 @@
 
 import { removeStock } from "../colony/stock.js";
 import { cohortsOf, phaseOf, isClone, healthyOf, educate } from "./people.js";
+import { NEED_MATERIALS, needOf } from "./needs.js";
 
-/** Le fasi che studiano e l'unità che consumano. */
-const SCHOOLS = { student: "educationUnit", universityStudent: "highEducationUnit" };
+/** Le fasi che studiano e il bisogno che le fa studiare. */
+const SCHOOLS = { student: "education", universityStudent: "university" };
 
 /**
  * Fa studiare chi può con le unità prodotte nel turno.
@@ -18,14 +19,14 @@ export function teach(state, data)
 {
 	const rules = data.population;
 	const result = {};
-	for(const [phase, unit] of Object.entries(SCHOOLS))
+	for(const [phase, need] of Object.entries(SCHOOLS))
 	{
+		const unit = NEED_MATERIALS[need];
 		const learners = cohortsOf(state)
 			.filter((cohort) => !isClone(cohort) && phaseOf(state, rules, cohort) === phase && healthyOf(cohort) > 0)
 			.sort((a, b) => b.education - a.education);
-		const needed = learners.reduce((total, cohort) => total + healthyOf(cohort), 0);
-		const available = state.stock[unit] ?? 0;
-		let left = Math.min(needed, available);
+		result[need] = needOf(state, need, learners.reduce((total, cohort) => total + healthyOf(cohort), 0));
+		let left = Math.min(result[need].needed, result[need].available);
 		if(left > 0)
 		{
 			removeStock(state, { [unit]: left });
@@ -36,7 +37,6 @@ export function teach(state, data)
 			left -= count;
 			educate(state, cohort, count);
 		}
-		result[phase === "student" ? "education" : "university"] = { needed, available };
 	}
 	return result;
 }

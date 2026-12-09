@@ -7,7 +7,7 @@
 
 import { removeStock } from "../colony/stock.js";
 import { census } from "./census.js";
-import { missingShare } from "./conditions.js";
+import { needOf, missingShare } from "./needs.js";
 
 /** Se la felicità basta per i Coloni contenti (`happyThreshold`). */
 export const isHappy = (happiness, data) => happiness >= data.population.happyThreshold;
@@ -21,8 +21,8 @@ export function measureHappiness(state, data, schooling)
 {
 	const { people } = census(state, data);
 	const rules = data.population.goods;
-	const recreation = { needed: people, available: state.stock.recreationalUnit ?? 0 };
-	const goods = { needed: Math.ceil(people / rules.peoplePerGood), available: state.stock.goods ?? 0 };
+	const recreation = needOf(state, "recreation", people);
+	const goods = needOf(state, "goods", Math.ceil(people / rules.peoplePerGood));
 	if(people === 0)
 	{
 		return { recreation, goods, happiness: 0 };
