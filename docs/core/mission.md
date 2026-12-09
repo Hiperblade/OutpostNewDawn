@@ -10,7 +10,7 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 ## File della missione
 
 - JSON in `data/missions/`, scritto dall'editor e controllato dal core al caricamento (le stesse regole valgono nell'editor). `data/missions/index.json` elenca le missioni da offrire, nell'ordine; `data/campaigns.json` le campagne, `[{ id, title, missions: [id] }]`.
-- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `choosableCargo` (le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire; se manca, nessuna), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti, per la partita libera). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
+- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `choosableCargo` (le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire; se manca, nessuna), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti), `missionEvents` (eventi propri o che sostituiscono quelli standard, [events.md](events.md)), `environment` (i modificatori ambientali che cambia). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
 - Il tutorial è una missione come le altre, `data/missions/tutorial.json`.
 - I testi propri della missione (presentazione, titoli e testi delle tappe, nomi e testi dei punti di interesse) stanno nel file della missione; `data/texts` resta per il vocabolario fisso del gioco.
 - Gli edifici a inclusione non esistono più: li sblocca uno studio rimosso di base (`"startState": "removed"`), che la missione rende disponibile o completato.
@@ -35,7 +35,7 @@ Un obiettivo è **misura + confronto + durata + esito**:
 
 | Misura | Parametri |
 |---|---|
-| `buildings` | `building` (facoltativo), `state`: `built` / `active` / `stopped` (attivi e fermi dal lavoro dell'ultimo turno giocato: fermo è chi non ha lavorato, anche a riposo, spento o scollegato) |
+| `buildings` | un selettore di edifici ([events.md](events.md), "Selettori"): `building`, `layer`, `staffed`, `consumes`, `produces`, `category`, tutti facoltativi, e `state`: `built` / `active` / `stopped` (attivi e fermi dal lavoro dell'ultimo turno giocato: fermo è chi non ha lavorato, anche a riposo, spento o scollegato) |
 | `study` | `study` |
 | `material` | `material` |
 | `population` | `who`: `all` / `colonists` / `born` / `clones` |
@@ -44,6 +44,10 @@ Un obiettivo è **misura + confronto + durata + esito**:
 | `turn` | |
 | `shipsLaunched` | |
 | `terraformPoints` | |
+| `discovery` | `discovery`: 1 se fatta, altrimenti 0 |
+| `wellbeing` | il benessere, da 0 a 1 |
+| `happiness` | la felicità, da 0 a 1 |
+| `uncontainedNests` | i Nidi alieni conosciuti senza un edificio sulla casella |
 
 - `compare`: `atLeast` / `atMost`. `forTurns`: turni consecutivi, predefinito 1.
 - `outcome`: `none` (conta per completare la tappa), `victory`, `defeat` (immediati, non contano per la tappa). Una tappa ha almeno un obiettivo `none`: senza, si chiuderebbe da sola.

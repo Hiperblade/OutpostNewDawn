@@ -105,6 +105,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(slot)` | `ok` oppure `{ reason, data }`: `noStorage`, `badSlot` (non è 1-5), `gameOver` (partita persa), `storageFailed` |
 | `getMission()` | la missione della partita |
+| `getEvents()` | `{ active: [{ event, turnsLeft }], countdowns: [{ event, turns }], environment }`: gli eventi duraturi in corso (0 turni: finisce al prossimo turno), i conti alla rovescia visibili e i modificatori ambientali adesso ([events.md](events.md)) |
 | `saveText()` | il testo del salvataggio, lo stesso degli slot: per il salvataggio su file |
 | `getSaves()` | `{ slots, canSave }`: gli slot del suo storage come `listSaves`, e se ora si può salvare |
 | `restart(seed)` | un nuovo `Game`: stessa missione, carico e sito, con il seme della partita `seed` |
@@ -115,9 +116,9 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | Funzione | Restituisce | Note |
 |---|---|---|
 | `serialize({ state, mission, cargo, lastReport, savedAt })` | testo | con `FORMAT_VERSION` e il riepilogo per l'elenco |
-| `deserialize(text, data)` | `{ mission, cargo, lastReport, state }` oppure `{ reason, data }` | applica le migrazioni mancanti, poi controlla che gli id citati esistano nei dati |
+| `deserialize(text, data)` | `{ mission, cargo, lastReport, state }` oppure `{ reason, data }` | applica le migrazioni mancanti (ognuna riceve il salvataggio e i dati), poi controlla che gli id citati esistano nei dati |
 | `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
-| `FORMAT_VERSION` | numero | |
+| `FORMAT_VERSION` | numero | 2: la versione 1 non aveva ambiente ed eventi nello stato |
 | `SAVE_SLOTS`, `AUTOSAVE`, `isManualSlot(slot)` | gli slot | |
 | `writeSave(storage, slot, text)`, `readSave(storage, slot)`, `removeSave(storage, slot)` | | il testo di uno slot nello storage |
 | `listSaves(storage)` | `[{ slot, summary }]` | la Partita lo riesporta |

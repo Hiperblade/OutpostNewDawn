@@ -126,7 +126,8 @@ test("i Pensionati muoiono per primi di fame", () =>
 {
 	// Il primo gruppo arriva già in pensione, il secondo a 25 anni (i dati cambiano fra i due arrivi).
 	// Con la resilienza a 0,6 la fame uccide al massimo 4 persone su 10.
-	const { game, gameData, ids } = colony({ food: 10, population: { awakenedAge: 80, retireeDeathRate: 0, resilience: 0.6 } });
+	// Senza imprevisti: un evento potrebbe uccidere anche i Lavoratori.
+	const { game, gameData, ids } = colony({ mission: { ...mission, events: false }, food: 10, population: { awakenedAge: 80, retireeDeathRate: 0, resilience: 0.6 } });
 	untilArrival(game);
 	gameData.population.awakenedAge = 25;
 	untilArrival(game);

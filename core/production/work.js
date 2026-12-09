@@ -26,6 +26,8 @@ import { isBeingDemolished } from "../buildings/demolition.js";
 import { isSuspended } from "../population/arrivals.js";
 import { researchDemand, advanceResearch, RESEARCH_CATEGORY } from "../research/research.js";
 import { productionDemand, advanceProduction, addUnlockedRecipes } from "./production.js";
+import { stoppedByEvents } from "../events/events.js";
+import { productionFactor } from "../events/environment.js";
 
 /** Le precedenze, dalla più alta. */
 export const PRECEDENCES = ["high", "normal", "low"];
@@ -74,6 +76,7 @@ function isIdle(data, building, needs, consumed)
 function sortOutWorkers(state, data)
 {
 	const network = networkOf(state, data);
+	const stopped = stoppedByEvents(state);
 	const results = {};
 	let workers = [];
 	for(const building of state.buildings)
@@ -81,6 +84,10 @@ function sortOutWorkers(state, data)
 		if(network[building.id]?.connected === false)
 		{
 			results[building.id] = notWorking([{ reason: "disconnected" }]);
+		}
+		else if(stopped.has(building.id))
+		{
+			results[building.id] = notWorking([{ reason: "event" }]);
 		}
 		else if(!building.construction && building.on === false)
 		{
@@ -192,6 +199,22 @@ function workOrder(data, workers)
 	return order;
 }
 
+/**
+ * Ciò che un edificio con `environment` produce: la produzione (non gli scarti) per il fattore del suo modificatore
+ * ambientale, a parte dal rendimento, quindi anche oltre il normale (docs/core/events.md).
+ */
+function withEnvironment(state, data, building, needs)
+{
+	const factor = productionFactor(state, data, building.building);
+	if(factor === 1)
+	{
+		return needs;
+	}
+	const { production = {}, waste = {} } = data.buildings[building.building].operation;
+	const scaled = Object.fromEntries(Object.entries(production).map(([material, amount]) => [material, amount * factor]));
+	return { ...needs, production: { ...scaled, ...waste } };
+}
+
 /** Un edificio completato lavora col suo rendimento. */
 function operate(state, data, building, { consumption, production, disposal }, staffShare)
 {
@@ -273,7 +296,9 @@ export function workStep(state, context)
 	// I satelliti in orbita producono a ogni turno: un Satellite a Microonde dà il suo raggio.
 	for(const satellite of state.orbit.satellites)
 	{
-		addStock(state, data.buildings[satellite.building].operation?.production ?? {});
+		const factor = productionFactor(state, data, satellite.building);
+		addStock(state, Object.fromEntries(Object.entries(data.buildings[satellite.building].operation?.production ?? {})
+			.map(([material, amount]) => [material, Math.floor(amount * factor)])));
 	}
 	const { workers, results } = sortOutWorkers(state, data);
 	const order = workOrder(data, workers);
@@ -290,7 +315,7 @@ export function workStep(state, context)
 		}
 		else
 		{
-			results[building.id] = operate(state, data, building, needs, shares.get(building));
+			results[building.id] = operate(state, data, building, withEnvironment(state, data, building, needs), shares.get(building));
 		}
 	}
 	report.work = results;

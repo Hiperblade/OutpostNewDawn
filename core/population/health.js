@@ -58,10 +58,27 @@ export function cure(state, data, work)
 }
 
 /**
- * Il decorso dei malati e i nuovi malati.
+ * Il contagio di un'epidemia: ogni colono sano si ammala con probabilità `chance`; i cloni sono immuni.
+ * @returns i nuovi malati
+ */
+export function infect(state, random, chance)
+{
+	let infected = 0;
+	for(const cohort of cohortsOf(state).filter((each) => !isClone(each)))
+	{
+		const count = countChances(random, healthyOf(cohort), chance);
+		cohort.sick += count;
+		infected += count;
+	}
+	return infected;
+}
+
+/**
+ * Il decorso dei malati e i nuovi malati. `recoveryFactor` moltiplica la guarigione spontanea (dopo un'epidemia è
+ * più facile guarire).
  * @returns {{ recovered: number, died: number, newlySick: number }} guariti da soli, morti, nuovi malati
  */
-export function sicken(state, data, random, wellness)
+export function sicken(state, data, random, wellness, recoveryFactor = 1)
 {
 	const { illness } = data.population;
 	const result = { recovered: 0, died: 0, newlySick: 0 };
@@ -69,7 +86,7 @@ export function sicken(state, data, random, wellness)
 	{
 		const deathChance = phaseOf(state, data.population, cohort) === "retiree" ? illness.retireeDeath : illness.death;
 		const died = countChances(random, cohort.sick, deathChance);
-		const recovered = countChances(random, cohort.sick - died, illness.recovery);
+		const recovered = countChances(random, cohort.sick - died, Math.min(1, illness.recovery * recoveryFactor));
 		const newlySick = countChances(random, healthyOf(cohort), illness.rate * (1 - wellness));
 		cohort.sick += newlySick - recovered;
 		removeFrom(state, cohort, 0, died);

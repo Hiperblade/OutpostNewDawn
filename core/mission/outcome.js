@@ -24,7 +24,9 @@ export function initialOutcome()
 export const measureOf = (objective, state, data, report) => MEASURES[objective.measure].measure(state, objective.params, data, report);
 
 /** Se il valore soddisfa il confronto dell'obiettivo. */
-export const isMet = (objective, current) => (objective.compare === "atLeast" ? current >= objective.value : current <= objective.value);
+import { isMet } from "./measures/index.js";
+
+export { isMet };
 
 /** Se la partita è finita: persa, oppure vinta e la colonia non prosegue. */
 export const isOver = (state) => state.outcome.result !== null && !state.outcome.continued;

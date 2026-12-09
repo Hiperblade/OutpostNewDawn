@@ -90,6 +90,33 @@ export function removeOne(state, cohorts, random)
 	dropEmpty(state);
 }
 
+/**
+ * Toglie `count` persone scelte a caso fra tutte, coloni e cloni, sane o malate, col generatore della partita.
+ * @returns quante ne ha tolte: meno di `count` se non ce n'erano abbastanza
+ */
+export function removeAnyone(state, count, random)
+{
+	let removed = 0;
+	for(; removed < count; removed++)
+	{
+		const people = state.population.cohorts.reduce((total, cohort) => total + cohort.count, 0);
+		if(people === 0)
+		{
+			break;
+		}
+		let pick = Math.floor(random.next() * people);
+		const chosen = state.population.cohorts.find((cohort) =>
+		{
+			pick -= cohort.count;
+			return pick < 0;
+		});
+		// Nell'insieme scelto, i primi `sick` sono malati.
+		const sick = pick + chosen.count < chosen.sick ? 1 : 0;
+		removeFrom(state, chosen, 1 - sick, sick);
+	}
+	return removed;
+}
+
 /** Toglie da un insieme `healthy` persone sane e `sick` malate. */
 export function removeFrom(state, cohort, healthy, sick)
 {

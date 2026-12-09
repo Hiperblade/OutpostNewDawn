@@ -39,7 +39,17 @@ export const SCHEMAS = {
 	recipes: { image: ANY, points: ANY, costPerPoint: AMOUNTS, result: AMOUNTS },
 	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY },
 	materials: { category: ANY, space: ANY, flow: ANY },
-	sites: { id: ANY, photo: ANY, size: { x: ANY, y: ANY }, seed: ANY, terrain: { surface: TERRAIN, underground: TERRAIN, deep: TERRAIN } }
+	sites: { id: ANY, photo: ANY, size: { x: ANY, y: ANY }, seed: ANY, environment: ANY, terrain: { surface: TERRAIN, underground: TERRAIN, deep: TERRAIN } },
+	events: {
+		duration: ANY, intensity: ANY,
+		trigger: { probability: ANY, scaledBy: ANY, once: ANY, conditions: { [ITEMS]: { measure: ANY, params: ANY, compare: ANY, value: ANY, visible: ANY } } },
+		effects: {
+			[ITEMS]: {
+				effect: ANY, target: ANY, share: ANY, layers: ANY, damage: ANY, destroyChance: ANY, modifier: ANY, value: ANY, change: ANY,
+				contagion: ANY, alien: ANY, people: ANY, radius: ANY, terrain: ANY, event: ANY
+			}
+		}
+	}
 };
 
 /** I campi che il controllo dei riferimenti dà per scontati: senza, il dato non si può leggere. */
@@ -47,7 +57,8 @@ export const REQUIRED = {
 	buildings: ["placement", "placement.layer", "placement.parts"],
 	studies: ["points", "costPerPoint", "requires.studies", "requires.discoveries", "unlocks.buildings", "unlocks.recipes"],
 	recipes: ["points", "costPerPoint", "result"],
-	sites: ["id", "seed"]
+	sites: ["id", "seed"],
+	events: ["duration", "trigger", "trigger.probability", "effects"]
 };
 
 /** Segnala ogni campo obbligatorio che manca, indicato come percorso con i punti. */

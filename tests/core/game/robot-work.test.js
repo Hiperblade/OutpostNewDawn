@@ -186,8 +186,8 @@ const nearestPoint = (game, center) => game.getPointsOfInterest()
 
 test("il Robot Esploratore va al punto di interesse, ci resta 3 turni, torna e porta il contenuto del tipo di pianeta", () =>
 {
-	// Il viaggio è lungo: senza il limite di turni della missione.
-	const { game, center } = landedGame({ mission: { ...mission, turnLimit: undefined }, data, cargo: { roboWorker: 10, dozer: 3, explorer: 1 } });
+	// Il viaggio è lungo: senza il limite di turni della missione e senza imprevisti.
+	const { game, center } = landedGame({ mission: { ...mission, turnLimit: undefined, events: false }, data, cargo: { roboWorker: 10, dozer: 3, explorer: 1 } });
 	assert.equal(game.getPointsOfInterest().length, 4);
 	const point = nearestPoint(game, center);
 	assert.equal(point.explored, false);

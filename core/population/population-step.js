@@ -14,6 +14,7 @@ import { wellnessOf, cure, sicken } from "./health.js";
 import { subsist } from "./subsistence.js";
 import { endOfLife } from "./aging.js";
 import { measureHappiness } from "./happiness.js";
+import { recoveryFactor } from "../events/events.js";
 
 export function populationStep(state, context)
 {
@@ -23,7 +24,7 @@ export function populationStep(state, context)
 	const schooling = teach(state, data);
 	const { housing, medical, healthCover, wellness } = wellnessOf(state, data);
 	const cured = cure(state, data, report.work ?? {});
-	const illness = sicken(state, data, random, wellness);
+	const illness = sicken(state, data, random, wellness, recoveryFactor(state));
 	if(illness.died > 0)
 	{
 		addFact({ type: "illnessDeaths", count: illness.died });

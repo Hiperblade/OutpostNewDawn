@@ -89,7 +89,7 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 
 | Funzione | Restituisce |
 |---|---|
-| `selectBuildings(state, selector)` | gli edifici che rispettano il selettore |
+| `selectBuildings(state, data, selector, work)` | gli edifici completati che rispettano il selettore ([events.md](events.md), "Selettori"); `work` è il lavoro dell'ultimo turno, per `state`; `core/buildings/select.js` |
 | `partsOf(data, item, tile, layer)` | le caselle occupate dalle parti, `[{ x, y, layer, top }]`; `layer` è lo strato della parte più alta |
 | `buildingStatus(building, work)` | `construction`, `active`, `stopped`, `idle`, `off` o `disconnected`, dal lavoro previsto dell'edificio (`work[id]` del resoconto, [production.md](production.md)); `core/buildings/status.js` |
 | `checkPrecedence(state, id, value)` / `setPrecedence(state, id, value)` | la precedenza di un edificio o di un cantiere: il controllo (`ok` oppure i motivi `invalidPrecedence`, `unknownBuilding`) e il cambiamento; `core/buildings/controls.js` |

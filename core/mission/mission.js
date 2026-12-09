@@ -6,9 +6,11 @@
  * quelli sempre attivi, "turnLimit" per il limite di turni tradotto in condizione di sconfitta.
  */
 
-import { MEASURES } from "./measures/index.js";
+import { MEASURES, COMPARES, checkMeasure } from "./measures/index.js";
+import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js";
+import { checkEvent, checkEnvironment } from "../events/validate.js";
 
-export const COMPARES = ["atLeast", "atMost"];
+export { COMPARES };
 export const OUTCOMES = ["none", "victory", "defeat"];
 
 /** La chiave del limite di turni fra gli obiettivi. */
@@ -118,41 +120,27 @@ export function validateMission(mission, data)
 		.forEach((category) => report("choosableCargo", `la categoria del carico "${category}" non esiste`));
 	if(mission.events !== undefined && typeof mission.events !== "boolean")
 	{
-		report("events", "gli eventi sono tutti accesi (true) o tutti spenti (false)");
+		report("events", "gli eventi standard sono tutti accesi (true) o tutti spenti (false)");
+	}
+	checkEnvironment("environment", mission.environment, data, report);
+	const events = { ...data.events, ...mission.missionEvents };
+	for(const [id, event] of Object.entries(mission.missionEvents ?? {}))
+	{
+		const where = `missionEvents.${id}`;
+		const before = errors.length;
+		checkSchema(where, event, SCHEMAS.events, report);
+		checkRequired(where, event, REQUIRED.events, report);
+		if(errors.length === before)
+		{
+			checkEvent(where, event, data, events, report);
+		}
 	}
 	return errors;
 }
 
 function checkObjective(where, objective, data, report)
 {
-	const measure = MEASURES[objective.measure];
-	if(!measure)
-	{
-		report(where, `la misura "${objective.measure}" non esiste`);
-		return;
-	}
-	Object.entries(measure.defaults.params).filter(([param, value]) => value === null && objective.params?.[param] === undefined)
-		.forEach(([param]) => report(where, `manca il parametro "${param}"`));
-	for(const [param, value] of Object.entries(objective.params ?? {}))
-	{
-		const kind = measure.kinds[param];
-		if(kind === undefined)
-		{
-			report(where, `la misura "${objective.measure}" non ha il parametro "${param}"`);
-		}
-		else if(Array.isArray(kind) ? !kind.includes(value) : kind === "share" ? !(value >= 0 && value <= 1) : !(value in data[kind]))
-		{
-			report(where, `"${value}" non va bene per "${param}"`);
-		}
-	}
-	if(objective.compare !== undefined && !COMPARES.includes(objective.compare))
-	{
-		report(where, `il confronto "${objective.compare}" non esiste`);
-	}
-	if(objective.value !== undefined && typeof objective.value !== "number")
-	{
-		report(where, `il valore "${objective.value}" non è un numero`);
-	}
+	checkMeasure(where, objective, data, report);
 	if(objective.forTurns !== undefined && !(Number.isInteger(objective.forTurns) && objective.forTurns > 0))
 	{
 		report(where, `forTurns ${objective.forTurns} non è un numero di turni`);

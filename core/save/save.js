@@ -9,16 +9,24 @@
  * Lo storage è un adapter (ADR 0004) con `read(key)` (il testo o null), `write(key, text)`, `remove(key)`, `list()`.
  */
 
+import { baseEnvironment } from "../events/environment.js";
+import { initialEvents } from "../events/events.js";
+
 /** La versione del formato che questo codice scrive. */
-export const FORMAT_VERSION = 1;
+export const FORMAT_VERSION = 2;
 
 /**
- * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`.
- * Ognuna ha il suo test (tests/core/game/saves.test.js).
+ * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`; riceve il
+ * salvataggio e i dati del gioco. Ognuna ha il suo test (tests/core/game/saves.test.js).
  */
 export const MIGRATIONS = [
 	// 0 → 1: il salvataggio non aveva il resoconto dell'ultimo turno.
-	(save) => ({ ...save, lastReport: save.lastReport ?? null })
+	(save) => ({ ...save, lastReport: save.lastReport ?? null }),
+	// 1 → 2: lo stato non aveva i modificatori ambientali né gli eventi (docs/core/events.md).
+	(save, data) => ({
+		...save,
+		state: { ...save.state, environment: baseEnvironment(data, save.mission), events: initialEvents() }
+	})
 ];
 
 /** Gli slot manuali e quello del salvataggio automatico. */
@@ -63,10 +71,11 @@ export function deserialize(text, data)
 	{
 		return { reason: "versionTooNew", data: { version } };
 	}
-	const current = MIGRATIONS.slice(version).reduce((each, migrate) => migrate(each), save);
+	let current;
 	let missing;
 	try
 	{
+		current = MIGRATIONS.slice(version).reduce((each, migrate) => migrate(each, data), save);
 		missing = missingData(current, data);
 	}
 	catch

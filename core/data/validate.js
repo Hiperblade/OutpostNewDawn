@@ -9,6 +9,7 @@ import { SHAPES } from "../map/site-generator.js";
 import { SPACES } from "../colony/stock.js";
 // Nei costi per punto la manodopera non è un materiale.
 import { LABOR } from "../production/queues.js";
+import { checkEvent, checkEnvironment } from "../events/validate.js";
 
 const BUILDING_MATERIAL_FIELDS = ["production", "consumption", "waste", "disposal"];
 
@@ -132,6 +133,19 @@ export function validateData(data)
 	for(const [id, site] of Object.entries(data.sites))
 	{
 		checkSite(`sites.${id}`, id, site, report);
+	}
+
+	for(const [id, event] of Object.entries(data.events))
+	{
+		checkEvent(`events.${id}`, event, data, data.events, report);
+	}
+	for(const [id, site] of Object.entries(data.sites))
+	{
+		checkEnvironment(`sites.${id}.environment`, site.environment, data, report);
+	}
+	for(const planet of data.planets.planets)
+	{
+		checkEnvironment(`planets.${planet.id}.environment`, planet.environment, data, report);
 	}
 
 	checkProducers(data, report);

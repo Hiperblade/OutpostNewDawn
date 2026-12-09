@@ -77,7 +77,7 @@ export function clearRow(game, center, length, distance = 20)
 
 /**
  * I dati per provare il lavoro: gli edifici indicati sono sempre disponibili, sempre collegati, si costruiscono
- * in un turno e si piazzano senza Ruspa; i moduli di base e i condotti non producono né consumano, per non disturbare i conti.
+ * in un turno, si piazzano senza Ruspa e producono senza modificatori ambientali; i moduli di base e i condotti non producono né consumano, per non disturbare i conti.
  * @param {object} data i dati caricati
  * @param {Record<string, object>} changes per edificio, i campi di `operation` (e `priority`) da cambiare
  */
@@ -92,6 +92,8 @@ export function workData(data, changes)
 	{
 		const building = changed.buildings[item];
 		Object.assign(building, { alwaysAvailable: true, ...(priority ? { priority } : {}) });
+		// Il modificatore ambientale del pianeta non deve cambiare i conti, se il test non lo chiede.
+		delete building.operation.environment;
 		Object.assign(building.operation, operation);
 		Object.assign(building.construction, { work: 1, costPerTurn: {} });
 		building.placement.levelGround = false;

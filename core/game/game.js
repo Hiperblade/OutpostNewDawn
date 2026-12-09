@@ -34,6 +34,8 @@ import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continue
 import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE, readCampaignProgress, writeCampaignProgress } from "../save/save.js";
 import { withMissionWon } from "../mission/campaign.js";
 import { surfacePreview } from "../map/site-stats.js";
+import { baseEnvironment, environment as environmentNow } from "../events/environment.js";
+import { initialEvents, eventsStatus } from "../events/events.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -71,7 +73,9 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 	{
 		throw new Error(`missione ${mission.id} non valida: ${errors.join("; ")}`);
 	}
-	const site = generateSite(data.sites[mission.site], data);
+	const environment = baseEnvironment(data, mission);
+	// I modificatori della missione cambiano anche l'abbondanza di fumarole e Nidi.
+	const site = generateSite(data.sites[mission.site], data, { environment });
 	const state = {
 		mission: mission.id,
 		turn: 0,
@@ -104,7 +108,10 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
 		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit")),
 		// Tappa, obiettivi raggiunti e risultato della partita (docs/core/mission.md).
-		outcome: initialOutcome()
+		outcome: initialOutcome(),
+		// I modificatori ambientali di partenza e gli eventi (docs/core/events.md).
+		environment,
+		events: initialEvents()
 	};
 	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
 	state.production = initialProduction(state, data);
@@ -339,6 +346,16 @@ class Game
 	getObjectives()
 	{
 		return objectivesStatus(this.#mission, this.#state, this.#data, this.#lastReport ?? {});
+	}
+
+	/**
+	 * Gli eventi (docs/core/events.md): `active` quelli duraturi in corso { event, turnsLeft } (0: finisce al prossimo
+	 * turno), `countdowns` i conti alla rovescia visibili { event, turns }, `environment` i modificatori ambientali adesso.
+	 */
+	getEvents()
+	{
+		const environment = Object.fromEntries(Object.keys(this.#state.environment).map((modifier) => [modifier, environmentNow(this.#state, modifier)]));
+		return { ...eventsStatus(this.#state, this.#data, this.#mission), environment };
 	}
 
 	getState()
