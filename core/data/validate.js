@@ -7,9 +7,8 @@ import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "./schema.js";
 import { SHAPES } from "../map/site-generator.js";
 // Le chiavi di `capacity` che indicano uno spazio invece di un materiale.
 import { SPACES } from "../colony/stock.js";
-
-/** Nei costi per punto la manodopera non è un materiale. */
-const LABOR = "labor";
+// Nei costi per punto la manodopera non è un materiale.
+import { LABOR } from "../production/queues.js";
 
 const BUILDING_MATERIAL_FIELDS = ["production", "consumption", "waste", "disposal"];
 
@@ -81,6 +80,11 @@ export function validateData(data)
 	for(const [id, recipe] of Object.entries(data.recipes))
 	{
 		checkMaterials(`recipes.${id}.costPerPoint`, recipe.costPerPoint, [LABOR]);
+		if(Object.keys(recipe.costPerPoint).length === 0)
+		{
+			// Una ricetta senza costo produrrebbe pezzi senza fine in un turno.
+			report(`recipes.${id}.costPerPoint`, "vuoto: una ricetta costa almeno qualcosa per punto");
+		}
 		checkMaterials(`recipes.${id}.result`, recipe.result);
 	}
 

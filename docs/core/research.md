@@ -34,11 +34,11 @@ I valori numerici degli esempi sono indicativi.
 
 ```json
 {
-  "goods": { "points": 4, "costPerPoint": { "labor": 1, "goodsUnit": 3 }, "result": { "goods": 10, "fusionWaste": 3 } }
+  "goods": { "image": "Goods.png", "points": 1, "costPerPoint": { "labor": 1, "standardUnit": 1, "goodsUnit": 10 }, "result": { "goods": 10, "fusionWaste": 3 } }
 }
 ```
 
-Nessun requisito proprio: la sblocca uno studio.
+Nessun requisito proprio: la sblocca uno studio. `costPerPoint` è obbligatorio e non vuoto, come per gli studi: una ricetta senza costo produrrebbe pezzi senza fine. `image` è facoltativa, un'illustrazione di `images/illustrations/`. Il primo materiale di `result` è il prodotto: il pannello ne mostra la quantità posseduta.
 
 ## Studi di base
 
@@ -91,7 +91,7 @@ Lo stato è `state.studies` = `{ completed, queue, progress }`: gli studi comple
 - Si mette in coda (in fondo) solo uno studio disponibile: requisiti completati e scoperte fatte, non completato né rimosso.
 - La coda si riordina con un nuovo ordine degli stessi studi.
 - Un laboratorio sta a riposo se nessuno studio in coda chiede, nel costo per punto, un'unità che produce.
-- Per ora la coda non ha precedenza: avanza alla fine del passaggio del lavoro, dopo tutti gli edifici, con le unità prodotte nel turno. La precedenza delle code arriva con la coda di produzione.
+- Per ora la coda non ha precedenza: avanza alla fine del passaggio del lavoro, dopo tutti gli edifici, con le unità prodotte nel turno. La precedenza delle code arriverà con il suo ticket.
 - Uno studio finito diventa completato, esce dalla coda (fatto `studyCompleted`) e i suoi sblocchi valgono dal turno dopo; le unità avanzate passano agli studi successivi nello stesso turno.
 
 ## Avanzamento
@@ -114,11 +114,11 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `initialStudies(data)` | `{ completed, queue, progress }` | gli studi di inizio partita |
 | `studyStatus(state, data, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti; uno studio in coda è `available` |
-| `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue`, `checkReorder` / `reorder` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`, `unknownQueue`, `invalidOrder` |
+| `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`. Il riordino è comune alle due code, in `core/production/queues.js` |
 | `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |
 | `researchDemand(state, data)` | insieme di unità | le unità chieste dagli studi in coda: chi le produce non sta a riposo |
 | `advanceResearch(state, data, addFact)` | `{ advanced, used }` | l'avanzamento del turno: i punti di ogni studio in coda e le unità usate; il resoconto lo ha in `research` |
-| `labsSummary(state, data, report)` | `[{ unit, produced, used, active, stopped, idle }]` | in `labs.js`: il riepilogo dei laboratori per unità di ricerca |
+| `facilitiesSummary(state, data, report, "research", used)` | `[{ unit, produced, used, active, stopped, idle }]` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca |
 | `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
 | `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 

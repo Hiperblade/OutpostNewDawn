@@ -2,24 +2,20 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadData } from "../../../core/data/load.js";
 import { buildGameView } from "../../../ui/game/game-view.js";
-import { createPointer, withStudiesToggled, withReportToggled, withStudySelected, cancelled } from "../../../ui/game/pointer.js";
+import { createPointer, withPageToggled, withStudySelected } from "../../../ui/game/pointer.js";
 import { readData } from "../../helpers/files.js";
 import { landedGame, workData, workGame } from "../../helpers/game.js";
 
 const data = await loadData(readData);
 const mission = await readData("missions/trial");
 
-const studiesPointer = (study = null) => withStudySelected(withStudiesToggled(createPointer()), study);
+const studiesPointer = (study = null) => withStudySelected(withPageToggled(createPointer(), "studies"), study);
 
-test("il pannello degli studi c'è solo aperto; Studi e Report non sono mai aperti insieme; Esc lo chiude", () =>
+test("il pannello degli studi c'è solo aperto", () =>
 {
 	const { game } = landedGame({ mission, data });
 	assert.equal(buildGameView(game, data, createPointer()).studies, null);
-	const open = withStudiesToggled(createPointer());
-	assert.ok(buildGameView(game, data, open).studies);
-	assert.equal(withReportToggled(open).studiesOpen, false);
-	assert.equal(withStudiesToggled(withReportToggled(createPointer())).reportOpen, false);
-	assert.equal(cancelled(open).studiesOpen, false);
+	assert.ok(buildGameView(game, data, studiesPointer()).studies);
 });
 
 test("nell'albero ci sono solo gli studi completati, in coda e disponibili, con le miniature degli edifici che sbloccano", () =>

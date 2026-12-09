@@ -25,6 +25,7 @@ import { networkOf } from "../map/network.js";
 import { isBeingDemolished } from "../buildings/demolition.js";
 import { isSuspended } from "../population/arrivals.js";
 import { researchDemand, advanceResearch, RESEARCH_CATEGORY } from "../research/research.js";
+import { productionDemand, advanceProduction, addUnlockedRecipes } from "./production.js";
 
 /** Le precedenze, dalla più alta. */
 export const PRECEDENCES = ["high", "normal", "low"];
@@ -68,7 +69,7 @@ function isIdle(data, building, needs, consumed)
 /**
  * Chi lavora in questo turno e chi no: { workers, results }, con i risultati già decisi di chi non lavora.
  * `workers` sono le coppie { building, needs }. Un laboratorio o un'industria è a riposo se nessuno dei richiedenti
- * che lavorano, né gli studi in coda, usa ciò che produce: chi va a riposo smette di chiedere, quindi si ripete finché niente cambia.
+ * che lavorano, né gli studi in coda né le ricette della lista di produzione, usa ciò che produce: chi va a riposo smette di chiedere, quindi si ripete finché niente cambia.
  */
 function sortOutWorkers(state, data)
 {
@@ -101,7 +102,7 @@ function sortOutWorkers(state, data)
 	let changed = true;
 	while(changed)
 	{
-		const consumed = new Set([...workers.flatMap(({ needs }) => Object.keys(needs.consumption)), ...researchDemand(state, data)]);
+		const consumed = new Set([...workers.flatMap(({ needs }) => Object.keys(needs.consumption)), ...researchDemand(state, data), ...productionDemand(state, data)]);
 		const idle = workers.filter(({ building, needs }) => isIdle(data, building, needs, consumed));
 		idle.forEach(({ building }) =>
 		{
@@ -293,8 +294,11 @@ export function workStep(state, context)
 		}
 	}
 	report.work = results;
-	// La coda di ricerca usa le unità prodotte dai laboratori nel turno.
+	// Le code usano le unità prodotte nel turno: prima la ricerca, poi la produzione con la manodopera rimasta.
 	report.research = advanceResearch(state, data, turn.addFact);
+	addUnlockedRecipes(state, data);
+	report.production = advanceProduction(state, data, labor, turn);
+	labor -= report.production.labor;
 	Object.assign(report.labor, { staff: given, available, used: available - labor });
 }
 

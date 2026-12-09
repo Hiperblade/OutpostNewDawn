@@ -6,8 +6,8 @@
  */
 
 import { buildGameView } from "./game-view.js";
-import { intentForKey, toolForKey, layerForKey, isPickerKey, isReportKey, isStudiesKey, CANCEL_KEY } from "./keys.js";
-import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withReportToggled, withStudiesToggled, withStudySelected, withFocus } from "./pointer.js";
+import { intentForKey, toolForKey, layerForKey, isPickerKey, pageForKey, CANCEL_KEY } from "./keys.js";
+import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withPageToggled, withStudySelected, withRecipeSelected, withFocus } from "./pointer.js";
 import * as mapView from "../isometric/map-view.js";
 import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
@@ -16,10 +16,11 @@ import * as buildingPicker from "./building-picker.js";
 import * as buildingPanel from "./building-panel.js";
 import * as reportPage from "../reports/report-page.js";
 import * as studiesPage from "../reports/studies-page.js";
+import * as productionPage from "../reports/production-page.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
-export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish", "enqueue", "dequeue", "reorder"];
+export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish", "enqueue", "dequeue", "reorder", "setQuantity"];
 
 /**
  * @param {HTMLElement} element
@@ -60,17 +61,17 @@ export function mount(element, { game, data, images })
 	const cancel = () => change(cancelled(pointer));
 	const selectLayer = (layer) => change(withLayer(pointer, layer, data));
 	const setLineStart = (tile) => change({ ...pointer, lineStart: tile });
-	const toggleReport = () => change(withReportToggled(pointer));
-	const toggleStudies = () => change(withStudiesToggled(pointer));
+	const togglePage = (page) => change(withPageToggled(pointer, page));
 	const selectStudy = (study) => change(withStudySelected(pointer, study));
+	const selectRecipe = (recipe) => change(withRecipeSelected(pointer, recipe));
 	const focusBuilding = (id) => change(withFocus(pointer, game.getState().buildings.find((building) => building.id === id)));
 	const focusTile = (tile, layer) => change(withFocus(pointer, { ...tile, layer }));
 
 	const context = {
 		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel,
-		toggleReport, toggleStudies, selectStudy, focusBuilding, focusTile
+		togglePage, selectStudy, selectRecipe, focusBuilding, focusTile
 	};
-	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, reportPage, studiesPage]
+	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, reportPage, studiesPage, productionPage]
 		.map((view) => view.mount(screen, context));
 
 	function refresh()
@@ -86,16 +87,11 @@ export function mount(element, { game, data, images })
 			cancel();
 			return;
 		}
-		if(isReportKey(event.key))
+		const page = pageForKey(event.key);
+		if(page)
 		{
 			event.preventDefault();
-			toggleReport();
-			return;
-		}
-		if(isStudiesKey(event.key))
-		{
-			event.preventDefault();
-			toggleStudies();
+			togglePage(page);
 			return;
 		}
 		if(isPickerKey(event.key))

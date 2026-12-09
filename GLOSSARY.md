@@ -391,6 +391,22 @@ _Evitare_: punti ricerca, unità di struttura
 A ogni turno gli elementi della coda di ricerca e della coda di produzione avanzano in ordine, ciascuno di tanti punti quante volte riesce a pagare il suo costo per punto con ciò che resta, senza limite per turno: con un solo studio in coda e quattro laboratori adatti, lo studio avanza quattro volte tanto.
 _Evitare_: punti per turno (vale solo per i cantieri)
 
+**Lista di produzione**:
+La coda di produzione: tutte le ricette sbloccate, nell'ordine scelto dal giocatore, ciascuna con la quantità di pezzi da produrre. Una ricetta a quantità zero resta nella lista ma non lavora; una ricetta appena sbloccata entra in fondo.
+_Evitare_: coda di costruzione, ordini
+
+**Ricetta**:
+Ciò che la colonia sa produrre in un'industria: un robot, un satellite, un materiale o un bene, con i punti e il costo per punto di un pezzo. La sblocca uno studio.
+_Evitare_: progetto, schema
+
+**Pezzo**:
+Ciò che una ricetta dà quando arriva ai suoi punti: il prodotto con i suoi scarti. Un pezzo finito che non trova posto, nemmeno per i soli scarti, resta fermo nella lista finché il posto non c'è.
+_Evitare_: lotto, unità (le unità sono dei laboratori e delle industrie)
+
+**Unità di produzione**:
+Ciò che le industrie producono per far avanzare le ricette: unità standard dall'Industria, unità chimiche dall'Industria chimica, unità di scalo dallo Spazioporto. Ogni ricetta chiede quelle del suo tipo; non c'è un'unità di produzione generica.
+_Evitare_: punti produzione
+
 **Studio completato**:
 Uno studio terminato; è ciò che sblocca edifici e produzioni ed è requisito di altri studi. Con le scoperte forma tutta la conoscenza della colonia.
 _Evitare_: teoria, tecnologia

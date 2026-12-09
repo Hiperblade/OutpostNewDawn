@@ -75,6 +75,8 @@ La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il si
 - **A sinistra: una sola lista ordinabile** con tutti gli elementi producibili, cioè le ricette sbloccate. L'ordine della lista è l'ordine della coda; si cambia trascinando le righe. Ogni riga mostra immagine, nome, quantità posseduta, barra di avanzamento e quantità in coda, con i tasti + e −. Un elemento a 0 in coda resta nella lista, fermo.
 - **A destra: le informazioni dell'elemento selezionato**, come per gli studi.
 - **Sopra le informazioni: il riepilogo delle industrie**, per tipo di unità (standard, chimica, scalo).
+- I tasti − e + cambiano la quantità di uno, di dieci con Maiusc, senza scendere sotto zero. Una riga a 0 è sbiadita; una riga con il pezzo finito che non trova posto è bordata di rosso e dice quale spazio manca. Le ricette senza illustrazione lasciano il posto vuoto.
+- Il pannello è `ui/reports/production-page.js`, la sua vista `production` di `buildGameView`; il trascinamento delle righe è `sortable` di `ui/shared/dom.js`, lo stesso della coda di ricerca. Intestazione, turni stimati, quantità e riepilogo di laboratori e industrie sono comuni alle pagine, in `ui/reports/page-parts.js`.
 
 ### Report
 
@@ -191,7 +193,7 @@ Disposizione di OutpostTLH:
 
 ### Tastiera
 
-Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F1 il pannello degli studi, F2 la pagina Report (mai aperti insieme); 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude il Report o il pannello degli studi; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
+Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F1 il pannello degli studi, F3 quello della produzione, F2 la pagina Report (se ne vede una alla volta: i pulsanti e i tasti stanno in `PAGES` di `ui/shared/tools.js`); 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude la pagina aperta; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
 
 ## Editor e albero degli studi
 
@@ -216,7 +218,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, reportOpen, studiesOpen, study, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, page, study, recipe, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
 | `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
 | `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |

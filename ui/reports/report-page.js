@@ -6,6 +6,7 @@
  */
 
 import { element, bar } from "../shared/dom.js";
+import { pageHeader } from "./page-parts.js";
 
 /**
  * Le sezioni, in ordine fisso: id, testi, chi ne disegna riepilogo e dettagli, e se hanno un problema (bordo rosso).
@@ -308,7 +309,7 @@ function stoppedDetails({ stopped }, context)
 
 /**
  * @param {HTMLElement} parent
- * @param {{ getText: Function, toggleReport: Function, focusBuilding: (id: number) => void,
+ * @param {{ getText: Function, togglePage: (page: string) => void, focusBuilding: (id: number) => void,
  *   focusTile: (tile: { x: number, y: number }, layer: string) => void }} context
  */
 export function mount(parent, context)
@@ -321,11 +322,7 @@ export function mount(parent, context)
 
 	function render()
 	{
-		const header = element("div", "report-header");
-		const close = element("button", "report-close", "×");
-		close.title = context.getText("reportClose");
-		close.addEventListener("click", () => context.toggleReport());
-		header.append(element("span", "report-title", context.getText("reportTitle")), close);
+		const header = pageHeader("report", "reportTitle", context);
 
 		const sections = SECTIONS.map((section) =>
 		{

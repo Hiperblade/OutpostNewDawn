@@ -7,7 +7,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, STUDIES_BUTTON, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -40,8 +40,8 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
-/** L'illustrazione di uno studio, dal nome scritto nei dati degli studi; null se non ne ha. */
-export const studyImage = (image) => (image ? `images/illustrations/${image}` : null);
+/** L'illustrazione di uno studio o di una ricetta, dal nome scritto nei dati; null se non ne ha. */
+export const illustrationImage = (image) => (image ? `images/illustrations/${image}` : null);
 
 /** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
 export const resourceImage = (image) => `images/resources/${image}`;
@@ -61,8 +61,7 @@ const INTERFACE_IMAGES = [
 	...BUTTON_BASES,
 	...Object.values(TOOLS).map((tool) => tool.icon),
 	BUILDINGS_BUTTON.icon,
-	REPORT_BUTTON.icon,
-	STUDIES_BUTTON.icon,
+	...Object.values(PAGES).map((page) => page.icon),
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 
@@ -101,9 +100,9 @@ export function imageList(data)
 	{
 		add("planets/sites", site.photo);
 	}
-	for(const study of Object.values(data.studies ?? {}))
+	for(const item of [...Object.values(data.studies ?? {}), ...Object.values(data.recipes ?? {})])
 	{
-		add("illustrations", study.image);
+		add("illustrations", item.image);
 	}
 	return [...paths];
 }

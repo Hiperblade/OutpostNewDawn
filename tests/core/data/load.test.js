@@ -36,6 +36,12 @@ test("uno studio senza costo per punto blocca il caricamento", async () =>
 	await assert.rejects(loadData(read), /physics\.costPerPoint/);
 });
 
+test("una ricetta senza costo per punto blocca il caricamento", async () =>
+{
+	const read = readWith("recipes", (recipes) => { recipes.dozer.costPerPoint = {}; });
+	await assert.rejects(loadData(read), /dozer\.costPerPoint/);
+});
+
 test("un edificio che consuma un materiale inesistente blocca il caricamento", async () =>
 {
 	const read = readWith("buildings", (buildings) => { buildings.smelter.operation.consumption.unobtainium = 1; });

@@ -123,5 +123,15 @@
 	"sandstorm": "Per alcuni turni danneggia lievemente gli edifici di superficie e spegne gli Impianti a Microonde.",
 	"epidemic": "Nel sottosuolo ci sono Nidi Alieni nascosti: costruire nelle loro vicinanze può far ammalare l'1% dei coloni, e ogni malato ne contagia un altro a ogni turno, finché non si studia il Vaccino.",
 	"happyPopulation": "Mantenere 200 coloni contenti (felicità almeno 75%) per 20 turni consecutivi; i cloni non contano.",
-	"shipLaunch": "Produrre allo Spazioporto scafo, motori e carburante e lanciare la navicella."
+	"shipLaunch": "Produrre allo Spazioporto scafo, motori e carburante e lanciare la navicella.",
+	"roboWorker": "Lavoratore Robotico: dà manodopera alla colonia dal turno dopo, senza mangiare né dormire; sta in Rimessa.",
+	"dozer": "Ruspa: spiana il terreno per gli edifici; sta in Rimessa.",
+	"miner": "Robo-Miner: costruisce le miniere sui giacimenti; sta in Rimessa.",
+	"digger": "Scavatrice: scava le caselle sotterranee e profonde; sta in Rimessa.",
+	"explorer": "Robot Esploratore: esplora i siti e trova reperti; sta in Rimessa.",
+	"autoLandingModule": "Modulo d'Atterraggio Automatico: porta in superficie un carico senza pilota; sta in Rimessa.",
+	"radioactiveBar": "Barre Radioattive: il combustibile delle centrali nucleari; stanno nelle Aree di Stoccaggio.",
+	"propellant": "Propellente: serve a lanciare i satelliti e a preparare il carburante della navicella.",
+	"goods": "Beni: tengono felice la popolazione; stanno in Magazzino.",
+	"mediKit": "Kit Medici: curano i malati; stanno in Magazzino."
 }

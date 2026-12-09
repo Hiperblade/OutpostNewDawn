@@ -5,7 +5,7 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, stepLayer } from "../shared/layers.js";
-import { buildingImage, robotImage, resourceImage, terrainImage, studyImage } from "../shared/images.js";
+import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 
@@ -368,7 +368,7 @@ function studiesOf(game, data, selected)
 			nodes: layout.nodes.map((node) => ({
 				...node,
 				status: studies.find((study) => study.id === node.id).status,
-				image: studyImage(data.studies[node.id].image),
+				image: illustrationImage(data.studies[node.id].image),
 				unlocks: unlockedBuildings(data, node.id)
 			}))
 		},
@@ -378,7 +378,7 @@ function studiesOf(game, data, selected)
 		info: chosen
 			? {
 				id: chosen.id,
-				image: studyImage(data.studies[chosen.id].image),
+				image: illustrationImage(data.studies[chosen.id].image),
 				status: chosen.status,
 				points: chosen.points,
 				progress: chosen.progress,
@@ -389,6 +389,34 @@ function studiesOf(game, data, selected)
 			}
 			: null,
 		labs: game.getLabs()
+	};
+}
+
+/**
+ * Il pannello della produzione (docs/ui/ui.md, "Pannello della produzione"): la lista di tutte le ricette sbloccate,
+ * le informazioni della ricetta scelta e il riepilogo delle industrie.
+ */
+function productionOf(game, data, selected)
+{
+	const list = game.getProduction();
+	const image = (recipe) => illustrationImage(data.recipes[recipe].image);
+	const chosen = list.find((entry) => entry.recipe === selected);
+	return {
+		list: list.map(({ recipe, owned, quantity, progress, points, turnsLeft, blocked }) => ({
+			recipe, image: image(recipe), owned, quantity, progress, points, percent: percentOf(progress / points), turnsLeft, blocked
+		})),
+		info: chosen
+			? {
+				recipe: chosen.recipe,
+				image: image(chosen.recipe),
+				points: chosen.points,
+				progress: chosen.progress,
+				turnsLeft: chosen.turnsLeft,
+				costPerPoint: chosen.costPerPoint,
+				result: chosen.result
+			}
+			: null,
+		industries: game.getIndustries()
 	};
 }
 
@@ -451,8 +479,10 @@ export function buildGameView(game, data, pointer = {})
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
 		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
-		report: pointer.reportOpen ? reportOf(game) : null,
-		studies: pointer.studiesOpen ? studiesOf(game, data, pointer.study) : null,
+		page: pointer.page ?? null,
+		report: pointer.page === "report" ? reportOf(game) : null,
+		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
+		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

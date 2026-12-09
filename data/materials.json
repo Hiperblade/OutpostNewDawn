@@ -42,7 +42,7 @@
   "educationUnit": {"category": "flow", "flow": true},
   "highEducationUnit": {"category": "flow", "flow": true},
   "recreationalUnit": {"category": "flow", "flow": true},
-  "dockUnit": {"category": "flow", "flow": true},
+  "dockUnit": {"category": "production", "flow": true},
   "terraformPoint": {"category": "flow", "flow": true},
   "researchAuto": {"category": "research", "flow": true},
   "researchSurface": {"category": "research", "flow": true},

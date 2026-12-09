@@ -4,8 +4,9 @@
  * `view.studies` e manda le intenzioni enqueue, dequeue e reorder.
  */
 
-import { element, bar } from "../shared/dom.js";
+import { element, bar, sortable } from "../shared/dom.js";
 import { RESEARCH_QUEUE } from "../../core/game/game.js";
+import { pageHeader, turnsText, amountsText, facilitiesOf } from "./page-parts.js";
 
 /** Le misure dell'albero, in pixel: una colonna e una riga per studio. */
 const COLUMN_WIDTH = 190;
@@ -74,62 +75,28 @@ function treeOf(tree, context)
 	return box;
 }
 
-/** I turni stimati, o un trattino se nel turno previsto lo studio non avanza. */
-const turnsText = (turnsLeft, getText) => (turnsLeft === null ? "—" : getText("studyTurns", { turns: turnsLeft }));
-
 /** La coda: si riordina trascinando le righe. */
 function queueOf(queue, context)
 {
 	const box = element("div", "studies-queue");
-	box.append(element("div", "studies-heading", context.getText("studiesQueue")));
+	box.append(element("div", "page-heading", context.getText("studiesQueue")));
 	if(queue.length === 0)
 	{
-		box.append(element("div", "studies-empty", context.getText("studiesQueueEmpty")));
+		box.append(element("div", "page-empty", context.getText("studiesQueueEmpty")));
 	}
-	let dragged = null;
-	queue.forEach((entry, index) =>
+	const rows = queue.map((entry) =>
 	{
 		const row = element("div", "studies-queue-row");
-		row.draggable = true;
 		row.append(
-			element("div", "studies-queue-name", context.getText(entry.id)),
+			element("div", "queue-name", context.getText(entry.id)),
 			bar(entry.percent / 100, "fill-ok"),
-			element("div", "studies-queue-turns", `${entry.progress}/${entry.points} · ${turnsText(entry.turnsLeft, context.getText)}`)
+			element("div", "queue-turns", `${entry.progress}/${entry.points} · ${turnsText(entry.turnsLeft, context.getText)}`)
 		);
 		row.addEventListener("click", () => context.selectStudy(entry.id));
-		row.addEventListener("dragstart", (event) =>
-		{
-			dragged = index;
-			event.dataTransfer.effectAllowed = "move";
-		});
-		row.addEventListener("dragover", (event) => event.preventDefault());
-		row.addEventListener("drop", (event) =>
-		{
-			event.preventDefault();
-			if(dragged === null || dragged === index)
-			{
-				return;
-			}
-			const order = queue.map((each) => each.id);
-			const [moved] = order.splice(dragged, 1);
-			order.splice(index, 0, moved);
-			context.send({ command: "reorder", args: [RESEARCH_QUEUE, order] });
-		});
-		box.append(row);
+		return row;
 	});
-	return box;
-}
-
-/** Il riepilogo dei laboratori: per unità, prodotte e usate nel turno e laboratori attivi, fermi o a riposo. */
-function labsOf(labs, { getText })
-{
-	const box = element("div", "studies-labs");
-	box.append(element("div", "studies-heading", getText("studiesLabs")));
-	if(labs.length === 0)
-	{
-		box.append(element("div", "studies-empty", getText("studiesNoLabs")));
-	}
-	labs.forEach((lab) => box.append(element("div", "studies-lab", getText("studiesLab", lab))));
+	sortable(rows, queue.map((entry) => entry.id), (order) => context.send({ command: "reorder", args: [RESEARCH_QUEUE, order] }));
+	box.append(...rows);
 	return box;
 }
 
@@ -145,24 +112,23 @@ function studyLink(id, context)
 function infoOf(info, context)
 {
 	const { getText } = context;
-	const box = element("div", "studies-info");
+	const box = element("div", "page-info");
 	if(!info)
 	{
-		box.append(element("div", "studies-empty", getText("studiesChoose")));
+		box.append(element("div", "page-empty", getText("studiesChoose")));
 		return box;
 	}
-	box.append(element("div", "studies-heading", getText(info.id)));
+	box.append(element("div", "page-heading", getText(info.id)));
 	if(info.image)
 	{
-		const image = element("img", "studies-illustration");
+		const image = element("img", "page-illustration");
 		image.src = info.image;
 		box.append(image);
 	}
-	const cost = Object.entries(info.costPerPoint).map(([unit, amount]) => `${amount} ${getText(unit)}`).join(", ");
 	box.append(
-		element("div", "studies-text", getText(`${info.id}.description`)),
+		element("div", "page-text", getText(`${info.id}.description`)),
 		element("div", "", getText(`studyStatus.${info.status}`)),
-		element("div", "", getText("studyCost", { cost })),
+		element("div", "", getText("studyCost", { cost: amountsText(info.costPerPoint, getText) })),
 		element("div", "", getText("studyPoints", { progress: info.progress, points: info.points })),
 		element("div", "", turnsText(info.turnsLeft, getText))
 	);
@@ -185,7 +151,7 @@ function infoOf(info, context)
 
 /**
  * @param {HTMLElement} parent
- * @param {{ getText: Function, send: Function, toggleStudies: Function, selectStudy: (id: string) => void }} context
+ * @param {{ getText: Function, send: Function, togglePage: (page: string) => void, selectStudy: (id: string) => void }} context
  */
 export function mount(parent, context)
 {
@@ -202,15 +168,11 @@ export function mount(parent, context)
 		{
 			scroll = { left: previous.scrollLeft, top: previous.scrollTop };
 		}
-		const header = element("div", "report-header");
-		const close = element("button", "report-close", "×");
-		close.title = context.getText("reportClose");
-		close.addEventListener("click", () => context.toggleStudies());
-		header.append(element("span", "report-title", context.getText("studiesTitle")), close);
-		const side = element("div", "studies-side");
-		side.append(labsOf(studies.labs, context), infoOf(studies.info, context));
+		const side = element("div", "page-side");
+		const labs = { heading: "studiesLabs", empty: "studiesNoLabs", row: "studiesLab" };
+		side.append(facilitiesOf(studies.labs, labs, context.getText), infoOf(studies.info, context));
 		const tree = treeOf(studies.tree, context);
-		page.replaceChildren(header, queueOf(studies.queue, context), side, tree);
+		page.replaceChildren(pageHeader("studies", "studiesTitle", context), queueOf(studies.queue, context), side, tree);
 		tree.scrollLeft = scroll.left;
 		tree.scrollTop = scroll.top;
 	}

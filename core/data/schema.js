@@ -36,7 +36,7 @@ export const SCHEMAS = {
 		requires: { studies: ANY, discoveries: ANY },
 		unlocks: { buildings: ANY, recipes: ANY }
 	},
-	recipes: { points: ANY, costPerPoint: AMOUNTS, result: AMOUNTS },
+	recipes: { image: ANY, points: ANY, costPerPoint: AMOUNTS, result: AMOUNTS },
 	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY },
 	materials: { category: ANY, space: ANY, flow: ANY },
 	sites: { id: ANY, photo: ANY, size: { x: ANY, y: ANY }, seed: ANY, terrain: { surface: TERRAIN, underground: TERRAIN, deep: TERRAIN } }
@@ -46,7 +46,7 @@ export const SCHEMAS = {
 export const REQUIRED = {
 	buildings: ["placement", "placement.layer", "placement.parts"],
 	studies: ["points", "costPerPoint", "requires.studies", "requires.discoveries", "unlocks.buildings", "unlocks.recipes"],
-	recipes: ["points", "result"],
+	recipes: ["points", "costPerPoint", "result"],
 	sites: ["id", "seed"]
 };
 

@@ -18,11 +18,15 @@ export const TOOLS = {
 /** Il pulsante Edifici, accanto agli strumenti: apre e chiude il selettore degli edifici. */
 export const BUILDINGS_BUTTON = { key: "e", icon: "button_building.gif", text: "toolBuildings" };
 
-/** Il pulsante Report, a destra della barra: apre e chiude la pagina Report. */
-export const REPORT_BUTTON = { key: "F2", icon: "button_report.gif", text: "toolReport" };
-
-/** Il pulsante Studi, a destra della barra: apre e chiude il pannello degli studi. */
-export const STUDIES_BUTTON = { key: "F1", icon: "button_research.gif", text: "toolStudies" };
+/**
+ * Le pagine sopra la mappa, con i loro pulsanti a destra della barra, in quest'ordine: un pulsante o il suo tasto apre
+ * e chiude la pagina; se ne vede una alla volta.
+ */
+export const PAGES = {
+	studies: { key: "F1", icon: "button_research.gif", text: "toolStudies" },
+	production: { key: "F3", icon: "button_production.gif", text: "toolProduction" },
+	report: { key: "F2", icon: "button_report.gif", text: "toolReport" }
+};
 
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);

@@ -8,8 +8,8 @@
  * - `lineStart`: mentre si traccia una linea di condotti, la casella dove è cominciata;
  * - `pickerOpen`: se il selettore degli edifici è aperto;
  * - `selected`: la casella selezionata per il pannello, o null;
- * - `reportOpen`: se la pagina Report è aperta;
- * - `studiesOpen`: se il pannello degli studi è aperto (mai insieme al Report); `study`: lo studio scelto, o null;
+ * - `page`: la pagina aperta sopra la mappa (una chiave di PAGES in ui/shared/tools.js), o null;
+ * - `study` / `recipe`: lo studio scelto nel pannello degli studi e la ricetta scelta in quello della produzione, o null;
  * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta.
  */
 
@@ -18,7 +18,7 @@ import { OK } from "../../core/game/game.js";
 
 export function createPointer()
 {
-	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, reportOpen: false, studiesOpen: false, study: null, focus: null };
+	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, study: null, recipe: null, focus: null };
 }
 
 /** Sceglie uno strumento, o lo annulla con null: l'edificio scelto si annulla. */
@@ -29,17 +29,17 @@ export const withBuilding = (pointer, building) => ({ ...pointer, building, tool
 
 export const withPickerToggled = (pointer) => ({ ...pointer, pickerOpen: !pointer.pickerOpen });
 
-/** Apre o chiude il Report; aprendolo si chiude il pannello degli studi. */
-export const withReportToggled = (pointer) => ({ ...pointer, reportOpen: !pointer.reportOpen, studiesOpen: false });
+/** Apre o chiude una pagina; aprendone una si chiude quella che era aperta. */
+export const withPageToggled = (pointer, page) => ({ ...pointer, page: pointer.page === page ? null : page });
 
-/** Apre o chiude il pannello degli studi; aprendolo si chiude il Report. */
-export const withStudiesToggled = (pointer) => ({ ...pointer, studiesOpen: !pointer.studiesOpen, reportOpen: false });
-
-/** Sceglie lo studio di cui il pannello mostra le informazioni. */
+/** Sceglie lo studio di cui il pannello degli studi mostra le informazioni. */
 export const withStudySelected = (pointer, study) => ({ ...pointer, study });
 
+/** Sceglie la ricetta di cui il pannello della produzione mostra le informazioni. */
+export const withRecipeSelected = (pointer, recipe) => ({ ...pointer, recipe });
+
 /**
- * Un clic su un edificio o un robot del Report: il Report si chiude, la mappa va nel suo strato e si centra sulla sua
+ * Un clic su un edificio o un robot del Report: la pagina si chiude, la mappa va nel suo strato e si centra sulla sua
  * casella, che resta selezionata per il pannello. Il piazzamento in corso si annulla.
  * @param {{ x: number, y: number, layer: string }} target
  */
@@ -47,8 +47,7 @@ export function withFocus(pointer, { x, y, layer })
 {
 	return {
 		...pointer,
-		reportOpen: false,
-		studiesOpen: false,
+		page: null,
 		pickerOpen: false,
 		tool: null,
 		building: null,
@@ -70,14 +69,14 @@ export function withLayer(pointer, layer, data)
 }
 
 /**
- * Esc e il tasto destro: chiudono il Report o il pannello degli studi; se sono chiusi annullano il piazzamento; se non c'è, chiudono il selettore;
- * se è chiuso, il pannello.
+ * Esc e il tasto destro: chiudono la pagina aperta; se non c'è annullano il piazzamento; se non c'è, chiudono il
+ * selettore; se è chiuso, il pannello.
  */
 export function cancelled(pointer)
 {
-	if(pointer.reportOpen || pointer.studiesOpen)
+	if(pointer.page)
 	{
-		return { ...pointer, reportOpen: false, studiesOpen: false };
+		return { ...pointer, page: null };
 	}
 	if(pointer.tool || pointer.building || pointer.lineStart)
 	{

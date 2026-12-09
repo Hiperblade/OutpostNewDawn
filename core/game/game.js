@@ -25,16 +25,18 @@ import { isHappy } from "../population/happiness.js";
 import { foodBalance } from "../population/subsistence.js";
 import { livingConditions } from "../population/conditions.js";
 import { preparations, colonySwitchOf, checkArrivalSwitch, setArrivalSwitch } from "../population/arrivals.js";
-import { initialStudies, studiesProgress, checkEnqueue, enqueue, checkDequeue, dequeue, checkReorder, reorder } from "../research/research.js";
-import { labsSummary } from "../research/labs.js";
+import { initialStudies, studiesProgress, checkEnqueue, enqueue, checkDequeue, dequeue, RESEARCH_CATEGORY } from "../research/research.js";
+import { initialProduction, checkSetQuantity, setQuantity, productionList, PRODUCTION_CATEGORY } from "../production/production.js";
+import { checkReorder, reorder } from "../production/queues.js";
+import { facilitiesSummary } from "../production/facilities.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
 /** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
 export { LAYERS, LEVELING, morphology } from "../map/site-generator.js";
 export { OK } from "../map/placement.js";
-/** Il nome della coda di ricerca, per reorder. */
-export { RESEARCH_QUEUE } from "../research/research.js";
+/** I nomi delle code, per reorder. */
+export { RESEARCH_QUEUE, PRODUCTION_QUEUE } from "../production/queues.js";
 /** Le precedenze, dalla più alta, e i motivi di chi vorrebbe lavorare ma non ha ciò che serve. */
 export { PRECEDENCES, SHORTAGES } from "../production/work.js";
 
@@ -80,6 +82,8 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
 		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit"))
 	};
+	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
+	state.production = initialProduction(state, data);
 	return new Game(state, { mission, data });
 }
 
@@ -178,10 +182,19 @@ class Game
 		return this.#command(checkDequeue(this.#state, study), (state) => dequeue(state, study));
 	}
 
-	/** Riordina una coda ("research"): `order` ha gli stessi studi in un altro ordine. "ok" oppure { reason, data }. */
+	/**
+	 * Riordina una coda ("research" o "production"): `order` ha gli stessi elementi in un altro ordine.
+	 * "ok" oppure { reason, data }.
+	 */
 	reorder(queue, order)
 	{
-		return this.#command(checkReorder(this.#state, queue, order), (state) => reorder(state, order));
+		return this.#command(checkReorder(this.#state, queue, order), (state) => reorder(state, queue, order));
+	}
+
+	/** Quanti pezzi di una ricetta della lista di produzione produrre (0 la ferma). "ok" oppure { reason, data }. */
+	setQuantity(recipe, quantity)
+	{
+		return this.#command(checkSetQuantity(this.#state, this.#data, recipe, quantity), (state) => setQuantity(state, recipe, quantity));
 	}
 
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
@@ -447,7 +460,23 @@ class Game
 	getLabs()
 	{
 		const { state, report } = this.#forecastTurn();
-		return labsSummary(state, this.#data, report);
+		return facilitiesSummary(state, this.#data, report, RESEARCH_CATEGORY, report.research?.used ?? {});
+	}
+
+	/**
+	 * La lista di produzione, in ordine: { recipe, quantity, progress, points, owned, advance, turnsLeft, blocked,
+	 * costPerPoint, result }; `advance`, `turnsLeft` e `blocked` dal turno previsto (docs/core/production.md).
+	 */
+	getProduction()
+	{
+		return productionList(this.#state, this.#data, this.#forecastTurn().report);
+	}
+
+	/** Le industrie del turno previsto per unità di produzione: { unit, produced, used, active, stopped, idle }. */
+	getIndustries()
+	{
+		const { state, report } = this.#forecastTurn();
+		return facilitiesSummary(state, this.#data, report, PRODUCTION_CATEGORY, report.production?.used ?? {});
 	}
 
 	/**

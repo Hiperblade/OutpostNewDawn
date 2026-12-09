@@ -69,7 +69,7 @@ test("il Report ha manodopera e robot: manodopera, unità di controllo, robot pe
 	const { game, center } = robotsGame();
 	const [tile] = clearRow(game, center, 1);
 	game.place("dozer", tile, "surface");
-	const { workforce } = buildGameView(game, data, { reportOpen: true }).report;
+	const { workforce } = buildGameView(game, data, { page: "report" }).report;
 	assert.deepEqual(workforce.controlUnits, { available: 4, used: 1 });
 	assert.equal(workforce.labor.available, 40);
 	assert.deepEqual(workforce.types.find((each) => each.type === "dozer"), { type: "dozer", total: 3, working: 1, free: 2 });

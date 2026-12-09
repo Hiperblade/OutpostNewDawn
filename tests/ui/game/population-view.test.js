@@ -53,7 +53,7 @@ test("il Report ha le sezioni Popolazione e Cibo", () =>
 {
 	const { game, gameData, ids } = populationGame({ mission, data, food: 10 });
 	untilArrival(game);
-	const { population, food } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const { population, food } = buildGameView(game, gameData, { page: "report" }).report;
 	assert.equal(population.total, 5);
 	assert.deepEqual(population.phases, { infant: 0, student: 0, universityStudent: 0, worker: 5, retiree: 0, clone: 0 });
 	assert.equal(population.sick, 0);
@@ -81,7 +81,7 @@ test("il Report ha le Condizioni di vita: un bisogno per riga, con chi lo produc
 {
 	const { game, gameData, ids } = populationGame({ mission, data });
 	untilArrival(game);
-	const { living } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const { living } = buildGameView(game, gameData, { page: "report" }).report;
 	assert.deepEqual(living.needs.map((need) => need.need), ["habitat", "housing", "medical", "education", "university", "recreation", "goods"]);
 	const housing = living.needs.find((need) => need.need === "housing");
 	assert.deepEqual([housing.needed, housing.available], [5, 16]);

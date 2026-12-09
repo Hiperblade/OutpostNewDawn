@@ -57,7 +57,7 @@ test("il Report c'è solo aperto: l'energia ha produzione, fabbisogno, riserve e
 {
 	const { game, gameData, ids: [coil, smelter] } = halfSmelter();
 	assert.equal(buildGameView(game, gameData).report, null);
-	const { energy } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const { energy } = buildGameView(game, gameData, { page: "report" }).report;
 	assert.deepEqual(energy, {
 		production: 20,
 		demand: 40,
@@ -71,7 +71,7 @@ test("il Report c'è solo aperto: l'energia ha produzione, fabbisogno, riserve e
 test("gli edifici fermi del Report sono raggruppati per motivo, ciascuno con tutti i suoi", () =>
 {
 	const { game, gameData, ids: [, smelter, , lab] } = halfSmelter();
-	const { stopped } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const { stopped } = buildGameView(game, gameData, { page: "report" }).report;
 	assert.equal(stopped.count, 2);
 	assert.deepEqual(stopped.reasons, [
 		{ reason: "missingMaterial", material: "power", buildings: [{ id: smelter, item: "smelter", efficiency: 0.5 }] },
@@ -89,7 +89,7 @@ test("la vista passa alla mappa la casella da centrare", () =>
 test("il Report ha anche i materiali e gli spazi del turno previsto", () =>
 {
 	const { game, gameData } = halfSmelter();
-	const { materials, spaces } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const { materials, spaces } = buildGameView(game, gameData, { page: "report" }).report;
 	const ironBar = materials.find((row) => row.material === "ironBar");
 	assert.deepEqual([ironBar.production, ironBar.stock, ironBar.capacity], [1, 1, 10]);
 	assert.deepEqual(spaces.spaces.map((space) => space.space), ["storage", "garage", "radioactive"]);

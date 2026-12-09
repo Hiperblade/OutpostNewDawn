@@ -45,7 +45,7 @@ test("la coda si riordina solo con gli stessi studi", () =>
 	assert.deepEqual(queueOf(game), ["physics", "medicine"]);
 	assert.deepEqual(game.reorder("research", ["physics"]), { reason: "invalidOrder", data: { queue: "research" } });
 	assert.deepEqual(game.reorder("research", ["physics", "physics"]), { reason: "invalidOrder", data: { queue: "research" } });
-	assert.deepEqual(game.reorder("production", []), { reason: "unknownQueue", data: { queue: "production" } });
+	assert.deepEqual(game.reorder("shipyard", []), { reason: "unknownQueue", data: { queue: "shipyard" } });
 });
 
 test("gli studi avanzano in ordine di coda, tante volte quante pagano il costo per punto (l'esempio di research.md)", () =>
