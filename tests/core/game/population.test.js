@@ -14,7 +14,7 @@ const factOf = (report, type) => report.facts.find((fact) => fact.type === type)
 test("il Centro Criogenico prepara l'arrivo col suo lavoro e risveglia 5 coloni, che consumano le capsule", () =>
 {
 	const { game, ids } = colony();
-	assert.deepEqual(game.getPopulation().preparing, [{ id: ids.cryoCenter, item: "cryoCenter", points: 4, work: 8 }]);
+	assert.deepEqual(game.getPopulation().preparing, [{ id: ids.cryoCenter, item: "cryoCenter", kind: "awakened", points: 4, work: 8 }]);
 	const report = untilArrival(game);
 	assert.deepEqual(factOf(report, "colonistsArrived"), { type: "colonistsArrived", building: ids.cryoCenter, item: "cryoCenter", count: 5 });
 	assert.equal(game.getState().stock.cryoCapsule, 15);

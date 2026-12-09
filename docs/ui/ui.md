@@ -169,7 +169,7 @@ Disposizione di OutpostTLH:
 - Immagine e nome.
 - Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
-- Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
+- Controlli: precedenza (Alta / Normale / Bassa), interruttore (per Centro Criogenico, Impianto di clonazione e Asilo è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo), Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
 - Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
 - Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
@@ -180,7 +180,7 @@ Disposizione di OutpostTLH:
 - Soglie: il cibo è rosso se le scorte durano meno di `rules.warnings.foodTurns` turni; sussistenza e Qualità dell'aria sono rosse sotto il pieno. L'andamento confronta il turno previsto con adesso.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
 - Il riquadro degli obiettivi apre la sezione Obiettivi.
-- Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; energia, benessere e felicità arrivano con i loro ticket. Il clic che apre il Report non c'è ancora.
+- Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Benessere rosso sotto il pieno, felicità gialla sotto `happyThreshold` (è un bonus). Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; l'energia arriva con il suo ticket. Il clic che apre il Report non c'è ancora.
 
 ### Fatti del turno
 

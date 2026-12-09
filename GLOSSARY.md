@@ -239,7 +239,7 @@ Le fasi di vita di una persona, decise dall'età e dall'istruzione; i Lavoratori
 _Evitare_: Infants, Students, Researchers, Scientists, Retirees; Scienziati, Ricercatori
 
 **Felicità**:
-Il grado di soddisfazione dei coloni (istruzione, svago, beni); quando è bassa i coloni forniscono meno manodopera.
+Il grado di soddisfazione dei coloni (istruzione, svago, beni); è un bonus: più è alta, più manodopera forniscono i coloni.
 _Evitare_: happiness, morale
 
 **Sussistenza**:
@@ -303,7 +303,7 @@ La morte per vecchiaia dei Pensionati, rallentata dalle cure mediche.
 ### Lavoro
 
 **Manodopera**:
-Il lavoro disponibile in un turno, in punti lavoro: 4 per Lavoratore, 4 per RoboWorker, 2 per Pensionato, 1 per clone; la felicità riduce solo quella di Lavoratori e Pensionati. Cantieri e produzione usano prima quella dei robot, gli edifici con personale solo quella di Lavoratori, Pensionati e cloni. Non si accumula tra un turno e l'altro.
+Il lavoro disponibile in un turno, in punti lavoro: 4 per Lavoratore, 4 per RoboWorker, 2 per Pensionato, 1 per clone; la felicità aumenta solo quella di Lavoratori e Pensionati. Cantieri e produzione usano anche quella dei robot, gli edifici con personale solo quella di Lavoratori, Pensionati e cloni. Non si accumula tra un turno e l'altro.
 _Evitare_: workforce, work unit, forza lavoro
 
 **Punti lavoro**:

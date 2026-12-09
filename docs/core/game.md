@@ -18,7 +18,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
   | `enqueue(study)` / `dequeue(study)` / `reorder(queue, order)` | coda di ricerca |
   | `setQuantity(recipe, n)` / `reorder(queue, order)` | coda di produzione |
   | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
-  | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia (arrivi per tipo); per ora `target` è l'id di un edificio. Spento non lavora e non consuma. Motivo: `unknownBuilding` |
+  | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia: `target` è l'id di un edificio oppure un tipo di arrivo (`awakened`, `clone`, `born`). Spento non lavora e non consuma. Motivi: `unknownBuilding`, `unknownArrival` |
   | `launchShip()` | assembla e lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni |
   | `continueAfterVictory()` | |
 
@@ -64,7 +64,9 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getEnergyBalance()` | il bilancio dell'energia del turno previsto: `{ production, demand, reserve, capacity, producers, consumers }` ([production.md](production.md)) |
 | `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`: la produzione comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto |
 | `getMaterialBalance()` | il bilancio dei materiali del turno previsto, una riga per materiale ([colony.md](colony.md)) |
-| `getPopulation()` | la popolazione: il censimento alla fine del turno previsto, con in `start` quello di adesso; `airQuality`, `habitat` `{ needed, available }`, `subsistence` e `deaths` `{ starvation, suffocation, retirees }` del turno previsto; `preparing` `[{ id, item, points, work }]` gli arrivi in preparazione ([population.md](population.md)) |
+| `getPopulation()` | la popolazione: il censimento alla fine del turno previsto, con in `start` quello di adesso; `airQuality`, `habitat` `{ needed, available }`, `subsistence`, `wellness`, `happiness`, `happy` (felicità almeno `happyThreshold`), `needs`, `cured`, `illness` `{ recovered, died, fell }` e `deaths` `{ starvation, suffocation, retirees, clones }` del turno previsto; `switches` gli interruttori di colonia; `preparing` `[{ id, item, points, work }]` gli arrivi in preparazione ([population.md](population.md)) |
+| `getLivingConditions()` | le condizioni di vita del turno previsto: un bisogno per riga (habitat, alloggi, cure, istruzione, università, svago, beni), `{ need, material, needed, available, met, producers }` |
+| `getColonySwitch(id)` | l'interruttore di colonia di un edificio completato che fa arrivare persone, `{ target, on }` (il tipo di arrivo per `turnOn`/`turnOff`); `null` per gli altri |
 | `getFood()` | il cibo del turno previsto: `{ production, consumption, colonists, clones, need, eaten, stock, capacity, net, turnsLeft, producers, consumers }`; `turnsLeft` è null se il cibo non cala; `short` se le scorte bastano per meno di `rules.warnings.foodTurns` turni |
 | `getMaintenance()` | la manutenzione del turno previsto: `{ needed, available, coverage, percent, damaging, damage, teams, damaged }`, con in `damaged` gli edifici e i cantieri sotto l'integrità massima alla fine del turno, `{ id, item, integrity, maxIntegrity }` ([production.md](production.md)) |
 | `getSpaces()` | gli spazi alla fine del turno previsto e gli scarti prodotti e smaltiti ([colony.md](colony.md)) |

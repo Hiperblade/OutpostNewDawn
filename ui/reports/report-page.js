@@ -1,7 +1,7 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
  * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Cibo, Popolazione,
- * Manodopera e robot, Materiali e Spazi, dal turno previsto.
+ * Condizioni di vita, Manodopera e robot, Materiali e Spazi, dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
@@ -29,6 +29,10 @@ const SECTIONS = [
 	{
 		id: "population", name: "reportPopulation", description: "reportPopulationDescription",
 		summary: populationSummary, details: populationDetails, problem: ({ population }) => population.level === "danger"
+	},
+	{
+		id: "living", name: "reportLiving", description: "reportLivingDescription",
+		summary: livingSummary, details: livingDetails, problem: ({ living }) => living.level === "danger"
 	},
 	{
 		id: "workforce", name: "reportWorkforce", description: "reportWorkforceDescription",
@@ -197,8 +201,27 @@ function populationDetails({ population }, context)
 		...Object.entries(population.phases).map(([phase, count]) => element("div", "", getText("reportPhase", { phase: getText(`phase.${phase}`), count }))),
 		...(population.preparing.length > 0 ? [element("div", "report-subtitle", getText("reportPreparing"))] : []),
 		...population.preparing.map((entry) => buildingLink(context, entry.id, getText("reportPreparingEntry", entry))),
-		element("div", "", getText("reportDeaths", population.deaths))
+		element("div", "", getText("reportDeaths", population.deaths)),
+		element("div", "", getText("reportIllness", { ...population.illness, cured: population.cured }))
 	];
+}
+
+/** Una riga per bisogno con la barra disponibile/necessario; poi sussistenza, benessere e felicità. */
+function livingSummary({ living }, { getText })
+{
+	return [
+		...living.needs.flatMap((need) => [
+			coverageBar({ available: need.available, needed: need.needed, level: need.met ? "ok" : "danger" }),
+			element("span", "", getText("reportNeed", { ...need, need: getText(`need.${need.need}`) }))
+		]),
+		element("span", "", getText("reportLivingSummary", living))
+	];
+}
+
+/** Gli edifici che producono ciò che soddisfa ogni bisogno. */
+function livingDetails({ living }, context)
+{
+	return living.needs.flatMap((need) => buildingList(context, `need.${need.need}`, need.producers));
 }
 
 /** Un elemento cliccabile che centra la mappa su una casella. */

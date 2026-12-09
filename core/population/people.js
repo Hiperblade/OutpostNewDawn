@@ -1,8 +1,8 @@
 /**
  * Le persone della colonia (docs/core/population.md). Ogni persona ha il suo stato: tipo (`born`, `awakened`, `clone`),
- * turno di nascita, istruzione, sana o malata. Il modulo le conserva in `state.population.people` come lotti di
- * persone uguali { kind, born, education, sick, count }, dove `sick` è quanti del lotto sono malati; è un dettaglio
- * interno: fuori si usano solo le funzioni di qui e il censimento.
+ * turno di nascita, istruzione, sana o malata. Il modulo le conserva in `state.population.cohorts` come insiemi di
+ * persone uguali (stessa generazione, tipo, istruzione) { kind, born, education, sick, count }, dove `sick` è quanti
+ * dell'insieme sono malati; è un dettaglio interno: fuori si usano solo le funzioni del modulo e il censimento.
  *
  * La fase di vita non si memorizza: la calcola `lifePhase` dall'età e dall'istruzione.
  */
@@ -35,37 +35,50 @@ export function lifePhase(age, education, rules)
 	return education < students + university ? "universityStudent" : "worker";
 }
 
-/** I lotti di persone della colonia. */
-export const batchesOf = (state) => state.population.people;
+/** Le persone della colonia, come insiemi di persone uguali. */
+export const cohortsOf = (state) => state.population.cohorts;
 
-/** La fase di vita di un lotto nel turno dello stato. */
-export const phaseOf = (state, rules, batch) => lifePhase(state.turn - batch.born, batch.education, rules);
+/** L'età delle persone nel turno dello stato. */
+export const ageOf = (state, cohort) => state.turn - cohort.born;
 
-/** Il lotto è di cloni: non sono coloni. */
-export const isClone = (batch) => batch.kind === "clone";
+/** La fase di vita delle persone nel turno dello stato. */
+export const phaseOf = (state, rules, cohort) => lifePhase(ageOf(state, cohort), cohort.education, rules);
+
+/** Le persone sono cloni: non sono coloni. */
+export const isClone = (cohort) => cohort.kind === "clone";
+
+/** Le persone sane dell'insieme. */
+export const healthyOf = (cohort) => cohort.count - cohort.sick;
 
 /**
- * Aggiunge `count` persone adulte e istruite di un tipo, che arrivano alla fine del turno all'età `age`.
- * @param {"awakened"|"clone"} kind
+ * Fa arrivare `count` persone di un tipo alla fine del turno, all'età `age`: adulte e istruite, oppure (`born`)
+ * bambini senza istruzione.
+ * @param {"awakened"|"clone"|"born"} kind
  */
-export function addAdults(state, rules, kind, count, age)
+export function addPeople(state, rules, kind, count, age)
 {
 	const { students, university } = rules.educationLevels;
-	state.population.people.push({ kind, born: state.turn + 1 - age, education: students + university, sick: 0, count });
+	state.population.cohorts.push({ kind, born: state.turn + 1 - age, education: kind === "born" ? 0 : students + university, sick: 0, count });
+}
+
+/** Toglie gli insiemi rimasti senza nessuno. */
+function dropEmpty(state)
+{
+	state.population.cohorts = state.population.cohorts.filter((cohort) => cohort.count > 0);
 }
 
 /**
- * Toglie una persona da uno dei lotti, scelta a caso col generatore della partita: fra i malati se ce ne sono,
- * altrimenti fra tutti; ogni lotto pesa quanto le persone che ha.
+ * Toglie una persona da uno degli insiemi, scelta a caso col generatore della partita: fra i malati se ce ne sono,
+ * altrimenti fra tutti; ogni insieme pesa quanto le persone che ha.
  */
-export function removeOne(state, batches, random)
+export function removeOne(state, cohorts, random)
 {
-	const sickOnly = batches.some((batch) => batch.sick > 0);
-	const weight = (batch) => (sickOnly ? batch.sick : batch.count);
-	let pick = Math.floor(random.next() * batches.reduce((total, batch) => total + weight(batch), 0));
-	const chosen = batches.find((batch) =>
+	const sickOnly = cohorts.some((cohort) => cohort.sick > 0);
+	const weight = (cohort) => (sickOnly ? cohort.sick : cohort.count);
+	let pick = Math.floor(random.next() * cohorts.reduce((total, cohort) => total + weight(cohort), 0));
+	const chosen = cohorts.find((cohort) =>
 	{
-		pick -= weight(batch);
+		pick -= weight(cohort);
 		return pick < 0;
 	});
 	chosen.count -= 1;
@@ -73,8 +86,40 @@ export function removeOne(state, batches, random)
 	{
 		chosen.sick -= 1;
 	}
-	if(chosen.count === 0)
+	dropEmpty(state);
+}
+
+/** Toglie da un insieme `healthy` persone sane e `sick` malate. */
+export function removeFrom(state, cohort, healthy, sick)
+{
+	cohort.count -= healthy + sick;
+	cohort.sick -= sick;
+	dropEmpty(state);
+}
+
+/**
+ * Fa salire di un livello l'istruzione di `count` persone sane dell'insieme: se non sono tutte, quelle che imparano
+ * passano all'insieme col livello dopo.
+ */
+export function educate(state, cohort, count)
+{
+	if(count <= 0)
 	{
-		state.population.people.splice(state.population.people.indexOf(chosen), 1);
+		return;
+	}
+	if(count === cohort.count)
+	{
+		cohort.education += 1;
+		return;
+	}
+	cohort.count -= count;
+	const next = state.population.cohorts.find((each) => each.kind === cohort.kind && each.born === cohort.born && each.education === cohort.education + 1);
+	if(next)
+	{
+		next.count += count;
+	}
+	else
+	{
+		state.population.cohorts.push({ ...cohort, education: cohort.education + 1, sick: 0, count });
 	}
 }

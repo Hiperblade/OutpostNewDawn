@@ -1,0 +1,42 @@
+/**
+ * L'istruzione (docs/core/population.md, "Condizioni di vita"). Ogni turno uno Studente sano consuma 1 `educationUnit`
+ * e un Universitario sano 1 `highEducationUnit`; chi li riceve sale di un livello. Se non bastano imparano prima i più
+ * avanti; chi non impara resta dov'è. Malati e Bambini non studiano.
+ */
+
+import { removeStock } from "../colony/stock.js";
+import { cohortsOf, phaseOf, isClone, healthyOf, educate } from "./people.js";
+
+/** Le fasi che studiano e l'unità che consumano. */
+const SCHOOLS = { student: "educationUnit", universityStudent: "highEducationUnit" };
+
+/**
+ * Fa studiare chi può con le unità prodotte nel turno.
+ * @returns {{ education: { needed, available }, university: { needed, available } }} gli studenti sani e le unità
+ */
+export function teach(state, data)
+{
+	const rules = data.population;
+	const result = {};
+	for(const [phase, unit] of Object.entries(SCHOOLS))
+	{
+		const learners = cohortsOf(state)
+			.filter((cohort) => !isClone(cohort) && phaseOf(state, rules, cohort) === phase && healthyOf(cohort) > 0)
+			.sort((a, b) => b.education - a.education);
+		const needed = learners.reduce((total, cohort) => total + healthyOf(cohort), 0);
+		const available = state.stock[unit] ?? 0;
+		let left = Math.min(needed, available);
+		if(left > 0)
+		{
+			removeStock(state, { [unit]: left });
+		}
+		for(const cohort of learners)
+		{
+			const count = Math.min(left, healthyOf(cohort));
+			left -= count;
+			educate(state, cohort, count);
+		}
+		result[phase === "student" ? "education" : "university"] = { needed, available };
+	}
+	return result;
+}

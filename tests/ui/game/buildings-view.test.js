@@ -56,6 +56,7 @@ test("il pannello di un edificio mostra immagine, nome, stato, avanzamento del c
 		maxIntegrity: 1000,
 		precedence: "normal",
 		on: null,
+		colonySwitch: null,
 		work: null,
 		demolish: null
 	});

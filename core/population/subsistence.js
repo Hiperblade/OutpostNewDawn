@@ -1,6 +1,5 @@
 /**
- * Il passo della Popolazione (docs/core/population.md): sussistenza e mortalità, con ciò che è stato prodotto in
- * questo turno. L'invecchiamento non ha bisogno di niente: l'età viene dal turno.
+ * La sussistenza (docs/core/population.md), con ciò che è stato prodotto in questo turno.
  *
  * - Qualità dell'aria: l'habitat prodotto sul fabbisogno degli edifici completati e collegati (`operation.habitat`),
  *   al massimo 1; senza fabbisogno è piena.
@@ -9,18 +8,15 @@
  * - Muoiono persone × (1 − resilienza − sussistenza), per difetto: di fame se manca di più il cibo, altrimenti
  *   soffocati. Muoiono prima i Pensionati, poi i cloni, i Lavoratori, gli Universitari, gli Studenti e per ultimi
  *   i Bambini; nella stessa fase prima i malati, poi a caso.
- * - Ogni Pensionato muore di vecchiaia con probabilità `retireeDeathRate`.
  * - Se il cibo cala e le scorte bastano per meno di `rules.warnings.foodTurns` turni, l'avviso `foodShortage`.
- *
- * Il resoconto ha in `population` { foodNeed, foodEaten, habitat: { needed, available }, airQuality, subsistence,
- * deaths: { starvation, suffocation, retirees } }.
  */
 
 import { networkOf } from "../map/network.js";
 import { removeStock, capacity } from "../colony/stock.js";
 import { movements } from "../colony/balance.js";
 import { census } from "./census.js";
-import { batchesOf, phaseOf, isClone, removeOne } from "./people.js";
+import { missingShare } from "./conditions.js";
+import { cohortsOf, phaseOf, isClone, removeOne } from "./people.js";
 
 /** L'ordine di chi muore di fame o soffocato: le fasi di vita, con i cloni come fase a parte. */
 const DEATH_ORDER = ["retiree", "clone", "worker", "universityStudent", "student", "infant"];
@@ -39,10 +35,10 @@ export function habitatOf(state, data)
 }
 
 /** La Qualità dell'aria: l'habitat prodotto sul fabbisogno degli edifici, al massimo 1. */
-export const airQualityOf = ({ needed, available }) => (needed > 0 ? Math.min(1, available / needed) : 1);
+export const airQualityOf = (habitat) => 1 - missingShare(habitat);
 
-/** La fase per l'ordine di morte di un lotto. */
-const deathPhase = (state, rules, batch) => (isClone(batch) ? "clone" : phaseOf(state, rules, batch));
+/** La fase per l'ordine di morte di un insieme di persone uguali. */
+const deathPhase = (state, rules, cohort) => (isClone(cohort) ? "clone" : phaseOf(state, rules, cohort));
 
 /** Toglie `count` persone nell'ordine di morte. */
 function starve(state, rules, random, count)
@@ -52,35 +48,15 @@ function starve(state, rules, random, count)
 	{
 		while(left > 0)
 		{
-			const batches = batchesOf(state).filter((batch) => deathPhase(state, rules, batch) === phase);
-			if(batches.length === 0)
+			const cohorts = cohortsOf(state).filter((cohort) => deathPhase(state, rules, cohort) === phase);
+			if(cohorts.length === 0)
 			{
 				break;
 			}
-			removeOne(state, batches, random);
+			removeOne(state, cohorts, random);
 			left -= 1;
 		}
 	}
-}
-
-/** I Pensionati che muoiono di vecchiaia: ognuno con la sua probabilità. @returns quanti */
-function retireeDeaths(state, rules, random)
-{
-	let deaths = 0;
-	for(const batch of [...batchesOf(state)].filter((each) => !isClone(each) && phaseOf(state, rules, each) === "retiree"))
-	{
-		let dying = 0;
-		for(let person = 0; person < batch.count; person++)
-		{
-			dying += random.next() < rules.retireeDeathRate ? 1 : 0;
-		}
-		for(let person = 0; person < dying; person++)
-		{
-			removeOne(state, [batch], random);
-		}
-		deaths += dying;
-	}
-	return deaths;
 }
 
 /** I turni per cui bastano le scorte di cibo con quel saldo del turno; null se il cibo non cala. */
@@ -101,11 +77,14 @@ function warnAboutFood(state, data, { opening, deliveries }, addFact)
 	}
 }
 
-export function populationStep(state, context)
+/**
+ * Si mangia, si respira e chi non ce la fa muore.
+ * @returns {{ foodNeed, foodEaten, habitat: { needed, available }, airQuality, subsistence, deaths: { starvation, suffocation } }}
+ */
+export function subsist(state, context, addFact)
 {
-	const { data, report, random, ledger } = context;
+	const { data, random, ledger } = context;
 	const rules = data.population;
-	const addFact = (fact) => report.facts.push(fact);
 	const { people, foodNeed } = census(state, data);
 
 	const foodEaten = Math.min(foodNeed, state.stock.food ?? 0);
@@ -119,7 +98,7 @@ export function populationStep(state, context)
 	const subsistence = Math.min(food, airQuality);
 
 	const dying = Math.max(0, Math.floor(people * (1 - rules.resilience - subsistence) + EPSILON));
-	const deaths = { starvation: 0, suffocation: 0, retirees: 0 };
+	const deaths = { starvation: 0, suffocation: 0 };
 	if(dying > 0)
 	{
 		const starving = food < airQuality;
@@ -127,13 +106,8 @@ export function populationStep(state, context)
 		deaths[starving ? "starvation" : "suffocation"] = dying;
 		addFact({ type: starving ? "starvationDeaths" : "suffocationDeaths", count: dying });
 	}
-	deaths.retirees = retireeDeaths(state, rules, random);
-	if(deaths.retirees > 0)
-	{
-		addFact({ type: "retireeDeaths", count: deaths.retirees });
-	}
 	warnAboutFood(state, data, ledger, addFact);
-	report.population = { foodNeed, foodEaten, habitat, airQuality, subsistence, deaths };
+	return { foodNeed, foodEaten, habitat, airQuality, subsistence, deaths };
 }
 
 /**

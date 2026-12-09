@@ -161,6 +161,9 @@ const foodLevel = (food) => (food.short ? "danger" : "ok");
 /** Una quota dove pieno è bene, in percentuale: rossa sotto il pieno. */
 const shareOf = (share) => ({ percent: percentOf(share), level: share < 1 ? "danger" : "ok" });
 
+/** La felicità in percentuale: è un bonus, quindi sotto la soglia dei Coloni contenti è solo gialla. */
+const happinessOf = ({ happiness, happy }) => ({ percent: percentOf(happiness), level: happy ? "ok" : "warning" });
+
 /**
  * I valori della popolazione nella Barra della colonia (docs/ui/ui.md), alla fine del turno previsto: coloni,
  * Lavoratori attivi, cloni e malati con l'andamento rispetto a ora, tutti i robot, il cibo con l'andamento del saldo con il suo livello,
@@ -179,7 +182,9 @@ function colonyOf(game)
 		robots: { value: game.getRobots().total },
 		food: { stock: food.stock, net: food.net, turnsLeft: food.turnsLeft, level: foodLevel(food), trend: trendOf(food.net, 0) },
 		subsistence: shareOf(population.subsistence),
-		airQuality: shareOf(population.airQuality)
+		airQuality: shareOf(population.airQuality),
+		wellness: shareOf(population.wellness),
+		happiness: happinessOf(population)
 	};
 }
 
@@ -197,7 +202,27 @@ function populationOf(game)
 		sick: population.sick,
 		preparing: population.preparing,
 		deaths: population.deaths,
+		illness: population.illness,
+		cured: population.cured,
 		level: starvation + suffocation > 0 ? "danger" : "ok"
+	};
+}
+
+/**
+ * La sezione Condizioni di vita del Report: i bisogni della Partita e sussistenza, benessere e felicità in percentuale;
+ * "danger" se sussistenza o benessere non sono pieni, "warning" se la felicità è sotto la soglia dei Coloni contenti.
+ */
+function livingOf(game)
+{
+	const population = game.getPopulation();
+	const { subsistence, wellness, happiness } = population;
+	const level = subsistence < 1 || wellness < 1 ? "danger" : happinessOf(population).level;
+	return {
+		needs: game.getLivingConditions(),
+		subsistence: percentOf(subsistence),
+		wellness: percentOf(wellness),
+		happiness: percentOf(happiness),
+		level
 	};
 }
 
@@ -211,7 +236,7 @@ function populationOf(game)
  * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
  */
-function reportOf(game)
+function reportOf(game, data)
 {
 	const { work } = game.getForecastReport();
 	const completed = game.getState().buildings.filter((building) => !building.construction && work[building.id]);
@@ -236,6 +261,7 @@ function reportOf(game)
 	return {
 		food: { ...food, level: foodLevel(food) },
 		population: populationOf(game),
+		living: livingOf(game),
 		workforce: game.getRobots(),
 		energy: game.getEnergyBalance(),
 		stopped: { count: stoppedBuildings.length, reasons },
@@ -272,6 +298,7 @@ function panelOf(game, data, tile, layer, resources)
 	if(building)
 	{
 		const { placement, construction } = data.buildings[building.building];
+		const colonySwitch = game.getColonySwitch(building.id);
 		return {
 			kind: "building",
 			id: building.id,
@@ -283,8 +310,9 @@ function panelOf(game, data, tile, layer, resources)
 			integrity: building.integrity,
 			maxIntegrity: data.rules.maintenance.maxIntegrity,
 			precedence: building.precedence,
-			// Un cantiere non si spegne e non ha rendimento.
-			on: building.construction ? null : building.on,
+			// Un cantiere non si spegne e non ha rendimento; chi fa arrivare persone ha l'interruttore di colonia del suo tipo.
+			on: building.construction || colonySwitch ? null : building.on,
+			colonySwitch,
 			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id]),
 			demolish: demolishOf(game, building, tile, layer)
 		};
@@ -372,7 +400,7 @@ export function buildGameView(game, data, pointer = {})
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
 		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
-		report: pointer.reportOpen ? reportOf(game) : null,
+		report: pointer.reportOpen ? reportOf(game, data) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

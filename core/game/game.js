@@ -21,8 +21,10 @@ import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots, robotsS
 import { demolitionProblem, removeBuilding } from "../buildings/demolition.js";
 import { pointsOfInterest } from "../map/points-of-interest.js";
 import { census } from "../population/census.js";
+import { isHappy } from "../population/happiness.js";
 import { foodBalance } from "../population/subsistence.js";
-import { preparations } from "../population/arrivals.js";
+import { livingConditions } from "../population/conditions.js";
+import { preparations, arrivalKindOf, checkArrivalSwitch, setArrivalSwitch } from "../population/arrivals.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -69,7 +71,7 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 		nextBuildingId: 1,
 		robots: [],
 		// Le persone, nascoste dietro core/population.
-		population: { people: [] },
+		population: { cohorts: [], happiness: 0, wellness: 1, subsistence: 1, switches: { awakened: false, clone: false, born: true } },
 		stock: {},
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
 		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit"))
@@ -136,16 +138,28 @@ class Game
 		return this.#command(checkPrecedence(this.#state, id, value), (state) => setPrecedence(state, id, value));
 	}
 
-	/** Accende un edificio. "ok" oppure { reason, data }. */
-	turnOn(id)
+	/**
+	 * Accende un edificio (`target` è il suo id) o un interruttore di colonia (`target` è un tipo di arrivo:
+	 * "awakened", "clone" o "born"). "ok" oppure { reason, data }.
+	 */
+	turnOn(target)
 	{
-		return this.#command(checkSwitch(this.#state, id), (state) => setSwitch(state, id, true));
+		return this.#switch(target, true);
 	}
 
-	/** Spegne un edificio: non lavora e non consuma. "ok" oppure { reason, data }. */
-	turnOff(id)
+	/** Spegne un edificio o un interruttore di colonia: chi è spento non lavora e non consuma. "ok" oppure { reason, data }. */
+	turnOff(target)
 	{
-		return this.#command(checkSwitch(this.#state, id), (state) => setSwitch(state, id, false));
+		return this.#switch(target, false);
+	}
+
+	#switch(target, on)
+	{
+		if(typeof target === "string")
+		{
+			return this.#command(checkArrivalSwitch(target), (state) => setArrivalSwitch(state, target, on));
+		}
+		return this.#command(checkSwitch(this.#state, target), (state) => setSwitch(state, target, on));
 	}
 
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
@@ -238,6 +252,17 @@ class Game
 	getBuildingAt(tile, layer)
 	{
 		return buildingAt(this.#state, this.#data, tile, layer);
+	}
+
+	/**
+	 * L'interruttore di colonia di un edificio completato che fa arrivare persone, { target, on } con il tipo di arrivo
+	 * da dare a turnOn/turnOff; null per gli altri e per i cantieri.
+	 */
+	getColonySwitch(id)
+	{
+		const building = this.#state.buildings.find((each) => each.id === id);
+		const kind = building && !building.construction ? arrivalKindOf(this.#data, building) : undefined;
+		return kind ? { target: kind, on: this.#state.population.switches[kind] } : null;
 	}
 
 	/** Se la casella dello strato è rivelata; in superficie lo sono tutte. */
@@ -362,16 +387,33 @@ class Game
 	getPopulation()
 	{
 		const { state, report } = this.#forecastTurn();
-		const { airQuality, habitat, subsistence, deaths } = report.population;
+		const { airQuality, habitat, subsistence, wellness, happiness, needs, cured, illness, deaths } = report.population;
 		return {
 			...census(state, this.#data),
 			start: census(this.#state, this.#data),
 			airQuality,
 			habitat,
 			subsistence,
+			wellness,
+			happiness,
+			happy: isHappy(happiness, this.#data),
+			needs,
+			cured,
+			illness,
 			deaths,
-			preparing: preparations(state, this.#data)
+			preparing: preparations(state, this.#data),
+			switches: { ...state.population.switches }
 		};
+	}
+
+	/**
+	 * Le condizioni di vita del turno previsto: un bisogno per riga, { need, material, needed, available, producers }
+	 * (docs/core/population.md).
+	 */
+	getLivingConditions()
+	{
+		const { state, report } = this.#forecastTurn();
+		return livingConditions(state, report);
 	}
 
 	/**

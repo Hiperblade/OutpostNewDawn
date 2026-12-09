@@ -95,6 +95,16 @@ function controlsOf(panel, { getText, send })
 		button.addEventListener("click", () => send({ command: panel.on ? "turnOff" : "turnOn", args: [panel.id] }));
 		controls.append(button);
 	}
+	if(panel.colonySwitch)
+	{
+		// Vale per tutta la colonia: accende o spegne il tipo di arrivo.
+		const { target, on } = panel.colonySwitch;
+		const button = document.createElement("button");
+		button.className = "building-panel-switch";
+		button.textContent = getText(on ? "colonySwitchOff" : "colonySwitchOn");
+		button.addEventListener("click", () => send({ command: on ? "turnOff" : "turnOn", args: [target] }));
+		controls.append(button);
+	}
 	if(panel.demolish)
 	{
 		// Senza Ruspe libere o già in demolizione il pulsante è spento, col motivo nel suggerimento.

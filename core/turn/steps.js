@@ -9,7 +9,7 @@ import { workStep } from "../production/work.js";
 import { maintenanceStep } from "../production/maintenance.js";
 import { robotsStep } from "../robots/robots.js";
 import { laborStep } from "../population/census.js";
-import { populationStep } from "../population/subsistence.js";
+import { populationStep } from "../population/population-step.js";
 import { arrivalsStep } from "../population/arrivals.js";
 
 export const STEPS = [laborStep, workStep, maintenanceStep, robotsStep, populationStep, arrivalsStep];

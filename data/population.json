@@ -8,8 +8,10 @@
   "housing": 1,
   "resilience": 0.1,
   "adultsPerBirth": 2,
+  "happinessLaborBonus": 0.5,
   "goods": {"peoplePerGood": 10, "happinessBonus": 0.25},
   "happyThreshold": 0.75,
   "retireeDeathRate": 0.05,
+  "illness": {"rate": 0.1, "recovery": 0.1, "death": 0.05, "retireeDeath": 0.1},
   "medicalDeathReduction": 0.5
 }
