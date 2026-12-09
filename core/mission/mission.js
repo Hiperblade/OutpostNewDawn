@@ -11,6 +11,10 @@ import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js
 import { checkEvent, checkEnvironment } from "../events/validate.js";
 import { checkOrbitSlots } from "../orbit/validate.js";
 import { eventsOf } from "../events/events.js";
+import { START_STATES } from "../research/research.js";
+
+/** L'id di una missione: parole minuscole separate da trattini. */
+const MISSION_ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export const OUTCOMES = ["none", "victory", "defeat"];
 
@@ -98,6 +102,8 @@ export function validateMission(mission, data)
 {
 	const errors = [];
 	const report = (where, problem) => errors.push(`${where}: ${problem}`);
+	checkGeneral(mission, data, report);
+	checkStudies(mission, data, report);
 	if(mission.turnLimit !== undefined && !(Number.isInteger(mission.turnLimit) && mission.turnLimit > 0))
 	{
 		report("turnLimit", `${mission.turnLimit} non è un numero di turni`);
@@ -138,6 +144,63 @@ export function validateMission(mission, data)
 		}
 	}
 	return errors;
+}
+
+/** Id, testi, pianeta e sito (che deve essere del pianeta), carico (edifici o materiali, quantità intere). */
+function checkGeneral(mission, data, report)
+{
+	if(typeof mission.id !== "string" || !MISSION_ID.test(mission.id))
+	{
+		report("id", `"${mission.id}" non è un id: parole minuscole separate da trattini`);
+	}
+	for(const field of ["title", "presentation"])
+	{
+		if(mission[field] !== undefined && typeof mission[field] !== "string")
+		{
+			report(field, "è un testo");
+		}
+	}
+	const planet = data.planets.planets.find((each) => each.id === mission.planet);
+	if(!planet)
+	{
+		report("planet", `il pianeta "${mission.planet}" non esiste`);
+	}
+	else if(!planet.sites.includes(mission.site))
+	{
+		report("site", `il sito "${mission.site}" non è del pianeta "${mission.planet}"`);
+	}
+	for(const [item, amount] of Object.entries(mission.cargo ?? {}))
+	{
+		if(!(item in data.buildings) && !(item in data.materials))
+		{
+			report(`cargo.${item}`, `"${item}" non è un edificio né un materiale`);
+		}
+		else if(!(Number.isInteger(amount) && amount >= 0))
+		{
+			report(`cargo.${item}`, `${amount} non è una quantità`);
+		}
+	}
+}
+
+/** Lo stato iniziale degli studi (studi esistenti, stati conosciuti) e gli edifici e le ricette rimossi. */
+function checkStudies(mission, data, report)
+{
+	for(const [study, startState] of Object.entries(mission.studies ?? {}))
+	{
+		if(!(study in data.studies))
+		{
+			report(`studies.${study}`, `lo studio "${study}" non esiste`);
+		}
+		else if(!START_STATES.includes(startState))
+		{
+			report(`studies.${study}`, `"${startState}" non è uno stato iniziale (${START_STATES.join(", ")})`);
+		}
+	}
+	for(const [list, kind] of [["buildings", "un edificio"], ["recipes", "una ricetta"]])
+	{
+		(mission.excluded?.[list] ?? []).filter((id) => !(id in data[list]))
+			.forEach((id) => report(`excluded.${list}`, `"${id}" non è ${kind}`));
+	}
 }
 
 function checkObjective(where, objective, data, report)

@@ -84,9 +84,11 @@ Ogni laboratorio produce unità di ricerca del suo tipo (superficie, sottosuolo,
 
 Per ogni studio la missione può scegliere lo stato iniziale: completato, disponibile (il valore normale se lo studio non ha `startState`) o rimosso. Uno studio rimosso non si può studiare e rende irraggiungibili quelli che lo richiedono. La missione può anche rimuovere singoli edifici e ricette, qualunque sia lo stato del loro studio.
 
+Nel file: `studies: { <studio>: "completed" | "available" | "removed" }` e `excluded: { buildings: [...], recipes: [...] }`. `createGame` li scrive nello stato (`completed`, `removed`, `excluded`), così il gioco non rilegge la missione: una voce rimossa non è mai disponibile, nemmeno se è sempre disponibile o se la sblocca uno studio completato. I salvataggi della versione 2 li prendono dalla loro missione.
+
 ## Coda di ricerca
 
-Lo stato è `state.studies` = `{ completed, queue, progress }`: gli studi completati, la coda in ordine e i punti fatti di ogni studio cominciato. I punti restano anche se lo studio esce dalla coda: rimesso in coda, riparte da lì.
+Lo stato è `state.studies` = `{ completed, removed, excluded, queue, progress }`: gli studi completati e rimossi, gli edifici e le ricette rimossi dalla missione, la coda in ordine e i punti fatti di ogni studio cominciato. I punti restano anche se lo studio esce dalla coda: rimesso in coda, riparte da lì.
 
 - Si mette in coda (in fondo) solo uno studio disponibile: requisiti completati e scoperte fatte, non completato né rimosso.
 - La coda si riordina con un nuovo ordine degli stessi studi.
@@ -112,7 +114,9 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `initialStudies(data)` | `{ completed, queue, progress }` | gli studi di inizio partita |
+| `initialStudies(data, mission)` | `{ completed, removed, excluded, queue, progress }` | gli studi di inizio partita, con lo stato iniziale della missione prima di quello dei dati |
+| `startStatuses(data, mission)` | `{ <studio>: completed / available / removed / unreachable }` | per l'editor: `unreachable` se richiede, anche attraverso altri studi, uno studio rimosso |
+| `isExcluded(state, kind, id)` / `isAvailable(state, data, kind, id)` | sì/no | la voce rimossa dalla missione; disponibile: sempre disponibile o sbloccata, e non rimossa |
 | `studyStatus(state, data, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti; uno studio in coda è `available` |
 | `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`. Il riordino è comune alle due code, in `core/production/queues.js` |
 | `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |

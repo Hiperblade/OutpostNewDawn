@@ -1,8 +1,8 @@
 /**
  * La ricerca (docs/core/research.md): stato degli studi, coda di ricerca, sblocchi e scoperte.
- * Lo stato sta in `state.studies` = { completed, queue, progress }: gli studi completati, la coda in ordine e i punti
- * già fatti di ogni studio cominciato, che restano anche se lo studio esce dalla coda.
- * Le rimozioni di edifici e ricette della missione arrivano con il loro ticket.
+ * Lo stato sta in `state.studies` = { completed, removed, excluded, queue, progress }: gli studi completati e
+ * rimossi, gli edifici e le ricette rimossi dalla missione `{ buildings, recipes }`, la coda in ordine e i punti già
+ * fatti di ogni studio cominciato, che restano anche se lo studio esce dalla coda.
  */
 
 import { OK } from "../map/placement.js";
@@ -17,14 +17,48 @@ export const RESEARCH_CATEGORY = "research";
 /** Il costo per punto di uno studio: le unità di ricerca per ogni punto, mai vuoto (lo controlla il caricamento). */
 const costOf = (data, study) => data.studies[study].costPerPoint;
 
-/** Gli studi di inizio partita: completati quelli con `startState` "completed", coda vuota. */
-export function initialStudies(data)
+/** Gli stati iniziali che la missione può dare a uno studio (`mission.studies`). */
+export const START_STATES = ["completed", "available", "removed"];
+
+/** Lo stato iniziale di uno studio: quello della missione, altrimenti quello dei dati, altrimenti disponibile. */
+const startStateOf = (data, mission, study) => mission.studies?.[study] ?? data.studies[study].startState ?? "available";
+
+/**
+ * Gli studi di inizio partita: completati e rimossi secondo lo stato iniziale (la missione prima dei dati), gli
+ * edifici e le ricette che la missione rimuove, coda vuota.
+ */
+export function initialStudies(data, mission)
 {
+	const inState = (startState) => Object.keys(data.studies).filter((study) => startStateOf(data, mission, study) === startState);
 	return {
-		completed: Object.keys(data.studies).filter((study) => data.studies[study].startState === "completed"),
+		completed: inState("completed"),
+		removed: inState("removed"),
+		excluded: { buildings: [...mission.excluded?.buildings ?? []], recipes: [...mission.excluded?.recipes ?? []] },
 		queue: [],
 		progress: {}
 	};
+}
+
+/**
+ * Lo stato di partenza di ogni studio per la missione, per l'editor: `completed`, `available`, `removed`, oppure
+ * `unreachable` se richiede, anche attraverso altri studi, uno studio rimosso.
+ * @returns {Record<string, "completed" | "available" | "removed" | "unreachable">}
+ */
+export function startStatuses(data, mission)
+{
+	const statuses = {};
+	const statusOf = (study) =>
+	{
+		if(!(study in statuses))
+		{
+			const start = startStateOf(data, mission, study);
+			const blocked = start === "available" && data.studies[study].requires.studies.some((required) => ["removed", "unreachable"].includes(statusOf(required)));
+			statuses[study] = blocked ? "unreachable" : start;
+		}
+		return statuses[study];
+	};
+	Object.keys(data.studies).forEach(statusOf);
+	return statuses;
 }
 
 /**
@@ -33,12 +67,12 @@ export function initialStudies(data)
  */
 export function studyStatus(state, data, study)
 {
-	const { startState, requires } = data.studies[study];
+	const { requires } = data.studies[study];
 	if(state.studies.completed.includes(study))
 	{
 		return "completed";
 	}
-	if(startState === "removed")
+	if(state.studies.removed.includes(study))
 	{
 		return "removed";
 	}
@@ -47,19 +81,25 @@ export function studyStatus(state, data, study)
 	return ready ? "available" : "locked";
 }
 
+/** Se la missione ha rimosso la voce. @param {"building" | "recipe"} kind */
+export const isExcluded = (state, kind, id) => state.studies.excluded[UNLOCK_LISTS[kind]].includes(id);
+
 /**
- * Se uno studio completato sblocca la voce.
+ * Se uno studio completato sblocca la voce, e la missione non l'ha rimossa.
  * @param {"building" | "recipe"} kind
  */
 export function isUnlocked(state, data, kind, id)
 {
-	return state.studies.completed.some((study) => data.studies[study].unlocks[UNLOCK_LISTS[kind]].includes(id));
+	return !isExcluded(state, kind, id) && state.studies.completed.some((study) => data.studies[study].unlocks[UNLOCK_LISTS[kind]].includes(id));
 }
 
-/** Se la voce si può costruire o produrre: sempre disponibile (solo gli edifici) o sbloccata. @param {"building" | "recipe"} kind */
+/**
+ * Se la voce si può costruire o produrre: sempre disponibile (solo gli edifici) o sbloccata; mai se la missione l'ha
+ * rimossa. @param {"building" | "recipe"} kind
+ */
 export function isAvailable(state, data, kind, id)
 {
-	return (kind === "building" && data.buildings[id].alwaysAvailable) || isUnlocked(state, data, kind, id);
+	return !isExcluded(state, kind, id) && ((kind === "building" && data.buildings[id].alwaysAvailable) || isUnlocked(state, data, kind, id));
 }
 
 /** Gli edifici e le ricette che producono il materiale, nell'ordine dei dati. @returns {{ kind: "building" | "recipe", id: string }[]} */

@@ -9,8 +9,8 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## File della missione
 
-- JSON in `data/missions/`, scritto dall'editor e controllato dal core al caricamento (le stesse regole valgono nell'editor). `data/missions/index.json` elenca le missioni da offrire, nell'ordine; `data/campaigns.json` le campagne, `[{ id, title, missions: [id] }]`.
-- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `choosableCargo` (le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire; se manca, nessuna), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti), `missionEvents` (eventi propri o che sostituiscono quelli standard, [events.md](events.md)), `environment` (i modificatori ambientali che cambia), `orbitSlots` (i posti per orbita, [orbit.md](orbit.md)). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
+- JSON in `data/missions/`, scritto dall'editor e controllato dal core al caricamento (le stesse regole valgono nell'editor). `data/missions/index.json` elenca le missioni da offrire, nell'ordine; `data/campaigns.json` le campagne, `[{ id, title, presentation, image, missions: [id] }]` (`image` è l'id di un pianeta; presentazione e immagine facoltative), controllate da `validateCampaigns`: id unico, titolo, missioni dell'elenco senza ripetizioni.
+- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `choosableCargo` (le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire; se manca, nessuna), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti), `missionEvents` (eventi propri o che sostituiscono quelli standard, [events.md](events.md)), `environment` (i modificatori ambientali che cambia), `orbitSlots` (i posti per orbita, [orbit.md](orbit.md)), `studies` ed `excluded` (lo stato iniziale degli studi e gli edifici e le ricette rimossi, [research.md](research.md)). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
 - Il tutorial è una missione come le altre, `data/missions/tutorial.json`.
 - I testi propri della missione (presentazione, titoli e testi delle tappe, nomi e testi dei punti di interesse) stanno nel file della missione; `data/texts` resta per il vocabolario fisso del gioco.
 - Gli edifici a inclusione non esistono più: li sblocca uno studio rimosso di base (`"startState": "removed"`), che la missione rende disponibile o completato.
@@ -92,8 +92,8 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `campaignStatus(campaign, progress)` | `[{ mission, won, open }]` | in `campaign.js` |
 | `nextMission(campaigns, mission)` | l'id della missione dopo nella campagna della missione (`mission.campaign`), o null | in `campaign.js` |
 | `campaignMission(mission, campaign)` | la missione con l'id della campagna | in `campaign.js` |
-| `validateMission(mission, data)` | elenco di errori | in `mission.js`; lo usa anche l'editor; `createGame` si ferma se ce ne sono |
-| `isExcluded(mission, kind, id)` | sì/no | edifici, ricette, studi rimossi; arriva con il suo ticket |
+| `validateMission(mission, data)` | elenco di errori `"<dove>: <problema>"` | in `mission.js`; lo usa anche l'editor; `createGame` si ferma se ce ne sono. Controlla anche id (parole minuscole con trattini), testi, pianeta e sito del pianeta, carico (edifici o materiali, quantità intere), studi ed esclusioni |
+| `validateCampaigns(campaigns, missions, data)` | elenco di errori | in `campaign.js`; `missions` sono gli id dell'elenco delle missioni |
 | `turnsLeft(mission, state)` | turni oppure null | in `mission.js`; il limite superato è già una condizione di sconfitta |
 | `currentStage(mission, state)` | `{ index, count, title, text }` o null | in `mission.js` |
 | `activeObjectives(mission, state)` | gli obiettivi in gioco con chiave e valori predefiniti | in `mission.js`: tappa in corso, sempre attivi, limite di turni |

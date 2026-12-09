@@ -101,7 +101,7 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 		// La mappa orbitale: posti, satelliti, lanci (docs/core/orbit.md).
 		orbit: createOrbit(data, mission, site.seed),
 		// Gli studi completati (quelli di base a inizio partita), la coda di ricerca e i punti fatti (docs/core/research.md).
-		studies: initialStudies(data),
+		studies: initialStudies(data, mission),
 		// Le scoperte, in ordine di arrivo (docs/core/research.md).
 		discoveries: [],
 		buildings: [],

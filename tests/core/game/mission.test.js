@@ -35,7 +35,7 @@ test("una missione sbagliata non fa partire la partita: misura, parametri, confr
 		}
 		catch(error)
 		{
-			return error.message.split("; ");
+			return error.message.replace(/^missione .* non valida: /, "").split("; ");
 		}
 	};
 	const errors = errorsOf(wrong);
@@ -46,6 +46,17 @@ test("una missione sbagliata non fa partire la partita: misura, parametri, confr
 		assert.ok(errors.some((error) => expected.test(error)), `manca ${expected}: ${errors.join(" | ")}`);
 	}
 	assert.deepEqual(errorsOf(trial), []);
+	const broken = {
+		...trial, id: "Prova 1", title: 3, planet: "arida", site: "ceres-pole", cargo: { teleporter: 1, metalOre: 2.5 },
+		studies: { magic: "completed", physics: "forgotten" }, excluded: { buildings: ["castle"], recipes: ["cake"] }
+	};
+	const brokenErrors = errorsOf(broken);
+	for(const expected of [/^id/, /^title/, /^site.*ceres-pole/, /^cargo\.teleporter/, /^cargo\.metalOre/, /^studies\.magic/,
+		/^studies\.physics.*forgotten/, /^excluded\.buildings.*castle/, /^excluded\.recipes.*cake/])
+	{
+		assert.ok(brokenErrors.some((error) => expected.test(error)), `manca ${expected}: ${brokenErrors.join(" | ")}`);
+	}
+	assert.ok(errorsOf({ ...trial, planet: "vulcan" }).some((error) => /^planet.*vulcan/.test(error)));
 	const closesByItself = missionWith({ stages: [stage({ ...turnAtLeast(3), outcome: "victory" })] });
 	assert.ok(errorsOf(closesByItself).some((error) => /stages\.0/.test(error)), "una tappa senza obiettivi senza esito si chiuderebbe da sola");
 });

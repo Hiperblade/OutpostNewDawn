@@ -1,3 +1,9 @@
 [
-	{ "id": "firstSteps", "title": "Primi passi", "missions": ["tutorial", "trial"] }
+	{
+		"id": "firstSteps",
+		"title": "Primi passi",
+		"presentation": "Le prime colonie su Arida: impari a far atterrare il Modulo, a dare energia e casa ai coloni.",
+		"image": "arida",
+		"missions": ["tutorial", "trial"]
+	}
 ]

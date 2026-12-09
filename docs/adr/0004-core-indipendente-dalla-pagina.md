@@ -8,6 +8,6 @@ Il codice in `core/` non importa mai da `ui/` o da `editor/` e non usa `window`,
 
 ## Consequences
 
-- L'editor usa le regole del core (valori predefiniti degli obiettivi, fattibilità di una missione) invece di copiarle; `editor/core` contiene solo ciò che riguarda l'editor.
+- L'editor usa le regole del core (valori predefiniti degli obiettivi, fattibilità di una missione) invece di copiarle; `editor/core` contiene solo ciò che riguarda l'editor. Come l'interfaccia entra nel core solo dalla Partita, l'editor entra solo da `core/editor.js` (e dal caricamento dei dati); lo strumento dei siti, per chi sviluppa, usa il generatore direttamente. Un test lo controlla.
 - Il salvataggio usa uno storage passato dall'esterno: `localStorage` nel gioco, una versione in memoria nei test.
 - I testi per il giocatore non si costruiscono nel core: il core restituisce dati strutturati e l'interfaccia li traduce con i testi in `data/texts/`.

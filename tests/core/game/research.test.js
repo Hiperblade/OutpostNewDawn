@@ -121,3 +121,21 @@ test("all'atterraggio le voci del carico che sono scoperte diventano scoperte", 
 	assert.deepEqual(game.getState().discoveries.filter((id) => id === "cryoCapsule"), ["cryoCapsule"]);
 	assert.ok(game.getLastReport().facts.some((fact) => fact.type === "discovery" && fact.id === "cryoCapsule"));
 });
+
+test("la missione sceglie lo stato iniziale degli studi e rimuove edifici e ricette; chi dipende da uno studio rimosso resta irraggiungibile", () =>
+{
+	const custom = {
+		...mission,
+		studies: { deepDrilling: "completed", electricalEngineering: "removed" },
+		excluded: { buildings: ["maintenanceCenter"], recipes: ["dozer"] }
+	};
+	const { game } = landedGame({ mission: custom, data });
+	const statusOf = (id) => game.getStudies().find((study) => study.id === id).status;
+	assert.equal(statusOf("deepDrilling"), "completed");
+	assert.equal(statusOf("electricalEngineering"), "removed");
+	assert.equal(statusOf("electrostaticEnergy"), "locked", "richiede l'Ingegneria elettrica, rimossa");
+	assert.ok(game.getBuildableItems("deep").some((entry) => entry.item === "drill"), "la Trivella dello studio completato");
+	assert.ok(!game.getBuildableItems("surface").some((entry) => entry.item === "maintenanceCenter"), "il Centro di manutenzione rimosso");
+	assert.ok(!game.getProduction().some((entry) => entry.recipe === "dozer"), "la ricetta rimossa non entra nella lista");
+	assert.ok(game.getProduction().some((entry) => entry.recipe === "roboWorker"));
+});

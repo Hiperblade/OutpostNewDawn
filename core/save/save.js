@@ -12,6 +12,7 @@
 import { baseEnvironment } from "../events/environment.js";
 import { initialEvents, eventsOf } from "../events/events.js";
 import { createOrbit, putInOrbit, opensOrbit, groupsOpenedBy } from "../orbit/orbit.js";
+import { initialStudies } from "../research/research.js";
 
 /** La versione del formato che questo codice scrive. */
 export const FORMAT_VERSION = 3;
@@ -29,9 +30,19 @@ export const MIGRATIONS = [
 		state: { ...save.state, environment: baseEnvironment(data, save.mission), events: initialEvents() }
 	}),
 	// 2 → 3: l'orbita aveva solo l'elenco dei satelliti; ora ha i posti, e i satelliti un posto e la vita (docs/core/orbit.md).
-	// Un'orbita che ha già i posti resta com'è.
-	(save, data) => (save.state.orbit.slots ? save : { ...save, state: withOrbit(structuredClone(save.state), data, save.mission) })
+	// Un'orbita che ha già i posti resta com'è. Gli studi prendono i rimossi e le rimozioni della missione.
+	(save, data) => ({
+		...save,
+		state: withMissionStudies(save.state.orbit.slots ? save.state : withOrbit(structuredClone(save.state), data, save.mission), data, save.mission)
+	})
 ];
+
+/** Lo stato con gli studi rimossi e le rimozioni della missione, se non li aveva; i completati restano quelli giocati. */
+function withMissionStudies(state, data, mission)
+{
+	const { removed, excluded } = initialStudies(data, mission);
+	return { ...state, studies: { removed, excluded, ...state.studies } };
+}
 
 /** Lo stato con la mappa orbitale nuova: i satelliti vecchi su posti liberi della loro orbita; quelli senza posto in Rimessa. */
 function withOrbit(state, data, mission)
