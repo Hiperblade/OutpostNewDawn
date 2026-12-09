@@ -6,7 +6,7 @@
 import { loadData } from "../core/data/load.js";
 import { generateSite } from "../core/map/site-generator.js";
 import { useTexts } from "../ui/shared/texts.js";
-import { siteStats } from "./core/site-stats.js";
+import { siteStats } from "../core/map/site-stats.js";
 import * as siteGrid from "./ui/site-grid.js";
 import * as sitePanel from "./ui/site-panel.js";
 

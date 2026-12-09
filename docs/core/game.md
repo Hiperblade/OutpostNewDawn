@@ -57,6 +57,9 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `listSaves(storage)` | elenco di `{ slot, summary }` | prima il salvataggio automatico, poi i 5 slot; `summary` null se lo slot è vuoto |
 | `deleteSave(storage, slot)` | `ok` oppure `badSlot` | solo gli slot manuali |
 | `SAVE_SLOTS`, `AUTOSAVE` | | gli slot |
+| `sitePreview(data, siteId)` | `{ size, leveling, resources, terrain, resourceCounts }` | l'anteprima della superficie di un sito, per la partita libera |
+| `cargoOptions(data, mission)`, `defaultCargo(data, mission)`, `cargoWeights(data, cargo)`, `checkCargo(data, mission, cargo)` | | il carico iniziale ([core/cargo](#corecargo)) |
+| `freeGameMission`, `FREE_GAME`, `campaignStatus`, `nextMission`, `readCampaignProgress` | | partita libera e campagne ([mission.md](mission.md)) |
 
 Metodi di `Game`, oltre ai comandi della tabella sopra:
 
@@ -101,6 +104,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(slot)` | `ok` oppure `{ reason, data }`: `noStorage`, `badSlot` (non è 1-5), `gameOver` (partita persa), `storageFailed` |
+| `getMission()` | la missione della partita |
 | `saveText()` | il testo del salvataggio, lo stesso degli slot: per il salvataggio su file |
 | `getSaves()` | `{ slots, canSave }`: gli slot del suo storage come `listSaves`, e se ora si può salvare |
 | `restart(seed)` | un nuovo `Game`: stessa missione, carico e sito, con il seme della partita `seed` |
@@ -117,10 +121,23 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `SAVE_SLOTS`, `AUTOSAVE`, `isManualSlot(slot)` | gli slot | |
 | `writeSave(storage, slot, text)`, `readSave(storage, slot)`, `removeSave(storage, slot)` | | il testo di uno slot nello storage |
 | `listSaves(storage)` | `[{ slot, summary }]` | la Partita lo riesporta |
-| `readCampaignProgress(storage)` | l'avanzamento delle campagne | arriva con le campagne |
-| `writeCampaignProgress(storage, progress)` | `ok` | arriva con le campagne |
+| `readCampaignProgress(storage)` | l'avanzamento delle campagne, `{ <campagna>: [missioni vinte] }` | vuoto se non c'è |
+| `writeCampaignProgress(storage, progress)` | | lo scrive la Partita alla vittoria |
 
 L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`.
+
+### core/cargo
+
+Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le categorie che il giocatore sceglie (`choosableCargo`).
+
+| Funzione | Restituisce |
+|---|---|
+| `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max }] }]` |
+| `defaultCargo(data, mission)` | le quantità dei dati nelle categorie da scegliere, con sopra il carico fisso |
+| `cargoWeights(data, cargo)` | `[{ category, used, max }]` |
+| `checkCargo(data, mission, cargo)` | `ok` oppure `notChoosable` `{ item }`, `outOfRange` `{ item }` (fuori da minimo e massimo o non a passi), `tooHeavy` `{ category }` |
+
+`createGame` non controlla il carico: lo controllano la schermata del Carico e chi avvia una missione; i test e gli scenari passano carichi qualsiasi.
 
 ### core/random.js
 

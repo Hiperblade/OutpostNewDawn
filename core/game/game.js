@@ -5,7 +5,7 @@
  * ogni turno lavora su una copia e poi la congela, così chi lo legge non può toccarlo.
  */
 
-import { generateSite } from "../map/site-generator.js";
+import { generateSite, LAYERS } from "../map/site-generator.js";
 import { landingZones } from "../map/landing-zones.js";
 import { checkPlacement, previewPlacement, landingItem, partsOf, deploymentsOf, buildableItems, buildingAt, OK } from "../map/placement.js";
 import { buildingStatus } from "../buildings/status.js";
@@ -31,7 +31,9 @@ import { checkReorder, reorder } from "../production/queues.js";
 import { facilitiesSummary } from "../production/facilities.js";
 import { validateMission } from "../mission/mission.js";
 import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory, isLost } from "../mission/outcome.js";
-import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE } from "../save/save.js";
+import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE, readCampaignProgress, writeCampaignProgress } from "../save/save.js";
+import { withMissionWon } from "../mission/campaign.js";
+import { siteStats } from "../map/site-stats.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -46,7 +48,12 @@ export { PRECEDENCES, SHORTAGES } from "../production/work.js";
  * Gli slot dei salvataggi manuali e quello del salvataggio automatico; l'elenco degli slot di uno storage, prima il
  * salvataggio automatico: { slot, summary } con `summary` { turn, mission, planet, site, savedAt } o null.
  */
-export { SAVE_SLOTS, AUTOSAVE, listSaves } from "../save/save.js";
+export { SAVE_SLOTS, AUTOSAVE, listSaves, readCampaignProgress } from "../save/save.js";
+/** Il carico iniziale: categorie, proposta, pesi e controllo (docs/ui/ui.md, "Carico"). */
+export { cargoOptions, defaultCargo, cargoWeights, checkCargo } from "../cargo/cargo.js";
+/** La partita libera e le campagne (docs/core/mission.md). */
+export { freeGameMission, FREE_GAME } from "../mission/free-game.js";
+export { campaignStatus, nextMission } from "../mission/campaign.js";
 
 
 /**
@@ -102,6 +109,21 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
 	state.production = initialProduction(state, data);
 	return new Game(state, { mission, cargo, data, storage, clock });
+}
+
+/**
+ * L'anteprima di un sito per la partita libera: la superficie generata dal suo seme, le risorse di superficie e le
+ * statistiche (caselle per spianatura, risorse per tipo).
+ * @returns {{ size: { x: number, y: number }, leveling: number[], resources: { type: string, x: number, y: number }[], terrain: object, resourceCounts: object }}
+ */
+export function sitePreview(data, siteId)
+{
+	const site = generateSite(data.sites[siteId], data);
+	const surface = LAYERS[0];
+	const resources = site.resources.filter((resource) => resource.layer === surface).map(({ type, x, y }) => ({ type, x, y }));
+	const resourceCounts = {};
+	resources.forEach(({ type }) => resourceCounts[type] = (resourceCounts[type] ?? 0) + 1);
+	return { size: site.size, leveling: Array.from(site.layers[surface]), resources, terrain: siteStats(site, data.rules.playableSite).terrain[surface], resourceCounts };
 }
 
 /**
@@ -187,6 +209,7 @@ class Game
 		const report = runTurn(next, this.#context(random));
 		next.random = random.getState();
 		this.#state = deepFreeze(next);
+		this.#recordCampaign(report);
 		this.#autosave(report);
 		this.#lastReport = deepFreeze(report);
 		this.#forecast = null;
@@ -218,6 +241,30 @@ class Game
 		{
 			report.facts.push({ type: "autosaveFailed" });
 		}
+	}
+
+	/** Una vittoria in una missione di campagna entra nell'avanzamento della campagna, salvato a parte. */
+	#recordCampaign(report)
+	{
+		const { campaign, id } = this.#mission;
+		if(!campaign || !this.#storage || !report.facts.some((fact) => fact.type === "victory"))
+		{
+			return;
+		}
+		try
+		{
+			writeCampaignProgress(this.#storage, withMissionWon(readCampaignProgress(this.#storage), campaign, id));
+		}
+		catch
+		{
+			report.facts.push({ type: "autosaveFailed" });
+		}
+	}
+
+	/** La missione della partita: id, campagna (se viene da una campagna), luogo, tappe. */
+	getMission()
+	{
+		return this.#mission;
 	}
 
 	/**

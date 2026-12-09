@@ -1,10 +1,13 @@
 {
 	"id": "trial",
+	"title": "Avamposto di prova",
+	"presentation": "Un canyon di Arida, sessanta turni di tempo: dai energia alla colonia, costruisci le prime case e fai crescere la popolazione.",
 	"planet": "arida",
 	"site": "arida-canyon",
 	"cargo": {
 		"miningSatellite": 1
 	},
+	"choosableCargo": ["population", "satellites", "materials", "robots"],
 	"turnLimit": 60,
 	"stages": [
 		{

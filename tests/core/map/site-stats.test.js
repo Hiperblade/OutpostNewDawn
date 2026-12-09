@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { siteStats } from "../../../editor/core/site-stats.js";
+import { siteStats } from "../../../core/map/site-stats.js";
 import { LEVELING } from "../../../core/map/site-generator.js";
 
 const { clear, rough, impervious, inaccessible } = LEVELING;

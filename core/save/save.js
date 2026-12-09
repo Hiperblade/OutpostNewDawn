@@ -139,3 +139,23 @@ function summaryOf(text)
 		return null;
 	}
 }
+
+const CAMPAIGNS_KEY = "campaigns";
+
+/** L'avanzamento delle campagne, { <campagna>: [missioni vinte] }; vuoto se non c'è o non si legge. */
+export function readCampaignProgress(storage)
+{
+	try
+	{
+		return JSON.parse(storage.read(CAMPAIGNS_KEY) ?? "{}") ?? {};
+	}
+	catch
+	{
+		return {};
+	}
+}
+
+export function writeCampaignProgress(storage, progress)
+{
+	storage.write(CAMPAIGNS_KEY, JSON.stringify(progress));
+}

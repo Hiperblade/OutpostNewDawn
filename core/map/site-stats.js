@@ -1,9 +1,9 @@
 /**
- * Le statistiche dello strumento dei siti (docs/editor/editor.md): terreno per tipo in ogni strato,
+ * Le statistiche di un sito (docs/editor/editor.md, docs/ui/ui.md "Partita libera"): terreno per tipo in ogni strato,
  * risorse per tipo e regole dei siti giocabili rispettate. Le regole sono quelle del core.
  */
 
-import { LEVELING, checkPlayable } from "../../core/map/site-generator.js";
+import { LEVELING, checkPlayable } from "./site-generator.js";
 
 const MORPHOLOGIES = ["clear", "rough", "impervious", "inaccessible"];
 

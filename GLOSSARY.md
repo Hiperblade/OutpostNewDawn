@@ -71,7 +71,7 @@ Uno dei passi in cui si segue l'avanzamento di un obiettivo che li mostra, ricav
 _Evitare_: passaggio, sotto-obiettivo, tappa
 
 **Tappa**:
-Un blocco di obiettivi di una missione, con un titolo e un testo di guida; la tappa successiva si apre quando tutti i suoi obiettivi con esito "niente" sono raggiunti, e completare l'ultima dà la vittoria; gli obiettivi con esito vittoria o sconfitta valgono solo mentre la tappa è in corso. Gli obiettivi della partita libera formano una tappa unica.
+Un blocco di obiettivi di una missione, con un titolo e un testo di guida; la tappa successiva si apre quando tutti i suoi obiettivi con esito "niente" sono raggiunti, e completare l'ultima dà la vittoria; gli obiettivi con esito vittoria o sconfitta valgono solo mentre la tappa è in corso. La partita libera non ha tappe: i suoi obiettivi finali sono sempre attivi.
 _Evitare_: fase (riservato alle fasi della partita), livello, step
 
 **Tutorial**:

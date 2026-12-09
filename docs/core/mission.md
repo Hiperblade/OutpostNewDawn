@@ -4,12 +4,14 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## Una sola strada per creare una partita
 
-- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(choices)`, senza presentazione né limite di turni.
+- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(choices, data)`, senza presentazione né limite di turni. Gli obiettivi finali scelti (preimpostazioni di `data/objectives.json`) stanno fra gli obiettivi `always`, senza tappe: ne basta uno per vincere; senza obiettivi la partita non si vince mai. Il carico si sceglie tutto (`choosableCargo` con tutte le categorie). L'id della missione è `free`.
 - Il carico scelto fa parte della partita: "Ricomincia la partita" riparte con lo stesso carico, come con la stessa missione.
 
 ## File della missione
 
-- JSON in `data/missions/`, scritto dall'editor e controllato dal core al caricamento (le stesse regole valgono nell'editor).
+- JSON in `data/missions/`, scritto dall'editor e controllato dal core al caricamento (le stesse regole valgono nell'editor). `data/missions/index.json` elenca le missioni da offrire, nell'ordine; `data/campaigns.json` le campagne, `[{ id, title, missions: [id] }]`.
+- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `choosableCargo` (le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire; se manca, nessuna), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti, per la partita libera). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
+- Il tutorial è una missione come le altre, `data/missions/tutorial.json`.
 - I testi propri della missione (presentazione, titoli e testi delle tappe, nomi e testi dei punti di interesse) stanno nel file della missione; `data/texts` resta per il vocabolario fisso del gioco.
 - Gli edifici a inclusione non esistono più: li sblocca uno studio rimosso di base (`"startState": "removed"`), che la missione rende disponibile o completato.
 - Studi: la missione può dare a ogni studio lo stato iniziale completato, disponibile o rimosso, e rimuovere singoli edifici e ricette (vedi [research.md](research.md)).
@@ -74,7 +76,7 @@ Le parti della navicella e le loro quantità stanno nei dati dello Spazioporto.
 
 ## Avanzamento della campagna
 
-Si salva a parte, con lo stesso adapter di storage, non dentro la partita. In futuro potrà far parte di un profilo del giocatore.
+Si salva a parte, con lo stesso adapter di storage, non dentro la partita (chiave `campaigns`, `{ <campagna>: [missioni vinte] }`). La Partita di una missione di campagna aggiunge la missione all'avanzamento quando vince. In futuro potrà far parte di un profilo del giocatore.
 
 ## Interfaccia
 
@@ -82,7 +84,9 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `freeGameMission(choices)` | una missione | arriva con la partita libera |
+| `freeGameMission(choices, data)` | una missione | in `free-game.js`; `choices` `{ planet, site, objectives, events }` |
+| `campaignStatus(campaign, progress)` | `[{ mission, won, open }]` | in `campaign.js` |
+| `nextMission(campaign, mission)` | l'id della missione dopo, o null | in `campaign.js` |
 | `validateMission(mission, data)` | elenco di errori | in `mission.js`; lo usa anche l'editor; `createGame` si ferma se ce ne sono |
 | `isExcluded(mission, kind, id)` | sì/no | edifici, ricette, studi rimossi; arriva con il suo ticket |
 | `turnsLeft(mission, state)` | turni oppure null | in `mission.js`; il limite superato è già una condizione di sconfitta |
