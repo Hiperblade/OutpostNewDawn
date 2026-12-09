@@ -38,8 +38,7 @@ import { baseEnvironment, environment as environmentNow } from "../events/enviro
 import { initialEvents, eventsStatus } from "../events/events.js";
 import { createRandom } from "../random.js";
 import { isOrbital } from "../orbit/orbital.js";
-import { checkLaunchShip, launchShip } from "../orbit/orbit.js";
-import { createOrbit, putInOrbit, needsLaunch, checkLaunch, previewLaunch, launch, launchProblem, useLaunch, orbitStatus } from "../orbit/orbit.js";
+import { checkLaunchShip, launchShip, createOrbit, putInOrbit, needsLaunch, checkLaunch, previewLaunch, launch, launchProblem, useLaunch, orbitStatus } from "../orbit/orbit.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
 /** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
@@ -121,7 +120,7 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 	};
 	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
 	state.production = initialProduction(state, data);
-	// I satelliti del carico sono in orbita dal turno 0; quelli senza posto restano nel carico, e arrivano in Rimessa.
+	// I satelliti del carico sono in orbita dal turno 0; quelli senza posto (e i componenti della navicella) restano nel carico, e arrivano col Modulo d'Atterraggio.
 	const orbiting = Object.fromEntries(Object.entries(cargo).filter(([item]) => isOrbital(data, item)));
 	Object.assign(state.cargo, putInOrbit(state, data, orbiting, seed));
 	return new Game(state, { mission, cargo, data, storage, clock });
@@ -767,7 +766,7 @@ class Game
 	 * slots, satellites, components, dock }`; `orbits` per orbita `{ orbit, used, total }`, i posti occupati sui totali;
 	 * i posti aperti `{ type, x, y, orbit | group, object }` (l'id del satellite o del componente, o null), i satelliti
 	 * `{ id, building, x, y, turnsLeft, orbit, expiring }`, i componenti `{ id, building, x, y }`, lo Scalo orbitale
-	 * `dock` (null se chiuso, altrimenti `[{ type, item }]`). I lanci disponibili sono quelli del turno previsto meno quelli usati.
+	 * `dock` (null se chiuso, altrimenti `{ group, slots: [{ type, item }], used, total }`). I lanci disponibili sono quelli del turno previsto meno quelli usati.
 	 */
 	getOrbit()
 	{

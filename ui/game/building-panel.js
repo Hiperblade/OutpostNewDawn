@@ -58,6 +58,10 @@ function contentOf(panel, getText)
 	{
 		return { image: panel.image, title: getText(panel.item), lines: [getText("panelLifetime", { turns: panel.turnsLeft })] };
 	}
+	if(panel.kind === "component")
+	{
+		return { image: panel.image, title: getText(panel.item), lines: [getText("panelComponent")] };
+	}
 	if(panel.kind === "space")
 	{
 		return { lines: [panel.slot ? getText("panelSlot", { slot: panel.slot }) : getText("panelSpace")] };

@@ -6,7 +6,7 @@ import { buildGameView } from "../../../ui/game/game-view.js";
 import { createPointer, withLayer, withPageToggled } from "../../../ui/game/pointer.js";
 import { noticeLevel } from "../../../ui/shared/notices.js";
 import { readData } from "../../helpers/files.js";
-import { workData, workGame } from "../../helpers/game.js";
+import { workData, workGame, clearRow } from "../../helpers/game.js";
 
 const data = await loadData(readData);
 const trial = await readData("missions/trial");
@@ -67,4 +67,27 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 	const report = reportOf(game, gameData).orbit;
 	assert.equal(report.launches, 1);
 	assert.deepEqual(report.orbits.find((row) => row.orbit === "orbitObservation"), { orbit: "orbitObservation", used: 2, total: 2 });
+});
+
+test("lo Scalo orbitale: i suoi posti sulla mappa, i componenti, il pannello; nel Report i posti e il motivo per cui la navicella non parte", () =>
+{
+	const { game, gameData } = launchGame();
+	gameData.buildings.spacePort = { ...gameData.buildings.spacePort, alwaysAvailable: true, operation: {} };
+	gameData.buildings.spacePort.placement = { ...gameData.buildings.spacePort.placement, parts: gameData.buildings.spacePort.placement.parts.slice(0, 1), levelGround: false };
+	gameData.buildings.spacePort.construction = { ...gameData.buildings.spacePort.construction, work: 1 };
+	delete gameData.buildings.spacePort.network;
+	gameData.buildings.shipHull.alwaysAvailable = true;
+	assert.equal(reportOf(game, gameData).orbit.dock, null, "chiuso");
+
+	const [tile] = clearRow(game, game.getState().site.landing, 1, 30);
+	assert.equal(game.place("spacePort", tile, "surface"), "ok");
+	game.advanceTurn();
+	const pointer = withLayer(createPointer(), "orbit", gameData);
+	const view = buildGameView(game, gameData, pointer);
+	assert.ok(view.resources.some((each) => each.x === 20 && each.y === 3 && each.image === "images/resources/slot_hull.png"));
+	assert.ok(view.buildables.some((entry) => entry.item === "shipHull"), "con lo Scalo aperto il selettore ha i componenti");
+
+	const { dock } = reportOf(game, gameData).orbit;
+	assert.deepEqual(dock.slots.map((slot) => slot.item), [null, null, null]);
+	assert.deepEqual(dock.problem, { reason: "shipIncomplete", data: { missing: ["shipHullSlot", "shipEngineSlot", "shipFuelSlot"] } });
 });

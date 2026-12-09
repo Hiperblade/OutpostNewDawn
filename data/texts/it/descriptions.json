@@ -57,7 +57,7 @@
 	"deepLabAdv": "Laboratorio profondo avanzato. Richiede personale.",
 	"medicalResearchCenter": "Laboratorio di superficie con personale: l'unico che permette gli studi medici (Virus, Triage, Patogeno alieno, Vaccino); le sue unità di ricerca valgono anche per gli altri studi.",
 	"autoLab": "Centro di ricerca automatico: conduce senza coloni le ricerche per rendere la colonia abitabile.",
-	"spacePort": "Spazioporto: con il personale prepara scafo, motori e carburante della navicella; dal suo pannello si lancia la navicella.",
+	"spacePort": "Spazioporto: con il personale prepara scafo, motori e carburante della navicella e apre lo Scalo orbitale; la navicella si lancia dal Report, sezione Orbite e lanci.",
 	"launchSilo": "Lancia in orbita i satelliti in magazzino e il Modulo d'Atterraggio Automatizzato: un lancio a turno per Silos, con il personale al lavoro.",
 	"microwaveSatellite": "Satellite che trasmette energia a un Impianto a Microonde: in orbita alimenta un impianto; si lancia da un Silos di Lancio (l'orbita a microonde ha 3 posti) e dura 100 turni.",
 	"miningSatellite": "In orbita di osservazione mostra sulla minimappa i giacimenti di metallo e di minerali.",

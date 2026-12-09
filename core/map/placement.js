@@ -225,8 +225,9 @@ export function buildableItems(state, data, layer)
 {
 	return Object.entries(data.buildings)
 		.filter(([item, building]) => placementLayer(data, item) === layer && !building.deployedOnly
-			// Sulla mappa orbitale solo ciò che ha un posto aperto: i componenti della navicella dopo lo Scalo orbitale.
-			&& (layer !== ORBIT || usableSlots(state.orbit).some((slot) => slot.type === building.placement.requires)) && !building.placement.robot
+			// Sulla mappa orbitale i satelliti sempre, i componenti della navicella solo con lo Scalo orbitale aperto.
+			&& (layer !== ORBIT || building.placement.requires in data.orbit.orbits
+				|| usableSlots(state.orbit).some((slot) => slot.type === building.placement.requires)) && !building.placement.robot
 			&& isAvailable(state, data, "building", item))
 		.sort(([, a], [, b]) => a.priority - b.priority)
 		.map(([item, building]) => ({ item, problem: itemProblem(state, data, item, building.placement.layer) }));

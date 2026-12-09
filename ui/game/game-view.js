@@ -254,9 +254,10 @@ function noticesView(game)
 
 /**
  * La sezione Orbite e lanci: per orbita i posti occupati sui totali, i lanci disponibili, i satelliti dal primo che
- * scade. Null finché la mappa orbitale è chiusa e non c'è un satellite.
+ * scade, lo Scalo orbitale (null se chiuso; i posti con il componente, e il motivo per cui la navicella non parte o
+ * null). Null finché la mappa orbitale è chiusa e non c'è un satellite.
  */
-function orbitReportOf(orbit)
+function orbitReportOf(orbit, canLaunchShip)
 {
 	if(!orbit.open && orbit.satellites.length === 0)
 	{
@@ -264,7 +265,8 @@ function orbitReportOf(orbit)
 	}
 	const satellites = [...orbit.satellites].sort((a, b) => a.turnsLeft - b.turnsLeft)
 		.map(({ id, building, turnsLeft, expiring }) => ({ id, item: building, turnsLeft, expiring }));
-	return { orbits: orbit.orbits, launches: orbit.launches.available, satellites };
+	const dock = orbit.dock ? { ...orbit.dock, problem: canLaunchShip === OK ? null : canLaunchShip } : null;
+	return { orbits: orbit.orbits, launches: orbit.launches.available, satellites, dock };
 }
 
 /**
@@ -301,7 +303,7 @@ function reportOf(game)
 	const maintenance = game.getMaintenance();
 	const food = game.getFood();
 	return {
-		orbit: orbitReportOf(game.getOrbit()),
+		orbit: orbitReportOf(game.getOrbit(), game.canLaunchShip()),
 		food: { ...food, level: foodLevel(food) },
 		population: populationOf(game),
 		living: livingOf(game),
@@ -389,17 +391,25 @@ function demolishOf(game, building, tile, layer)
 
 /**
  * La mappa orbitale (docs/ui/ui.md, "Strati e mappa orbitale"): il terreno stellato, il pianeta al centro, i posti
- * aperti come risorse, i satelliti come edifici; il pannello di un satellite (con la vita residua) o di un posto.
+ * aperti come risorse, satelliti e componenti della navicella come edifici; il pannello di un satellite (con la vita
+ * residua), di un componente o di un posto.
  */
 function orbitMapOf(orbit, data, planet, selected)
 {
-	const satellites = orbit.satellites.map(({ id, building, x, y }) => ({ id, x, y, image: thumbnailOf(data, building), site: false, disconnected: false }));
-	const satellite = selected && orbit.satellites.find((each) => each.x === selected.x && each.y === selected.y);
+	const objects = [...orbit.satellites, ...orbit.components]
+		.map(({ id, building, x, y }) => ({ id, x, y, image: thumbnailOf(data, building), site: false, disconnected: false }));
+	const at = (list) => selected && list.find((each) => each.x === selected.x && each.y === selected.y);
+	const satellite = at(orbit.satellites);
+	const component = at(orbit.components);
 	const slot = selected && orbit.slots.find((each) => each.x === selected.x && each.y === selected.y);
 	let panel = null;
 	if(satellite)
 	{
 		panel = { kind: "satellite", id: satellite.id, item: satellite.building, image: thumbnailOf(data, satellite.building), turnsLeft: satellite.turnsLeft };
+	}
+	else if(component)
+	{
+		panel = { kind: "component", id: component.id, item: component.building, image: thumbnailOf(data, component.building) };
 	}
 	else if(selected)
 	{
@@ -415,8 +425,8 @@ function orbitMapOf(orbit, data, planet, selected)
 			revealed: null,
 			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
 		},
-		resources: orbit.slots.filter((each) => each.satellite === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
-		buildings: satellites,
+		resources: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
+		buildings: objects,
 		panel
 	};
 }

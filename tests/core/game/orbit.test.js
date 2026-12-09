@@ -144,7 +144,7 @@ test("lo Spazioporto apre lo Scalo orbitale; i componenti si lanciano sui loro p
 	assert.equal(game.place("spacePort", tile, "surface"), "ok");
 	const report = game.advanceTurn();
 	assert.deepEqual(report.facts.filter((fact) => fact.type === "slotsOpened"), [{ type: "slotsOpened", group: "orbitalDock" }]);
-	assert.deepEqual(game.getOrbit().dock, [{ type: "shipHullSlot", item: null }, { type: "shipEngineSlot", item: null }, { type: "shipFuelSlot", item: null }]);
+	assert.deepEqual(game.getOrbit().dock, { group: "orbitalDock", used: 0, total: 3, slots: [{ type: "shipHullSlot", item: null }, { type: "shipEngineSlot", item: null }, { type: "shipFuelSlot", item: null }] });
 	assert.equal(game.canPlace("shipHull", { x: 21, y: 3 }).reason, "missingResource", "ogni componente sul suo posto");
 
 	const placements = [["shipHull", { x: 20, y: 3 }], ["shipEngine", { x: 21, y: 3 }], ["shipFuel", { x: 22, y: 3 }]];
@@ -158,9 +158,9 @@ test("lo Spazioporto apre lo Scalo orbitale; i componenti si lanciano sui loro p
 		game.advanceTurn();
 	}
 	assert.equal(game.getState().stock.propellant, 10);
-	assert.deepEqual(game.getOrbit().dock.map((slot) => slot.item), ["shipHull", "shipEngine", "shipFuel"]);
+	assert.deepEqual(game.getOrbit().dock.slots.map((slot) => slot.item), ["shipHull", "shipEngine", "shipFuel"]);
 	assert.equal(game.launchShip(), "ok");
-	assert.deepEqual(game.getOrbit().dock.map((slot) => slot.item), [null, null, null], "i posti si svuotano");
+	assert.deepEqual(game.getOrbit().dock.slots.map((slot) => slot.item), [null, null, null], "i posti si svuotano");
 	assert.equal(game.getState().outcome.shipsLaunched, 1);
 	assert.deepEqual(game.canLaunchShip().data, { missing: ["shipHullSlot", "shipEngineSlot", "shipFuelSlot"] });
 	const after = game.advanceTurn();

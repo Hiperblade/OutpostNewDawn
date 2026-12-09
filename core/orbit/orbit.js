@@ -175,6 +175,9 @@ export function previewLaunch(state, data, item, tile, launches)
 	return [{ x: tile.x, y: tile.y, layer: ORBIT, problem: problem === OK ? null : problem }];
 }
 
+/** Se un oggetto orbitale è un satellite: ha una vita. Gli altri sono componenti della navicella. */
+const isSatellite = (data, item) => Boolean(data.buildings[item].lifecycle?.lifetime);
+
 /**
  * Lancia: toglie l'oggetto dal magazzino o dalla Rimessa e il propellente, usa un lancio, mette in orbita il satellite
  * (con la vita piena) o il componente della navicella (senza vita).
@@ -183,7 +186,7 @@ export function launch(state, data, item, tile)
 {
 	removeStock(state, data.buildings[item].placement.cost ?? {});
 	useLaunch(state);
-	if(data.buildings[item].lifecycle?.lifetime)
+	if(isSatellite(data, item))
 	{
 		addSatellite(state, data, item, tile);
 	}
@@ -197,29 +200,31 @@ export function launch(state, data, item, tile)
 const dockOf = (orbit, group) => orbit.slots.filter((slot) => slot.group === group)
 	.map(({ type, x, y }) => ({ type, x, y, item: orbit.components.find((each) => each.x === x && each.y === y)?.building ?? null }));
 
+/** Se tutti i posti di un gruppo hanno il loro componente. */
+const isFull = (orbit, group) => dockOf(orbit, group).every((slot) => slot.item !== null);
+
+/** Lo Scalo della navicella: il primo gruppo aperto pieno, altrimenti il primo aperto; undefined se nessuno è aperto. */
+const shipGroup = (orbit) => orbit.openGroups.find((group) => isFull(orbit, group)) ?? orbit.openGroups[0];
+
 /**
- * "ok" oppure { reason, data }: la navicella parte se un gruppo aperto ha tutti i posti pieni. I motivi: `dockClosed`
- * se non c'è un gruppo aperto, `shipIncomplete` { missing } con i tipi dei posti vuoti del primo gruppo aperto.
+ * "ok" oppure { reason, data }: la navicella parte se lo Scalo ha tutti i posti pieni. I motivi: `dockClosed` se non
+ * c'è un gruppo aperto, `shipIncomplete` { missing } con i tipi dei posti vuoti.
  */
 export function checkLaunchShip(state)
 {
-	const { openGroups } = state.orbit;
-	if(openGroups.length === 0)
+	const group = shipGroup(state.orbit);
+	if(group === undefined)
 	{
 		return { reason: "dockClosed", data: {} };
 	}
-	if(openGroups.some((group) => dockOf(state.orbit, group).every((slot) => slot.item !== null)))
-	{
-		return OK;
-	}
-	return { reason: "shipIncomplete", data: { missing: dockOf(state.orbit, openGroups[0]).filter((slot) => slot.item === null).map((slot) => slot.type) } };
+	const missing = dockOf(state.orbit, group).filter((slot) => slot.item === null).map((slot) => slot.type);
+	return missing.length === 0 ? OK : { reason: "shipIncomplete", data: { missing } };
 }
 
-/** Lancia la navicella dopo checkLaunchShip: i componenti del gruppo pieno lasciano i posti, le navicelle lanciate salgono di 1. */
+/** Lancia la navicella dopo checkLaunchShip: i componenti dello Scalo lasciano i posti, le navicelle lanciate salgono di 1. */
 export function launchShip(state)
 {
-	const group = state.orbit.openGroups.find((each) => dockOf(state.orbit, each).every((slot) => slot.item !== null));
-	const docked = dockOf(state.orbit, group);
+	const docked = dockOf(state.orbit, shipGroup(state.orbit));
 	state.orbit.components = state.orbit.components.filter((component) => !docked.some((slot) => slot.x === component.x && slot.y === component.y));
 	state.outcome.shipsLaunched += 1;
 }
@@ -255,11 +260,23 @@ export function orbitStep(state, context)
 	}
 }
 
+/** Lo Scalo per l'interfaccia: null se chiuso, altrimenti { group, slots: [{ type, item }], used, total }. */
+function dockStatus(orbit)
+{
+	const group = shipGroup(orbit);
+	if(group === undefined)
+	{
+		return null;
+	}
+	const slots = dockOf(orbit, group).map(({ type, item }) => ({ type, item }));
+	return { group, slots, used: slots.filter((slot) => slot.item !== null).length, total: slots.length };
+}
+
 /**
  * La mappa orbitale per l'interfaccia: aperta o no, la griglia con il centro del pianeta, i lanci disponibili e usati,
  * per orbita i posti occupati sui totali, i posti aperti con l'id dell'oggetto che c'è (`object`, o null), i satelliti
  * con la vita residua (`expiring` se è già arrivato l'avviso della fine), i componenti, e lo Scalo orbitale: null se è
- * chiuso, altrimenti i suoi posti con il componente (`item`, o null).
+ * chiuso, altrimenti il gruppo, i posti con il componente (`item`, o null) e quanti sono pieni sui totali.
  */
 export function orbitStatus(state, data, launches)
 {
@@ -285,6 +302,6 @@ export function orbitStatus(state, data, launches)
 			expiring: turnsLeft <= data.rules.warnings.satelliteExpiryTurns
 		})),
 		components: orbit.components.map(({ id, building, x, y }) => ({ id, building, x, y })),
-		dock: orbit.openGroups.length > 0 ? dockOf(orbit, orbit.openGroups[0]).map(({ type, item }) => ({ type, item })) : null
+		dock: dockStatus(orbit)
 	};
 }

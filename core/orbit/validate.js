@@ -6,6 +6,9 @@
 import { ORBIT } from "./orbital.js";
 import { orbitCenter } from "./orbit.js";
 
+/** Quanto un posto di un gruppo deve stare lontano da un anello, in caselle: più di un posto arrotondato. */
+const RING_CLEARANCE = 1.5;
+
 /** Il massimo dei posti di un anello: due per casella di raggio, così due posti non cadono sulla stessa casella. */
 export const maxSlots = (ring) => ring * 2;
 
@@ -24,7 +27,7 @@ export function checkOrbitData(orbit, report)
 		{
 			const distance = Math.hypot(x - center.x, y - center.y);
 			if(x < 0 || y < 0 || x >= orbit.size.x || y >= orbit.size.y || distance <= orbit.planetRadius
-				|| rings.some((ring) => Math.abs(distance - ring) < 1.5))
+				|| rings.some((ring) => Math.abs(distance - ring) < RING_CLEARANCE))
 			{
 				report(`orbit.groups.${group}.slots.${index}`, "un posto di un gruppo sta nella mappa, fuori dal pianeta e lontano dagli anelli");
 			}

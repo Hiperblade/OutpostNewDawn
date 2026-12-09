@@ -28,7 +28,7 @@ import { loadActions } from "../shared/saves-actions.js";
 import { SAVES_BUTTON } from "../shared/tools.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
-export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish", "enqueue", "dequeue", "reorder", "setQuantity", "continueAfterVictory"];
+export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish", "enqueue", "dequeue", "reorder", "setQuantity", "continueAfterVictory", "launchShip"];
 
 /**
  * @param {HTMLElement} element

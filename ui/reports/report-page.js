@@ -6,7 +6,7 @@
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
-import { element, bar } from "../shared/dom.js";
+import { element, bar, button } from "../shared/dom.js";
 import { pageHeader } from "./page-parts.js";
 import { objectiveRows, stageText, turnsLeftText } from "./objective-text.js";
 import { noticeText, hasDanger } from "../shared/notices.js";
@@ -360,19 +360,34 @@ function orbitSummary({ orbit }, { getText })
 			element("span", "", getText("reportOrbitRow", { ...row, orbit: getText(row.orbit) }))
 		]),
 		element("span", "", getText("reportLaunches", { launches: orbit.launches })),
+		...(orbit.dock ? [element("span", "", getText("reportDock", orbit.dock))] : []),
 		...(first ? [element("span", "", getText("reportFirstExpiry", { item: getText(first.item), turns: first.turnsLeft }))] : [])
 	];
 }
 
-/** I satelliti in orbita con la vita residua, dal primo che scade. */
-function orbitDetails({ orbit }, { getText })
+/** I satelliti in orbita con la vita residua, dal primo che scade; poi lo Scalo orbitale con il pulsante della navicella. */
+function orbitDetails({ orbit }, context)
 {
-	if(orbit.satellites.length === 0)
-	{
-		return [element("div", "", getText("reportNoSatellites"))];
-	}
-	return orbit.satellites.map((satellite) =>
-		element("div", satellite.expiring ? "report-notice danger" : "", getText("reportSatellite", { item: getText(satellite.item), turns: satellite.turnsLeft })));
+	const { getText } = context;
+	const satellites = orbit.satellites.length === 0
+		? [element("div", "", getText("reportNoSatellites"))]
+		: orbit.satellites.map((satellite) =>
+			element("div", satellite.expiring ? "report-notice danger" : "", getText("reportSatellite", { item: getText(satellite.item), turns: satellite.turnsLeft })));
+	return [...satellites, ...(orbit.dock ? dockDetails(orbit.dock, context) : [])];
+}
+
+/** I posti dello Scalo orbitale con il componente che c'è, e Lancia la navicella: spento, col motivo, se non può partire. */
+function dockDetails(dock, { getText, send })
+{
+	const problem = dock.problem && getText(dock.problem.reason, {
+		missing: (dock.problem.data.missing ?? []).map((type) => getText(type)).join(", ")
+	});
+	return [
+		element("div", "report-subtitle", getText("reportDockTitle")),
+		...dock.slots.map((slot) => element("div", "", getText("reportDockSlot", { slot: getText(slot.type), item: slot.item ? getText(slot.item) : getText("reportDockEmpty") }))),
+		Object.assign(button("start-button", getText("launchShip"), () => send({ command: "launchShip", args: [] }), dock.problem !== null), { title: problem ?? "" }),
+		...(problem ? [element("div", "", problem)] : [])
+	];
 }
 
 /** Il testo di un motivo, con il materiale se c'è. */
