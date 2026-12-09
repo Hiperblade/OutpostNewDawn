@@ -6,6 +6,7 @@
 import { LEVELING, LAYERS } from "./site-generator.js";
 import { partsOf, deploymentsOf } from "./placement.js";
 import { revealTiles, discoverResources } from "./reveal.js";
+import { addDiscovery } from "../research/research.js";
 import { tileIndex } from "./tiles.js";
 import { addStock, removeStock } from "../colony/stock.js";
 
@@ -70,6 +71,7 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 	{
 		deliver(state.cargo);
 		addFact({ type: "cargoDelivered", building: building.id, materials: { ...state.cargo } });
+		discoverCargo(state, data, addFact);
 		state.cargo = {};
 	}
 	if(lifecycle?.revealsNearTiles)
@@ -77,6 +79,18 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 		revealAround(state, data, building, lifecycle.revealsNearTiles, addFact);
 	}
 	addFact({ type: "buildingCompleted", building: building.id, item: building.building });
+}
+
+/** Le voci del carico che sono anche scoperte (come le Capsule Criogeniche) diventano scoperte all'atterraggio. */
+function discoverCargo(state, data, addFact)
+{
+	for(const item of Object.keys(state.cargo).filter((each) => each in data.discoveries))
+	{
+		if(addDiscovery(state, item))
+		{
+			addFact({ type: "discovery", id: item });
+		}
+	}
 }
 
 /** Rivela le caselle intorno alla parte più bassa dell'edificio, nel suo strato, e registra le scoperte. */

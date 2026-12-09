@@ -30,6 +30,12 @@ test("uno studio che sblocca un edificio inesistente blocca il caricamento", asy
 	await assert.rejects(loadData(read), /physics.*teleporter/);
 });
 
+test("uno studio senza costo per punto blocca il caricamento", async () =>
+{
+	const read = readWith("studies", (studies) => { studies.physics.costPerPoint = {}; });
+	await assert.rejects(loadData(read), /physics\.costPerPoint/);
+});
+
 test("un edificio che consuma un materiale inesistente blocca il caricamento", async () =>
 {
 	const read = readWith("buildings", (buildings) => { buildings.smelter.operation.consumption.unobtainium = 1; });

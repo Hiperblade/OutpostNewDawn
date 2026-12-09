@@ -487,3 +487,88 @@ html, body, #app
 	height: 100%;
 	background: rgb(220, 50, 40);
 }
+
+/* Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): coda a sinistra, laboratori e informazioni a destra, albero in basso. */
+.studies-page
+{
+	position: absolute;
+	top: 34px;
+	left: 8px;
+	right: 8px;
+	bottom: 50px;
+	display: grid;
+	grid-template-columns: 280px 1fr;
+	grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.2fr);
+	grid-template-areas: "header header" "queue side" "tree tree";
+	gap: 8px;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.92);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+}
+
+.studies-page[hidden]
+{
+	display: none;
+}
+
+.studies-page > .report-header { grid-area: header; margin-bottom: 0; }
+.studies-queue { grid-area: queue; overflow-y: auto; }
+.studies-side { grid-area: side; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.studies-tree { grid-area: tree; overflow: auto; border-top: 1px solid rgb(70, 120, 40); }
+
+.studies-heading { font-weight: bold; margin-bottom: 4px; }
+.studies-empty { color: rgb(160, 160, 160); }
+
+.studies-queue-row
+{
+	padding: 4px;
+	margin-bottom: 4px;
+	border: 1px solid rgb(70, 120, 40);
+	cursor: grab;
+}
+
+.studies-queue-turns { font-size: 12px; color: rgb(190, 190, 190); }
+
+.studies-info { display: grid; gap: 2px; }
+.studies-illustration { max-width: 200px; max-height: 140px; }
+.studies-link,
+.studies-discovery,
+.studies-unlock
+{
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 2px 4px 2px 0;
+	padding: 1px 4px;
+	color: inherit;
+	font: inherit;
+	background: rgba(0, 0, 0, 0.6);
+	border: 1px solid rgb(70, 120, 40);
+}
+
+.studies-link { cursor: pointer; border-color: rgb(119, 207, 60); }
+.studies-unlock img { height: 24px; }
+
+.studies-tree-canvas { position: relative; }
+.studies-links { position: absolute; left: 0; top: 0; }
+.studies-links line { stroke: rgb(119, 207, 60); stroke-width: 1.5; }
+
+.studies-node
+{
+	position: absolute;
+	box-sizing: border-box;
+	width: 150px;
+	height: 74px;
+	padding: 4px;
+	overflow: hidden;
+	background: rgb(20, 30, 15);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+	user-select: none;
+}
+
+.studies-node.completed { background: rgb(40, 70, 25); }
+.studies-node.queued { border: 2px solid rgb(240, 200, 60); }
+.studies-node-name { font-size: 13px; font-weight: bold; }
+.studies-node-unlocks img { height: 26px; margin-right: 2px; }

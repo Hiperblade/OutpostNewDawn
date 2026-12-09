@@ -25,12 +25,16 @@ import { isHappy } from "../population/happiness.js";
 import { foodBalance } from "../population/subsistence.js";
 import { livingConditions } from "../population/conditions.js";
 import { preparations, colonySwitchOf, checkArrivalSwitch, setArrivalSwitch } from "../population/arrivals.js";
+import { initialStudies, studiesProgress, checkEnqueue, enqueue, checkDequeue, dequeue, checkReorder, reorder } from "../research/research.js";
+import { labsSummary } from "../research/labs.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
 /** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
 export { LAYERS, LEVELING, morphology } from "../map/site-generator.js";
 export { OK } from "../map/placement.js";
+/** Il nome della coda di ricerca, per reorder. */
+export { RESEARCH_QUEUE } from "../research/research.js";
 /** Le precedenze, dalla più alta, e i motivi di chi vorrebbe lavorare ma non ha ciò che serve. */
 export { PRECEDENCES, SHORTAGES } from "../production/work.js";
 
@@ -63,8 +67,8 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 			explored: []
 		},
 		orbit: { satellites: satellitesInCargo(cargo, data) },
-		// Per ora la ricerca è solo questo: gli studi di base completati a inizio partita.
-		studies: { completed: Object.keys(data.studies).filter((study) => data.studies[study].startState === "completed") },
+		// Gli studi completati (quelli di base a inizio partita), la coda di ricerca e i punti fatti (docs/core/research.md).
+		studies: initialStudies(data),
 		// Le scoperte, in ordine di arrivo (docs/core/research.md).
 		discoveries: [],
 		buildings: [],
@@ -160,6 +164,24 @@ class Game
 			return this.#command(checkArrivalSwitch(target), (state) => setArrivalSwitch(state, target, on));
 		}
 		return this.#command(checkSwitch(this.#state, target), (state) => setSwitch(state, target, on));
+	}
+
+	/** Mette uno studio disponibile in fondo alla coda di ricerca. "ok" oppure { reason, data }. */
+	enqueue(study)
+	{
+		return this.#command(checkEnqueue(this.#state, this.#data, study), (state) => enqueue(state, study));
+	}
+
+	/** Toglie uno studio dalla coda di ricerca; i punti fatti restano. "ok" oppure { reason, data }. */
+	dequeue(study)
+	{
+		return this.#command(checkDequeue(this.#state, study), (state) => dequeue(state, study));
+	}
+
+	/** Riordina una coda ("research"): `order` ha gli stessi studi in un altro ordine. "ok" oppure { reason, data }. */
+	reorder(queue, order)
+	{
+		return this.#command(checkReorder(this.#state, queue, order), (state) => reorder(state, order));
 	}
 
 	/** "ok" oppure { reason, data }: lo stesso controllo di place. */
@@ -402,6 +424,30 @@ class Game
 			preparing: preparations(state, this.#data),
 			switches: { ...state.population.switches }
 		};
+	}
+
+	/**
+	 * Gli studi, nell'ordine dei dati: { id, status, progress, points, costPerPoint, advance, turnsLeft }. `status` è
+	 * completed, queued, available, locked o removed; `advance` i punti del turno previsto, `turnsLeft` i turni
+	 * stimati a quel ritmo, null se nel turno previsto lo studio non avanza.
+	 */
+	getStudies()
+	{
+		return studiesProgress(this.#state, this.#data, this.#forecastTurn().report);
+	}
+
+	/** Gli studi della coda di ricerca, in ordine, come getStudies. */
+	getResearchQueue()
+	{
+		const studies = this.getStudies();
+		return this.#state.studies.queue.map((id) => studies.find((study) => study.id === id));
+	}
+
+	/** I laboratori del turno previsto per unità di ricerca: { unit, produced, used, active, stopped, idle }. */
+	getLabs()
+	{
+		const { state, report } = this.#forecastTurn();
+		return labsSummary(state, this.#data, report);
 	}
 
 	/**

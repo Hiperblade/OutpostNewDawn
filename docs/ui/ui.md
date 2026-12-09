@@ -66,9 +66,9 @@ La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il si
 - **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Sotto ogni studio, le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
 - Nel gioco si vedono solo gli studi completati, in coda e disponibili. Completato uno studio, compaiono i successivi diventati disponibili, collegati a lui. Uno studio bloccato (requisiti mancanti) non si vede; uno rimosso non si vede mai.
 - **A sinistra: la coda**, che si riordina trascinando le righe. Ogni riga mostra la barra di avanzamento e i turni stimati dalla previsione.
-- **A destra: le informazioni dello studio selezionato**: illustrazione, testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. Requisiti e sblocchi si cliccano per passare a loro.
+- **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. I requisiti si cliccano per passare a loro; gli edifici sbloccati sono miniature col nome.
 - **Sopra le informazioni: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca: unità prodotte e usate nel turno, e laboratori attivi, fermi o a riposo.
-- L'albero sta in `ui/shared/`, perché lo usa anche l'editor (vedi sotto).
+- L'albero sta in `ui/shared/` (`studyTree(studies, visible)`: colonne per profondità, poi colonne e righe vuote compattate), perché lo usa anche l'editor (vedi sotto). Il pannello è `ui/reports/studies-page.js`, la sua vista `studies` di `buildGameView`.
 
 ### Pannello della produzione
 
@@ -191,7 +191,7 @@ Disposizione di OutpostTLH:
 
 ### Tastiera
 
-Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F2 la pagina Report; 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude il Report; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
+Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F1 il pannello degli studi, F2 la pagina Report (mai aperti insieme); 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude il Report o il pannello degli studi; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
 
 ## Editor e albero degli studi
 
@@ -216,7 +216,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, reportOpen, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, reportOpen, studiesOpen, study, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
 | `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
 | `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |

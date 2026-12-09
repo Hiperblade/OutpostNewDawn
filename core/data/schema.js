@@ -32,7 +32,7 @@ export const SCHEMAS = {
 		}
 	},
 	studies: {
-		points: ANY, costPerPoint: AMOUNTS, startState: ANY,
+		image: ANY, points: ANY, costPerPoint: AMOUNTS, startState: ANY,
 		requires: { studies: ANY, discoveries: ANY },
 		unlocks: { buildings: ANY, recipes: ANY }
 	},
@@ -45,7 +45,7 @@ export const SCHEMAS = {
 /** I campi che il controllo dei riferimenti dà per scontati: senza, il dato non si può leggere. */
 export const REQUIRED = {
 	buildings: ["placement", "placement.layer", "placement.parts"],
-	studies: ["points", "requires.studies", "requires.discoveries", "unlocks.buildings", "unlocks.recipes"],
+	studies: ["points", "costPerPoint", "requires.studies", "requires.discoveries", "unlocks.buildings", "unlocks.recipes"],
 	recipes: ["points", "result"],
 	sites: ["id", "seed"]
 };

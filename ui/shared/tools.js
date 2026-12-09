@@ -21,6 +21,9 @@ export const BUILDINGS_BUTTON = { key: "e", icon: "button_building.gif", text: "
 /** Il pulsante Report, a destra della barra: apre e chiude la pagina Report. */
 export const REPORT_BUTTON = { key: "F2", icon: "button_report.gif", text: "toolReport" };
 
+/** Il pulsante Studi, a destra della barra: apre e chiude il pannello degli studi. */
+export const STUDIES_BUTTON = { key: "F1", icon: "button_research.gif", text: "toolStudies" };
+
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);
 

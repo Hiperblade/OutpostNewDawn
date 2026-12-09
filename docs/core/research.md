@@ -16,6 +16,7 @@ I valori numerici degli esempi sono indicativi.
 ```json
 {
   "chemistry": {
+    "image": "Chemistry.png",
     "points": 56,
     "costPerPoint": { "researchAuto": 1 },
     "requires": { "studies": ["metallurgy", "mineralogy"], "discoveries": [] },
@@ -25,6 +26,8 @@ I valori numerici degli esempi sono indicativi.
 ```
 
 - I punti sono ricalcolati da OutpostTLH, dove c'era l'unità di ricerca generica: punti = turni che lo studio durava con un laboratorio base di ogni tipo richiesto × punti al turno che quel laboratorio dà con il costo per punto. Il costo per punto è quello delle vecchie strutture di ricerca. Fa eccezione Controllo sociale, portato a 20 turni (prima un solo HotLab non bastava). Le durate si aggiusteranno giocando.
+- `costPerPoint` è obbligatorio e non vuoto: uno studio senza costo si completerebbe gratis.
+- `image`, facoltativo, è l'illustrazione dello studio in `images/illustrations/`, presa da OutpostTLH; gli studi che lì non l'avevano (quelli di base, Contenimento della biomassa aliena, Terraformazione avanzata) non ne hanno.
 - `data/discoveries.json` elenca gli id delle scoperte; i testi stanno in `data/texts/it/`.
 
 ## `data/recipes.json`
@@ -59,7 +62,7 @@ Ogni edificio e ogni ricetta li sblocca uno studio, anche quelli disponibili dal
 
 Satelliti e componenti della navicella (edifici della mappa orbitale) li sblocca lo stesso studio della loro ricetta.
 
-Finché non c'è la coda di ricerca, `createGame` scrive in `state.studies.completed` gli studi con `startState: "completed"`, e il piazzamento accetta gli edifici che sbloccano.
+`createGame` scrive in `state.studies.completed` gli studi con `startState: "completed"`, e il piazzamento accetta gli edifici che sbloccano. Le voci del carico che hanno l'id di una scoperta (Capsule Criogeniche, Unità genetiche) diventano scoperte all'atterraggio, quando il carico arriva (fatto `discovery`).
 
 ## Unità di ricerca
 
@@ -77,6 +80,16 @@ Ogni laboratorio produce unità di ricerca del suo tipo (superficie, sottosuolo,
 ## Stato iniziale nella missione
 
 Per ogni studio la missione può scegliere lo stato iniziale: completato, disponibile (il valore normale se lo studio non ha `startState`) o rimosso. Uno studio rimosso non si può studiare e rende irraggiungibili quelli che lo richiedono. La missione può anche rimuovere singoli edifici e ricette, qualunque sia lo stato del loro studio.
+
+## Coda di ricerca
+
+Lo stato è `state.studies` = `{ completed, queue, progress }`: gli studi completati, la coda in ordine e i punti fatti di ogni studio cominciato. I punti restano anche se lo studio esce dalla coda: rimesso in coda, riparte da lì.
+
+- Si mette in coda (in fondo) solo uno studio disponibile: requisiti completati e scoperte fatte, non completato né rimosso.
+- La coda si riordina con un nuovo ordine degli stessi studi.
+- Un laboratorio sta a riposo se nessuno studio in coda chiede, nel costo per punto, un'unità che produce.
+- Per ora la coda non ha precedenza: avanza alla fine del passaggio del lavoro, dopo tutti gli edifici, con le unità prodotte nel turno. La precedenza delle code arriva con la coda di produzione.
+- Uno studio finito diventa completato, esce dalla coda (fatto `studyCompleted`) e i suoi sblocchi valgono dal turno dopo; le unità avanzate passano agli studi successivi nello stesso turno.
 
 ## Avanzamento
 
@@ -96,8 +109,14 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `studyStatus(state, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti |
+| `initialStudies(data)` | `{ completed, queue, progress }` | gli studi di inizio partita |
+| `studyStatus(state, data, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti; uno studio in coda è `available` |
+| `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue`, `checkReorder` / `reorder` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`, `unknownQueue`, `invalidOrder` |
+| `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |
+| `researchDemand(state, data)` | insieme di unità | le unità chieste dagli studi in coda: chi le produce non sta a riposo |
+| `advanceResearch(state, data, addFact)` | `{ advanced, used }` | l'avanzamento del turno: i punti di ogni studio in coda e le unità usate; il resoconto lo ha in `research` |
+| `labsSummary(state, data, report)` | `[{ unit, produced, used, active, stopped, idle }]` | in `labs.js`: il riepilogo dei laboratori per unità di ricerca |
 | `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
 | `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 
-L'avanzamento della coda sta in `workStep` ([production.md](production.md)).
+L'avanzamento della coda sta in `workStep` ([production.md](production.md)), dopo gli edifici.

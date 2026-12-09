@@ -3,7 +3,7 @@
  * stanno con gli strumenti (ui/shared/tools.js), quelli degli strati con gli strati (ui/shared/layers.js).
  */
 
-import { TOOLS, BUILDINGS_BUTTON, REPORT_BUTTON } from "../shared/tools.js";
+import { TOOLS, BUILDINGS_BUTTON, REPORT_BUTTON, STUDIES_BUTTON } from "../shared/tools.js";
 import { LAYERS, LAYER_KEYS, STEP_BUTTONS, stepLayer } from "../shared/layers.js";
 
 export const KEYS = {
@@ -37,6 +37,9 @@ export const isPickerKey = (key) => key.toLowerCase() === BUILDINGS_BUTTON.key;
 
 /** Se il tasto apre o chiude la pagina Report. */
 export const isReportKey = (key) => key === REPORT_BUTTON.key;
+
+/** Se il tasto apre o chiude il pannello degli studi. */
+export const isStudiesKey = (key) => key === STUDIES_BUTTON.key;
 
 /**
  * Lo strato scelto con un tasto, o undefined se il tasto non c'entra o non si può andare oltre.

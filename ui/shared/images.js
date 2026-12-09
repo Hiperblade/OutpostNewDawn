@@ -2,12 +2,12 @@
  * Le immagini da caricare (docs/ui/ui.md, "Immagini").
  *
  * L'elenco si ricava dai dati: parti e cantieri degli edifici, risorse e i loro aspetti, pianeti, foto dei siti,
- * terreno di ogni tipo di pianeta.
+ * terreno di ogni tipo di pianeta, illustrazioni degli studi.
  * Più un piccolo elenco fisso per l'interfaccia. Non c'è un elenco scritto a mano.
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, STUDIES_BUTTON, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -40,6 +40,9 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
+/** L'illustrazione di uno studio, dal nome scritto nei dati degli studi; null se non ne ha. */
+export const studyImage = (image) => (image ? `images/illustrations/${image}` : null);
+
 /** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
 export const resourceImage = (image) => `images/resources/${image}`;
 
@@ -59,6 +62,7 @@ const INTERFACE_IMAGES = [
 	...Object.values(TOOLS).map((tool) => tool.icon),
 	BUILDINGS_BUTTON.icon,
 	REPORT_BUTTON.icon,
+	STUDIES_BUTTON.icon,
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 
@@ -96,6 +100,10 @@ export function imageList(data)
 	for(const site of Object.values(data.sites))
 	{
 		add("planets/sites", site.photo);
+	}
+	for(const study of Object.values(data.studies ?? {}))
+	{
+		add("illustrations", study.image);
 	}
 	return [...paths];
 }

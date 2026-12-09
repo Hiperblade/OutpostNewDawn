@@ -5,7 +5,7 @@
  * un robot mostra quanti ne sono liberi. A destra il pulsante Report.
  */
 
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, interfaceImage } from "../shared/tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, STUDIES_BUTTON, interfaceImage } from "../shared/tools.js";
 
 /** Un pulsante della barra, con la sua icona sopra il fondo. */
 function toolButton(getText, { icon, text })
@@ -20,7 +20,7 @@ function toolButton(getText, { icon, text })
 /**
  * @param {HTMLElement} element
  * @param {{ getText: Function, selectTool: (tool: string | null) => void, togglePicker: () => void,
- *   toggleReport: () => void }} context
+ *   toggleReport: () => void, toggleStudies: () => void }} context
  */
 export function mount(element, context)
 {
@@ -42,9 +42,11 @@ export function mount(element, context)
 	bar.append(buildings);
 	const right = document.createElement("div");
 	right.className = "toolbar toolbar-right";
+	const studies = toolButton(context.getText, STUDIES_BUTTON);
+	studies.addEventListener("click", () => context.toggleStudies());
 	const report = toolButton(context.getText, REPORT_BUTTON);
 	report.addEventListener("click", () => context.toggleReport());
-	right.append(report);
+	right.append(studies, report);
 	element.append(bar, right);
 	return {
 		update(view)
@@ -62,6 +64,7 @@ export function mount(element, context)
 			buildings.disabled = view.buildables.length === 0;
 			buildings.classList.toggle("pressed", view.pickerOpen || Boolean(view.building));
 			report.classList.toggle("pressed", Boolean(view.report));
+			studies.classList.toggle("pressed", Boolean(view.studies));
 		},
 		unmount()
 		{

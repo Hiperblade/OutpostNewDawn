@@ -24,12 +24,13 @@ import { addStock, removeStock, missingMaterials } from "../colony/stock.js";
 import { networkOf } from "../map/network.js";
 import { isBeingDemolished } from "../buildings/demolition.js";
 import { isSuspended } from "../population/arrivals.js";
+import { researchDemand, advanceResearch, RESEARCH_CATEGORY } from "../research/research.js";
 
 /** Le precedenze, dalla più alta. */
 export const PRECEDENCES = ["high", "normal", "low"];
 
 /** Le categorie dei materiali prodotti solo per le code: chi produce solo questi può stare a riposo. */
-const QUEUE_CATEGORIES = ["research", "production"];
+const QUEUE_CATEGORIES = [RESEARCH_CATEGORY, "production"];
 
 /** I motivi di chi vorrebbe lavorare ma non ha ciò che serve; gli altri (spento, a riposo, scollegato) non chiedono niente. */
 export const SHORTAGES = ["missingStaff", "missingMaterial", "missingLabor"];
@@ -67,7 +68,7 @@ function isIdle(data, building, needs, consumed)
 /**
  * Chi lavora in questo turno e chi no: { workers, results }, con i risultati già decisi di chi non lavora.
  * `workers` sono le coppie { building, needs }. Un laboratorio o un'industria è a riposo se nessuno dei richiedenti
- * che lavorano usa ciò che produce: chi va a riposo smette di chiedere, quindi si ripete finché niente cambia.
+ * che lavorano, né gli studi in coda, usa ciò che produce: chi va a riposo smette di chiedere, quindi si ripete finché niente cambia.
  */
 function sortOutWorkers(state, data)
 {
@@ -100,7 +101,7 @@ function sortOutWorkers(state, data)
 	let changed = true;
 	while(changed)
 	{
-		const consumed = new Set(workers.flatMap(({ needs }) => Object.keys(needs.consumption)));
+		const consumed = new Set([...workers.flatMap(({ needs }) => Object.keys(needs.consumption)), ...researchDemand(state, data)]);
 		const idle = workers.filter(({ building, needs }) => isIdle(data, building, needs, consumed));
 		idle.forEach(({ building }) =>
 		{
@@ -292,6 +293,8 @@ export function workStep(state, context)
 		}
 	}
 	report.work = results;
+	// La coda di ricerca usa le unità prodotte dai laboratori nel turno.
+	report.research = advanceResearch(state, data, turn.addFact);
 	Object.assign(report.labor, { staff: given, available, used: available - labor });
 }
 

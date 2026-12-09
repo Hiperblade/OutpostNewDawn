@@ -5,6 +5,8 @@
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
+import { element, bar } from "../shared/dom.js";
+
 /**
  * Le sezioni, in ordine fisso: id, testi, chi ne disegna riepilogo e dettagli, e se hanno un problema (bordo rosso).
  * Le funzioni sono dichiarate più sotto.
@@ -48,20 +50,6 @@ const SECTIONS = [
 	}
 ];
 
-function element(tag, className, text)
-{
-	const node = document.createElement(tag);
-	if(className)
-	{
-		node.className = className;
-	}
-	if(text !== undefined)
-	{
-		node.textContent = text;
-	}
-	return node;
-}
-
 /** Un edificio citato: un clic lo mostra sulla mappa. */
 function buildingLink(context, id, text)
 {
@@ -88,16 +76,6 @@ function balanceBar(production, demand)
 	difference.style.width = `${(Math.abs(production - demand) / top) * 100}%`;
 	bar.append(covered, difference);
 	return bar;
-}
-
-/** Una barra con la parte `share` (da 0 a 1) riempita nel colore `fillClass`. */
-function bar(share, fillClass)
-{
-	const outer = element("div", "fill-bar");
-	const fill = element("div", fillClass);
-	fill.style.width = `${Math.min(1, share) * 100}%`;
-	outer.append(fill);
-	return outer;
 }
 
 /** La barra di riempimento: l'occupato sulla capacità; piena o oltre è rossa. */

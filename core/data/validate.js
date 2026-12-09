@@ -88,6 +88,11 @@ export function validateData(data)
 	{
 		const where = `studies.${id}`;
 		checkMaterials(`${where}.costPerPoint`, study.costPerPoint);
+		if(Object.keys(study.costPerPoint).length === 0)
+		{
+			// Uno studio senza costo si completerebbe gratis in un turno.
+			report(`${where}.costPerPoint`, "vuoto: uno studio costa almeno un'unità di ricerca per punto");
+		}
 		checkIds(where, study.requires.studies, data.studies, "richiede lo studio");
 		checkIds(where, study.requires.discoveries, data.discoveries, "richiede la scoperta");
 		checkIds(where, study.unlocks.buildings, data.buildings, "sblocca l'edificio");

@@ -5,7 +5,8 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, stepLayer } from "../shared/layers.js";
-import { buildingImage, robotImage, resourceImage, terrainImage } from "../shared/images.js";
+import { buildingImage, robotImage, resourceImage, terrainImage, studyImage } from "../shared/images.js";
+import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 
 /**
@@ -117,7 +118,7 @@ function buildablesOf(game, data, layer)
 	return game.getBuildableItems(layer).map(({ item, problem }) => ({
 		item,
 		category: data.buildings[item].category,
-		image: buildingImage(data.buildings[item].placement.parts[0].image),
+		image: thumbnailOf(data, item),
 		problem
 	}));
 }
@@ -341,6 +342,56 @@ function demolishOf(game, building, tile, layer)
 	return { x: tile.x, y: tile.y, layer, problem: result === OK ? null : result };
 }
 
+/** La miniatura di un edificio: l'immagine della sua prima parte. */
+const thumbnailOf = (data, item) => buildingImage(data.buildings[item].placement.parts[0].image);
+
+/** Le miniature degli edifici che uno studio sblocca. */
+const unlockedBuildings = (data, study) => data.studies[study].unlocks.buildings.map((item) => ({ item, image: thumbnailOf(data, item) }));
+
+/** Gli stati degli studi che si vedono nell'albero: i bloccati e i rimossi no. */
+const SHOWN_STUDIES = ["completed", "queued", "available"];
+
+/**
+ * Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): l'albero con i soli studi completati, in coda e
+ * disponibili, la coda con l'avanzamento e i turni stimati, le informazioni dello studio scelto e il riepilogo dei
+ * laboratori.
+ */
+function studiesOf(game, data, selected)
+{
+	const studies = game.getStudies();
+	const shown = studies.filter((study) => SHOWN_STUDIES.includes(study.status));
+	const layout = studyTree(data.studies, shown.map((study) => study.id));
+	const chosen = studies.find((study) => study.id === selected);
+	return {
+		tree: {
+			...layout,
+			nodes: layout.nodes.map((node) => ({
+				...node,
+				status: studies.find((study) => study.id === node.id).status,
+				image: studyImage(data.studies[node.id].image),
+				unlocks: unlockedBuildings(data, node.id)
+			}))
+		},
+		queue: game.getResearchQueue().map(({ id, progress, points, turnsLeft }) => ({
+			id, progress, points, percent: percentOf(progress / points), turnsLeft
+		})),
+		info: chosen
+			? {
+				id: chosen.id,
+				image: studyImage(data.studies[chosen.id].image),
+				status: chosen.status,
+				points: chosen.points,
+				progress: chosen.progress,
+				turnsLeft: chosen.turnsLeft,
+				costPerPoint: chosen.costPerPoint,
+				requires: data.studies[chosen.id].requires,
+				unlocks: { buildings: unlockedBuildings(data, chosen.id), recipes: data.studies[chosen.id].unlocks.recipes }
+			}
+			: null,
+		labs: game.getLabs()
+	};
+}
+
 /**
  * @param {object} game la Partita
  * @param {object} data i dati caricati
@@ -401,6 +452,7 @@ export function buildGameView(game, data, pointer = {})
 		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		report: pointer.reportOpen ? reportOf(game) : null,
+		studies: pointer.studiesOpen ? studiesOf(game, data, pointer.study) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

@@ -6,7 +6,7 @@ import { imageList, terrainImage, buildingImage } from "../../../ui/shared/image
 import { loadData } from "../../../core/data/load.js";
 import { readData, ROOT } from "../../helpers/files.js";
 
-test("l'elenco delle immagini si ricava da edifici, risorse e pianeti", () =>
+test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi", () =>
 {
 	const data = {
 		buildings: {
@@ -18,13 +18,15 @@ test("l'elenco delle immagini si ricava da edifici, risorse e pianeti", () =>
 		},
 		resources: { metal: { image: "metal.gif" }, pointOfInterest: { aspects: { meteorite: "crater.gif" } } },
 		planets: { planets: [{ id: "ignis", type: "volcanic", image: "planet_volcanic.png" }] },
-		sites: { "ignis-caldera": { photo: "site_volcanic_1.png" } }
+		sites: { "ignis-caldera": { photo: "site_volcanic_1.png" } },
+		studies: { physics: { image: "Physics.png" }, civilEngineering: {} }
 	};
 	assert.deepEqual(imageList(data).filter((path) => !path.includes("/terrains/") && !path.includes("/interface/")).sort(), [
 		"images/buildings/park.gif",
 		"images/buildings/pipe.gif",
 		"images/buildings/pipe_ns.gif",
 		"images/buildings/site.gif",
+		"images/illustrations/Physics.png",
 		"images/planets/planet_volcanic.png",
 		"images/planets/sites/site_volcanic_1.png",
 		"images/resources/crater.gif",
