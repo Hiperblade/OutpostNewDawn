@@ -29,6 +29,8 @@ import { initialStudies, studiesProgress, checkEnqueue, enqueue, checkDequeue, d
 import { initialProduction, checkSetQuantity, setQuantity, productionList, PRODUCTION_CATEGORY } from "../production/production.js";
 import { checkReorder, reorder } from "../production/queues.js";
 import { facilitiesSummary } from "../production/facilities.js";
+import { validateMission } from "../mission/mission.js";
+import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory } from "../mission/outcome.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -49,6 +51,11 @@ export { PRECEDENCES, SHORTAGES } from "../production/work.js";
  */
 export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 {
+	const errors = validateMission(mission, data);
+	if(errors.length > 0)
+	{
+		throw new Error(`missione ${mission.id} non valida: ${errors.join("; ")}`);
+	}
 	const site = generateSite(data.sites[mission.site], data);
 	const state = {
 		mission: mission.id,
@@ -80,11 +87,13 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 		population: { cohorts: [], happiness: 0, wellness: 1, subsistence: 1, switches: { awakened: false, clone: false, born: true } },
 		stock: {},
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
-		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit"))
+		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit")),
+		// Tappa, obiettivi raggiunti e risultato della partita (docs/core/mission.md).
+		outcome: initialOutcome()
 	};
 	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
 	state.production = initialProduction(state, data);
-	return new Game(state, { mission, data });
+	return new Game(state, { mission, cargo, data });
 }
 
 /** I satelliti del carico, in orbita dal turno 0 (docs/core/orbit.md). */
@@ -99,20 +108,27 @@ class Game
 {
 	#state;
 	#mission;
+	#cargo;
 	#data;
 	#lastReport = null;
 	#forecast = null;
 
-	constructor(state, { mission, data })
+	constructor(state, { mission, cargo, data })
 	{
 		this.#state = deepFreeze(state);
 		this.#mission = mission;
+		this.#cargo = cargo;
 		this.#data = data;
 	}
 
-	/** Gioca il turno. @returns il resoconto del turno */
+	/** Gioca il turno. @returns il resoconto del turno, oppure il motivo `gameOver` a partita finita */
 	advanceTurn()
 	{
+		const playing = checkPlaying(this.#state);
+		if(playing !== OK)
+		{
+			return playing;
+		}
 		const next = structuredClone(this.#state);
 		const random = randomOf(next);
 		const report = runTurn(next, this.#context(random));
@@ -121,6 +137,36 @@ class Game
 		this.#lastReport = deepFreeze(report);
 		this.#forecast = null;
 		return this.#lastReport;
+	}
+
+	/** Dopo la vittoria, la colonia prosegue senza obiettivi né limite di turni. "ok" oppure il motivo `notWon`. */
+	continueAfterVictory()
+	{
+		const check = checkContinue(this.#state);
+		if(check === OK)
+		{
+			this.#change(continueAfterVictory);
+		}
+		return check;
+	}
+
+	/** Una partita nuova con la stessa missione, lo stesso carico e lo stesso sito, e il seme di partita `seed`. */
+	restart(seed)
+	{
+		return createGame({ mission: this.#mission, cargo: this.#cargo, data: this.#data, seed });
+	}
+
+	/**
+	 * Gli obiettivi (docs/core/mission.md): { stage, objectives, progress, turnsLeft, result, continued, over }. `stage` è la tappa in
+	 * corso { index, count, title, text } o null; `objectives` quelli della tappa e quelli sempre attivi (il limite di
+	 * turni sta in `turnsLeft`), ciascuno { key, stage, measure, params, compare, value, forTurns, outcome, showSteps,
+	 * current, streak, reached, steps }: `current` misurato sullo stato con il resoconto dell'ultimo turno, `steps` i
+	 * requisiti se `showSteps`, altrimenti null; `progress` { done, total } i requisiti fatti; `result` null oppure
+	 * { outcome, reason }; `over` se la partita è finita.
+	 */
+	getObjectives()
+	{
+		return objectivesStatus(this.#mission, this.#state, this.#data, this.#lastReport ?? {});
 	}
 
 	getState()
@@ -530,9 +576,11 @@ class Game
 		};
 	}
 
-	/** Esegue un comando se il controllo è "ok"; restituisce l'esito del controllo. */
-	#command(result, apply)
+	/** Esegue un comando se la partita non è finita e il controllo è "ok"; restituisce l'esito del controllo. */
+	#command(check, apply)
 	{
+		const playing = checkPlaying(this.#state);
+		const result = playing === OK ? check : playing;
 		if(result === OK)
 		{
 			this.#change(apply);

@@ -9,7 +9,7 @@ import { LAYERS, LEVELING, morphology } from "./site-generator.js";
 import { isRevealed } from "./reveal.js";
 import { tileIndex, tileKey } from "./tiles.js";
 import { missingMaterials } from "../colony/stock.js";
-import { isUnlocked } from "../research/research.js";
+import { isAvailable } from "../research/research.js";
 
 export const OK = "ok";
 
@@ -149,7 +149,7 @@ function itemProblem(state, data, item, layer, robot)
 		return { reason: "unknownItem", data: { item } };
 	}
 	// Mai ciò che si dispiega; il resto se è sempre disponibile o lo sblocca uno studio completato.
-	if(building.deployedOnly || !(building.alwaysAvailable || isUnlocked(state, data, "building", item)))
+	if(building.deployedOnly || !isAvailable(state, data, "building", item))
 	{
 		return { reason: "notAvailable", data: { item } };
 	}
@@ -224,7 +224,7 @@ export function buildableItems(state, data, layer)
 {
 	return Object.entries(data.buildings)
 		.filter(([item, building]) => building.placement.layer === layer && building.placement.map !== "orbit"
-			&& !building.deployedOnly && !building.placement.robot && (building.alwaysAvailable || isUnlocked(state, data, "building", item)))
+			&& !building.deployedOnly && !building.placement.robot && isAvailable(state, data, "building", item))
 		.sort(([, a], [, b]) => a.priority - b.priority)
 		.map(([item]) => ({ item, problem: itemProblem(state, data, item, layer) }));
 }

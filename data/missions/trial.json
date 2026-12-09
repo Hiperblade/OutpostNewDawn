@@ -4,5 +4,30 @@
 	"site": "arida-canyon",
 	"cargo": {
 		"miningSatellite": 1
-	}
+	},
+	"turnLimit": 60,
+	"stages": [
+		{
+			"title": "Energia",
+			"text": "La colonia ha bisogno di energia prima di tutto. Costruisci un Impianto a Microonde: riceve l'energia dal satellite in orbita.",
+			"objectives": [
+				{ "measure": "buildings", "params": { "building": "microwavePlant", "state": "active" }, "value": 1, "showSteps": true }
+			]
+		},
+		{
+			"title": "Una casa",
+			"text": "Prima di svegliare i coloni servono alloggi e cibo: costruisci un Residenziale e un Agridome e falli lavorare.",
+			"objectives": [
+				{ "measure": "buildings", "params": { "building": "residential", "state": "active" }, "value": 1 },
+				{ "measure": "buildings", "params": { "building": "agridome", "state": "active" }, "value": 1 }
+			]
+		},
+		{
+			"title": "I primi coloni",
+			"text": "Sveglia i coloni dalle capsule criogeniche e fai in modo che la colonia li mantenga: almeno 10 persone per 3 turni di fila.",
+			"objectives": [
+				{ "measure": "population", "params": { "who": "all" }, "value": 10, "forTurns": 3 }
+			]
+		}
+	]
 }

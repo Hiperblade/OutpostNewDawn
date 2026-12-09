@@ -181,12 +181,17 @@ Disposizione di OutpostTLH:
 - Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, Qualità dell'aria, benessere, felicità.
 - Soglie: il cibo è rosso se le scorte durano meno di `rules.warnings.foodTurns` turni; sussistenza e Qualità dell'aria sono rosse sotto il pieno. L'andamento confronta il turno previsto con adesso.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
-- Il riquadro degli obiettivi apre la sezione Obiettivi.
+
+### Riquadro degli obiettivi
+
+- `ui/game/objectives-box.js`, vista `objectives`: la tappa, gli obiettivi con i requisiti e i turni rimasti; non c'è se la missione non ha niente da mostrare o la colonia prosegue dopo la vittoria. Finché non c'è la minimappa sta sotto i pulsanti degli strati.
+- Un clic apre il Report sulla sezione Obiettivi, già espansa (`reportSection` del puntatore).
+- Le frasi di obiettivi, requisiti, tappa e turni rimasti sono in `ui/reports/objective-text.js`, un testo per misura; riquadro e Report le condividono. Quali requisiti sono fatti lo dice la Partita (`progress`), non la vista.
 - Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Benessere rosso sotto il pieno, felicità gialla sotto `happyThreshold` (è un bonus). Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; l'energia arriva con il suo ticket. Il clic che apre il Report non c'è ancora.
 
 ### Fatti del turno
 
-- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa.
+- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa (`ui/game/outcome-window.js`, vista `window`). Quella della tappa, con titolo e testo, si apre una volta per tappa finché il giocatore non preme Avanti (`seenStage` del puntatore); quelle di vittoria e sconfitta restano finché non sceglie. Mentre è aperta la tastiera non comanda il gioco. Per ora "Menù" ricarica l'applicazione, finché non c'è il menù; "Prossima missione" arriva con le campagne.
 - **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli (inizio di un evento, cibo in esaurimento, satellite in scadenza).
 - **Sezione Notifiche del Report:** tutto il resto.
 - Quale fatto va dove lo decide una tabella in `ui/shared`, non le viste.
@@ -218,7 +223,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, page, study, recipe, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, page, reportSection, study, recipe, seenStage, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
 | `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
 | `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |

@@ -18,7 +18,9 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 Un modulo risponde alle domande sulla missione (è escluso?, turni rimasti, tappa in corso), così nessun altro modulo legge il file della missione campo per campo.
 
-- **Limite di turni N**: la partita può durare N turni; se alla fine del turno N non è vinta, è persa. Nel file resta la scorciatoia `turnLimit`, che il core traduce in una condizione di sconfitta sempre attiva (`turn`, almeno N+1). Turni rimasti = N − turni giocati.
+- **Limite di turni N**: la partita può durare N turni; se alla fine del turno N non è vinta, è persa. Nel file resta la scorciatoia `turnLimit`, che il core traduce in una condizione di sconfitta sempre attiva (`turn`, almeno N, con la chiave `turnLimit`): l'esito si valuta a turno chiuso, quando `turn` conta i turni giocati, e le vittorie prima delle sconfitte, così chi vince proprio al turno N vince. Turni rimasti = N − turni giocati.
+- **Sconfitte della colonia**, sempre attive, anche dopo la vittoria: nessun edificio Quartier generale in piedi dopo l'atterraggio (`headquarters`), nessuna persona dopo i primi arrivi (`extinction`). "Niente manodopera né modo di averne" arriverà con il suo ticket.
+- A partita finita i comandi rifiutano con il motivo `gameOver`; dopo la vittoria `continueAfterVictory` fa proseguire la colonia senza obiettivi né limite di turni.
 
 ## Obiettivi
 
@@ -31,7 +33,7 @@ Un obiettivo è **misura + confronto + durata + esito**:
 
 | Misura | Parametri |
 |---|---|
-| `buildings` | `building` (facoltativo), `state`: `built` / `active` / `stopped` |
+| `buildings` | `building` (facoltativo), `state`: `built` / `active` / `stopped` (attivi e fermi dal lavoro dell'ultimo turno giocato: fermo è chi non ha lavorato, anche a riposo, spento o scollegato) |
 | `study` | `study` |
 | `material` | `material` |
 | `population` | `who`: `all` / `colonists` / `born` / `clones` |
@@ -42,11 +44,13 @@ Un obiettivo è **misura + confronto + durata + esito**:
 | `terraformPoints` | |
 
 - `compare`: `atLeast` / `atMost`. `forTurns`: turni consecutivi, predefinito 1.
-- `outcome`: `none` (conta per completare la tappa), `victory`, `defeat` (immediati, non contano per la tappa).
+- `outcome`: `none` (conta per completare la tappa), `victory`, `defeat` (immediati, non contano per la tappa). Una tappa ha almeno un obiettivo `none`: senza, si chiuderebbe da sola.
 - Un obiettivo sta in una tappa (vale mentre la tappa è in corso) oppure fra gli obiettivi `always` della missione (vale per tutta la partita).
 - "Attivare il prossimo obiettivo" si fa con le tappe.
 - `showSteps`: mostra i requisiti ricavati dalla misura e dai dati (catena di studi, edifici che producono ciò che serve, produzioni, condizioni dei coloni contenti).
-- Ogni misura è un modulo in `core/mission/measures/` con i suoi valori predefiniti; l'editor li legge da lì.
+- Ogni misura è un modulo in `core/mission/measures/` con i suoi valori predefiniti; l'editor li legge da lì. Un obiettivo si riconosce dalla sua posizione: `"<tappa>.<indice>"`, `"always.<indice>"`, `"turnLimit"`.
+- I requisiti di `showSteps`: la catena degli studi che mancano per arrivare a ciò che la misura chiede (lo studio, lo studio che sblocca l'edificio, o la strada più corta fra chi produce il materiale), senza gli studi di base; le condizioni della misura (per i Coloni contenti sussistenza e felicità); la misura stessa e, con `forTurns`, i turni di fila. Produzioni, edifici che producono e parti della navicella arriveranno dopo.
+- Fatti: `objectiveReached` `{ objective }`, `stageCompleted` `{ stage }`, `victory` e `defeat` `{ reason }` (la chiave dell'obiettivo, `stages`, `turnLimit`, `headquarters`, `extinction`).
 
 ### Obiettivi finali
 
@@ -65,7 +69,7 @@ Le parti della navicella e le loro quantità stanno nei dati dello Spazioporto.
 
 ## Stato degli obiettivi
 
-- Si memorizzano solo la tappa in corso, gli obiettivi già raggiunti (restano raggiunti, Popolazione felice compresa) e i contatori che non si possono ricavare (turni consecutivi di ogni obiettivo con `forTurns`, navicelle lanciate, punti di terraformazione).
+- Si memorizzano solo la tappa in corso, gli obiettivi già raggiunti (restano raggiunti, Popolazione felice compresa) e i contatori che non si possono ricavare (turni consecutivi di ogni obiettivo con `forTurns`, navicelle lanciate, punti di terraformazione). In `state.outcome`: `{ stage, reached, streaks, terraformPoints, shipsLaunched, arrived, result, continued }`; `arrived` dice se sono già arrivate persone, `result` è null o `{ outcome, reason }`.
 - L'avanzamento (i requisiti) si calcola sempre dallo stato.
 
 ## Avanzamento della campagna
@@ -78,12 +82,18 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `freeGameMission(choices)` | una missione | |
-| `validateMission(mission, data)` | elenco di errori | lo usa anche l'editor |
-| `isExcluded(mission, kind, id)` | sì/no | edifici, ricette, studi rimossi |
-| `turnsLeft(mission, state)` | turni oppure nessun limite | il limite superato è già una condizione di sconfitta |
-| `currentStage(mission, state)` | la tappa in corso con i suoi obiettivi | |
-| `objectiveSteps(objective, state, data)` | i requisiti da mostrare | per `showSteps` |
-| `outcomeStep(state, context)` | | passo del turno: obiettivi, tappe, vittoria, sconfitta |
+| `freeGameMission(choices)` | una missione | arriva con la partita libera |
+| `validateMission(mission, data)` | elenco di errori | in `mission.js`; lo usa anche l'editor; `createGame` si ferma se ce ne sono |
+| `isExcluded(mission, kind, id)` | sì/no | edifici, ricette, studi rimossi; arriva con il suo ticket |
+| `turnsLeft(mission, state)` | turni oppure null | in `mission.js`; il limite superato è già una condizione di sconfitta |
+| `currentStage(mission, state)` | `{ index, count, title, text }` o null | in `mission.js` |
+| `activeObjectives(mission, state)` | gli obiettivi in gioco con chiave e valori predefiniti | in `mission.js`: tappa in corso, sempre attivi, limite di turni |
+| `objectiveSteps(objective, state, data, { current, streak, met })` | i requisiti da mostrare, o null | in `requirements.js`, per `showSteps` |
+| `outcomeStep(state, context)` | | in `outcome.js`: passo del turno dopo la chiusura, obiettivi, tappe, vittoria, sconfitta |
+| `checkPlaying` / `checkContinue` / `continueAfterVictory` | | in `outcome.js`: i motivi `gameOver` e `notWon` |
 
-Ogni misura in `core/mission/measures/` esporta `{ defaults, measure(state, params, data) }`; `measure` restituisce un numero.
+Ogni misura in `core/mission/measures/` esporta:
+- `defaults`: `{ params, value }`, i valori predefiniti (un parametro a `null` è obbligatorio, uno che manca facoltativo);
+- `kinds`: per parametro, la raccolta dei dati dove deve esserci l'id, `"share"` (da 0 a 1) o l'elenco dei valori ammessi; `validateMission` lo usa;
+- `measure(state, params, data, report)`: un numero; `report` è il resoconto dell'ultimo turno (per gli edifici attivi o fermi);
+- facoltativi, per i requisiti: `needs(params)` (`{ study }`, `{ building }` o `{ material }`) e `conditions(state, params)`.

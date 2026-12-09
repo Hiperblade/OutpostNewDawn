@@ -8,7 +8,9 @@
  * - `lineStart`: mentre si traccia una linea di condotti, la casella dove è cominciata;
  * - `pickerOpen`: se il selettore degli edifici è aperto;
  * - `selected`: la casella selezionata per il pannello, o null;
- * - `page`: la pagina aperta sopra la mappa (una chiave di PAGES in ui/shared/tools.js), o null;
+ * - `page`: la pagina aperta sopra la mappa (una chiave di PAGES in ui/shared/tools.js), o null; `reportSection`: la
+ *   sezione del Report da espandere quando si apre, o null;
+ * - `seenStage`: l'indice dell'ultima tappa di cui il giocatore ha chiuso la finestra, -1 all'inizio;
  * - `study` / `recipe`: lo studio scelto nel pannello degli studi e la ricetta scelta in quello della produzione, o null;
  * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta.
  */
@@ -18,7 +20,7 @@ import { OK } from "../../core/game/game.js";
 
 export function createPointer()
 {
-	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, study: null, recipe: null, focus: null };
+	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, reportSection: null, study: null, recipe: null, seenStage: -1, focus: null };
 }
 
 /** Sceglie uno strumento, o lo annulla con null: l'edificio scelto si annulla. */
@@ -30,7 +32,13 @@ export const withBuilding = (pointer, building) => ({ ...pointer, building, tool
 export const withPickerToggled = (pointer) => ({ ...pointer, pickerOpen: !pointer.pickerOpen });
 
 /** Apre o chiude una pagina; aprendone una si chiude quella che era aperta. */
-export const withPageToggled = (pointer, page) => ({ ...pointer, page: pointer.page === page ? null : page });
+export const withPageToggled = (pointer, page) => ({ ...pointer, page: pointer.page === page ? null : page, reportSection: null });
+
+/** Apre il Report con una sezione espansa (il riquadro degli obiettivi apre la sezione Obiettivi). */
+export const withReportSection = (pointer, section) => ({ ...pointer, page: "report", reportSection: section });
+
+/** Il giocatore ha chiuso la finestra della tappa `index`. */
+export const withStageSeen = (pointer, index) => ({ ...pointer, seenStage: Math.max(pointer.seenStage, index) });
 
 /** Sceglie lo studio di cui il pannello degli studi mostra le informazioni. */
 export const withStudySelected = (pointer, study) => ({ ...pointer, study });

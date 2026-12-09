@@ -120,5 +120,6 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `loadData(read)` | i dati controllati | `read(path)` è l'adapter che legge un file JSON |
 | `validateData(data)` | elenco di errori | |
-| `unlockedBy(data, id)` | gli studi che sbloccano un edificio o una ricetta | indice inverso, per `showSteps` e l'albero degli studi |
-| `producersOf(data, material)` | gli edifici e le ricette che lo producono | |
+| `unlockedBy(data, kind, id)` | gli studi che sbloccano un edificio (`building`) o una ricetta (`recipe`) | in `core/research/research.js`: indice inverso, per `showSteps` |
+| `isAvailable(state, data, kind, id)` | se un edificio o una ricetta si può usare: sempre disponibile o sbloccato | in `core/research/research.js` |
+| `producersOf(data, material)` | gli edifici e le ricette che lo producono, `{ kind, id }` | in `core/research/research.js`, per `showSteps` |

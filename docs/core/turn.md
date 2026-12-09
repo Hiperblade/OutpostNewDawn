@@ -16,13 +16,15 @@ L'elenco sta in un solo posto (`core/turn/steps.js`). Ogni passo è una funzione
 8. **Arrivi**.
 9. **Nuovi eventi**: partono qui, con effetto dal turno dopo.
 10. **Avvisi**.
-11. **Esito**: obiettivi, tappe, vittoria, sconfitta.
-
 Chiusura: l'eccedenza dei materiali si conserva fino alla capacità, il resto va perso (e finisce nel resoconto); il turno avanza di uno.
+
+Dopo la chiusura, sullo stato già chiuso (scorte assestate, turno avanzato, `AFTER_CLOSE` in `core/turn/steps.js`):
+
+11. **Esito**: obiettivi, tappe, vittoria, sconfitta ([mission.md](mission.md)). Si valuta a turno chiuso perché la misura `turn` conti i turni giocati e le scorte siano quelle che restano.
 
 ## Previsione
 
-La previsione esegue gli stessi passi su una copia dello stato e del generatore casuale, poi la scarta. Turno vero e previsione sono lo stesso codice.
+La previsione esegue gli stessi passi su una copia dello stato e del generatore casuale, poi la scarta. Turno vero e previsione sono lo stesso codice, tranne l'esito: la previsione non completa tappe, non vince e non perde.
 
 ## Interfaccia
 

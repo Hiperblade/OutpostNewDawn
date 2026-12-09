@@ -1,18 +1,23 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Cibo, Popolazione,
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Obiettivi, Edifici fermi, Energia, Manutenzione, Cibo, Popolazione,
  * Condizioni di vita, Manodopera e robot, Materiali e Spazi, dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
 import { element, bar } from "../shared/dom.js";
 import { pageHeader } from "./page-parts.js";
+import { objectiveRows, stageText, turnsLeftText } from "./objective-text.js";
 
 /**
  * Le sezioni, in ordine fisso: id, testi, chi ne disegna riepilogo e dettagli, e se hanno un problema (bordo rosso).
  * Le funzioni sono dichiarate più sotto.
  */
 const SECTIONS = [
+	{
+		id: "objectives", name: "reportObjectives", description: "reportObjectivesDescription",
+		summary: objectivesSummary, details: objectivesDetails, problem: () => false, shown: ({ objectives }) => objectives !== null
+	},
 	{
 		id: "stopped", name: "reportStopped", description: "reportStoppedDescription",
 		summary: stoppedSummary, details: stoppedDetails, problem: () => false
@@ -50,6 +55,21 @@ const SECTIONS = [
 		summary: spacesSummary, details: spacesDetails, problem: () => false
 	}
 ];
+
+function objectivesSummary({ objectives }, { getText })
+{
+	const parts = [
+		stageText(objectives.stage, getText),
+		getText("reportObjectivesProgress", objectives.progress),
+		turnsLeftText(objectives.turnsLeft, getText)
+	];
+	return [element("span", "", parts.filter(Boolean).join(" · "))];
+}
+
+function objectivesDetails({ objectives }, { getText })
+{
+	return objectiveRows(objectives.objectives, getText);
+}
 
 /** Un edificio citato: un clic lo mostra sulla mappa. */
 function buildingLink(context, id, text)
@@ -319,12 +339,14 @@ export function mount(parent, context)
 	parent.append(page);
 	const expanded = new Set();
 	let report = null;
+	// La sezione che è stata chiesta aprendo il Report: si espande una volta sola, poi decide il giocatore.
+	let opened = null;
 
 	function render()
 	{
 		const header = pageHeader("report", "reportTitle", context);
 
-		const sections = SECTIONS.map((section) =>
+		const sections = SECTIONS.filter((section) => section.shown?.(report) ?? true).map((section) =>
 		{
 			const box = element("section", "report-section");
 			box.classList.toggle("danger", section.problem(report));
@@ -361,6 +383,11 @@ export function mount(parent, context)
 		{
 			report = view.report;
 			page.hidden = !report;
+			if(view.reportSection && view.reportSection !== opened)
+			{
+				expanded.add(view.reportSection);
+			}
+			opened = view.reportSection;
 			if(report)
 			{
 				render();

@@ -7,7 +7,7 @@
 
 import { buildGameView } from "./game-view.js";
 import { intentForKey, toolForKey, layerForKey, isPickerKey, pageForKey, CANCEL_KEY } from "./keys.js";
-import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withPageToggled, withStudySelected, withRecipeSelected, withFocus } from "./pointer.js";
+import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withPageToggled, withReportSection, withStageSeen, withStudySelected, withRecipeSelected, withFocus } from "./pointer.js";
 import * as mapView from "../isometric/map-view.js";
 import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
@@ -17,17 +17,21 @@ import * as buildingPanel from "./building-panel.js";
 import * as reportPage from "../reports/report-page.js";
 import * as studiesPage from "../reports/studies-page.js";
 import * as productionPage from "../reports/production-page.js";
+import * as objectivesBox from "./objectives-box.js";
+import * as outcomeWindow from "./outcome-window.js";
 import { getText } from "../shared/texts.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
-export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish", "enqueue", "dequeue", "reorder", "setQuantity"];
+export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "turnOff", "demolish", "enqueue", "dequeue", "reorder", "setQuantity", "continueAfterVictory"];
 
 /**
  * @param {HTMLElement} element
  * @param {{ game: object, data: object, images: Map<string, HTMLImageElement> }} options
  */
-export function mount(element, { game, data, images })
+export function mount(element, { game: startingGame, data, images })
 {
+	/** La Partita: "Ricomincia la partita" la sostituisce con una nuova. */
+	let game = startingGame;
 	const screen = document.createElement("div");
 	screen.className = "game-screen";
 	element.append(screen);
@@ -66,22 +70,38 @@ export function mount(element, { game, data, images })
 	const selectRecipe = (recipe) => change(withRecipeSelected(pointer, recipe));
 	const focusBuilding = (id) => change(withFocus(pointer, game.getState().buildings.find((building) => building.id === id)));
 	const focusTile = (tile, layer) => change(withFocus(pointer, { ...tile, layer }));
+	const openReportSection = (section) => change(withReportSection(pointer, section));
+	const seeStage = (index) => change(withStageSeen(pointer, index));
+	const restart = () =>
+	{
+		game = game.restart(Math.floor(Math.random() * 2 ** 31));
+		change(createPointer());
+	};
+	// Il menù arriverà con il suo ticket: per ora si torna all'avvio dell'applicazione.
+	const toMenu = () => window.location.reload();
 
 	const context = {
 		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel,
-		togglePage, selectStudy, selectRecipe, focusBuilding, focusTile
+		togglePage, selectStudy, selectRecipe, focusBuilding, focusTile, openReportSection, seeStage, restart, toMenu
 	};
-	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, reportPage, studiesPage, productionPage]
+	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, objectivesBox, reportPage, studiesPage, productionPage, outcomeWindow]
 		.map((view) => view.mount(screen, context));
+
+	/** L'ultima vista della partita: mentre c'è una finestra aperta la tastiera non comanda il gioco. */
+	let current = null;
 
 	function refresh()
 	{
-		const view = buildGameView(game, data, pointer);
-		views.forEach((each) => each.update(view));
+		current = buildGameView(game, data, pointer);
+		views.forEach((each) => each.update(current));
 	}
 
 	function onKeyDown(event)
 	{
+		if(current.window)
+		{
+			return;
+		}
 		if(event.key === CANCEL_KEY)
 		{
 			cancel();

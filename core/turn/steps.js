@@ -2,7 +2,7 @@
  * I passi del turno, in ordine (docs/core/turn.md). Ogni passo è `(state, context)`: cambia lo stato
  * e aggiunge fatti a `context.report`. Li esporta il modulo che li possiede; qui si mettono solo in fila.
  *
- * Gli altri passi arrivano con i ticket di eventi, orbite ed esito.
+ * Gli altri passi arrivano con i ticket di eventi e orbite. L'esito si valuta a turno chiuso, dopo la chiusura.
  */
 
 import { workStep } from "../production/work.js";
@@ -11,5 +11,9 @@ import { robotsStep } from "../robots/robots.js";
 import { laborStep } from "../population/census.js";
 import { populationStep } from "../population/population-step.js";
 import { arrivalsStep } from "../population/arrivals.js";
+import { outcomeStep } from "../mission/outcome.js";
 
 export const STEPS = [laborStep, workStep, maintenanceStep, robotsStep, populationStep, arrivalsStep];
+
+/** I passi dopo la chiusura del turno, sullo stato già chiuso: scorte assestate e turno avanzato. */
+export const AFTER_CLOSE = [outcomeStep];

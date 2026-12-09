@@ -272,7 +272,8 @@ function reportOf(game)
 			damaged: maintenance.damaged
 		},
 		materials: game.getMaterialBalance(),
-		spaces: game.getSpaces()
+		spaces: game.getSpaces(),
+		objectives: objectivesOf(game.getObjectives())
 	};
 }
 
@@ -393,6 +394,31 @@ function studiesOf(game, data, selected)
 }
 
 /**
+ * Gli obiettivi (docs/ui/ui.md, "Riquadro degli obiettivi"): la tappa in corso, gli obiettivi con i loro requisiti,
+ * quanti requisiti sono fatti e i turni rimasti; null se non c'è niente da mostrare (anche quando la colonia prosegue
+ * dopo la vittoria).
+ */
+function objectivesOf({ stage, objectives, progress, turnsLeft })
+{
+	return !stage && objectives.length === 0 && turnsLeft === null ? null : { stage, objectives, progress, turnsLeft };
+}
+
+/**
+ * La finestra che ferma il gioco (docs/ui/ui.md, "Fine della partita"): a partita finita la sconfitta con il motivo (e
+ * l'obiettivo, se è una condizione di sconfitta) o la vittoria finché il giocatore non sceglie; altrimenti la tappa
+ * nuova finché non la chiude.
+ */
+function windowOf({ stage, objectives, result, over }, turn, pointer)
+{
+	if(over)
+	{
+		const objective = objectives.find((each) => each.key === result.reason) ?? null;
+		return result.outcome === "defeat" ? { kind: "defeat", reason: result.reason, objective, turn } : { kind: "victory", reason: result.reason, turn };
+	}
+	return stage && stage.index > (pointer.seenStage ?? -1) ? { kind: "stage", ...stage } : null;
+}
+
+/**
  * Il pannello della produzione (docs/ui/ui.md, "Pannello della produzione"): la lista di tutte le ricette sbloccate,
  * le informazioni della ricetta scelta e il riepilogo delle industrie.
  */
@@ -440,6 +466,7 @@ export function buildGameView(game, data, pointer = {})
 	const chosenBuilding = buildables.some((entry) => entry.item === pointer.building) ? pointer.building : null;
 	const resources = visibleResources(game, data, layer);
 	const robots = game.getRobots();
+	const objectives = game.getObjectives();
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
@@ -480,6 +507,9 @@ export function buildGameView(game, data, pointer = {})
 		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		page: pointer.page ?? null,
+		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,
+		objectives: objectivesOf(objectives),
+		window: windowOf(objectives, state.turn, pointer),
 		report: pointer.page === "report" ? reportOf(game) : null,
 		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
 		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,

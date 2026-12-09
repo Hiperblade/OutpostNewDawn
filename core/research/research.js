@@ -56,6 +56,21 @@ export function isUnlocked(state, data, kind, id)
 	return state.studies.completed.some((study) => data.studies[study].unlocks[UNLOCK_LISTS[kind]].includes(id));
 }
 
+/** Se la voce si può costruire o produrre: sempre disponibile (solo gli edifici) o sbloccata. @param {"building" | "recipe"} kind */
+export function isAvailable(state, data, kind, id)
+{
+	return (kind === "building" && data.buildings[id].alwaysAvailable) || isUnlocked(state, data, kind, id);
+}
+
+/** Gli edifici e le ricette che producono il materiale, nell'ordine dei dati. @returns {{ kind: "building" | "recipe", id: string }[]} */
+export const producersOf = (data, material) => [
+	...Object.keys(data.buildings).filter((id) => data.buildings[id].operation?.production?.[material]).map((id) => ({ kind: "building", id })),
+	...Object.keys(data.recipes).filter((id) => data.recipes[id].result[material]).map((id) => ({ kind: "recipe", id }))
+];
+
+/** Gli studi che sbloccano la voce, nell'ordine dei dati. @param {"building" | "recipe"} kind */
+export const unlockedBy = (data, kind, id) => Object.keys(data.studies).filter((study) => data.studies[study].unlocks[UNLOCK_LISTS[kind]].includes(id));
+
 /**
  * Registra una scoperta, se non c'è già.
  * @returns {boolean} se la scoperta è nuova

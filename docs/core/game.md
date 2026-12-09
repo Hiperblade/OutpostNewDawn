@@ -20,7 +20,8 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
   | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
   | `turnOn(target)` / `turnOff(target)` | un edificio (le Strutture Mediche così decidono le cure) o un interruttore di colonia: `target` è l'id di un edificio oppure un tipo di arrivo (`awakened`, `clone`, `born`). Spento non lavora e non consuma. Motivi: `unknownBuilding`, `unknownArrival` |
   | `launchShip()` | assembla e lancia la navicella quando tutti i posti dello Scalo orbitale sono pieni |
-  | `continueAfterVictory()` | |
+  | (tutti i comandi) | a partita finita (persa, o vinta e non proseguita) rifiutano con il motivo `gameOver` `{ outcome }`; `advanceTurn` lo restituisce al posto del resoconto |
+  | `continueAfterVictory()` | dopo la vittoria la colonia prosegue senza obiettivi né limite di turni; le sconfitte della colonia (Quartier generale, estinzione) valgono ancora. Motivo: `notWon` |
 
   Ogni comando restituisce `ok` oppure `{ reason, data }` e aggiorna da solo la previsione.
 - L'interfaccia legge stato, previsione, censimento e le domande sulla mappa (`canPlace`, zone di atterraggio…); lo cambia solo con i comandi. Nei test lo stato che riceve è congelato.
@@ -96,7 +97,8 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(name)` | `ok` oppure `{ reason, data }` |
-| `restart()` | un nuovo `Game`: stessa missione, carico e seme del sito, nuovo seme della partita |
+| `restart(seed)` | un nuovo `Game`: stessa missione, carico e sito, con il seme della partita `seed` |
+| `getObjectives()` | `{ stage, objectives, turnsLeft, result, continued }`: la tappa in corso `{ index, count, title, text }` o null; gli obiettivi della tappa e quelli sempre attivi con i valori predefiniti, ciascuno `{ key, stage, measure, params, compare, value, forTurns, outcome, showSteps, current, streak, reached, steps }` (`current` dallo stato con il resoconto dell'ultimo turno, `steps` i requisiti se `showSteps`); i turni rimasti (null senza limite); il risultato `{ outcome, reason }` o null |
 
 ### core/save
 

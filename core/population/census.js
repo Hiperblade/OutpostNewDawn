@@ -7,11 +7,11 @@ import { isHappy } from "./happiness.js";
 
 /**
  * I conteggi della colonia, con i nomi del glossario.
- * @returns {{ colonists: number, clones: number, people: number, phases: Record<string, number>, sick: number,
+ * @returns {{ colonists: number, clones: number, born: number, people: number, phases: Record<string, number>, sick: number,
  *   labor: number, adults: number, potentialWorkers: number, activeWorkers: number, happyColonists: number, foodNeed: number }}
  *   `phases` conta i coloni per fase di vita, senza i cloni; `labor` è la Manodopera in punti: quella dei coloni
  *   cresce con la felicità dell'ultimo turno (× (1 + `happinessLaborBonus` × felicità), per difetto), quella dei cloni no;
- *   `happyColonists` sono i Coloni contenti; `foodNeed` il fabbisogno di cibo
+ *   `born` i coloni nati nella colonia; `happyColonists` sono i Coloni contenti; `foodNeed` il fabbisogno di cibo
  */
 export function census(state, data)
 {
@@ -19,6 +19,7 @@ export function census(state, data)
 	const phases = Object.fromEntries(LIFE_PHASES.map((phase) => [phase, 0]));
 	const healthy = Object.fromEntries(LIFE_PHASES.map((phase) => [phase, 0]));
 	let clones = 0;
+	let born = 0;
 	let healthyClones = 0;
 	let sick = 0;
 	for(const cohort of cohortsOf(state))
@@ -30,6 +31,7 @@ export function census(state, data)
 			healthyClones += healthyOf(cohort);
 			continue;
 		}
+		born += cohort.kind === "born" ? cohort.count : 0;
 		const phase = phaseOf(state, rules, cohort);
 		phases[phase] += cohort.count;
 		healthy[phase] += healthyOf(cohort);
@@ -41,6 +43,7 @@ export function census(state, data)
 	return {
 		colonists,
 		clones,
+		born,
 		people: colonists + clones,
 		phases,
 		sick,
