@@ -43,6 +43,7 @@ test("la mappa orbitale: i posti sugli anelli fuori dal pianeta, quanti ne dice 
 	assert.deepEqual(changed.getOrbit().satellites, []);
 	assert.equal(changed.getState().cargo.miningSatellite, 1, "senza posto il satellite resta nel carico, e arriva in Rimessa");
 	assert.throws(() => createGame({ mission: { ...trial, orbitSlots: { orbitMoon: 2 } }, data, seed: 9 }), /orbitMoon/);
+	assert.throws(() => createGame({ mission: { ...trial, orbitSlots: { orbitMicrowave: 13 } }, data, seed: 9 }), /al massimo 12/, "due posti per casella di raggio");
 });
 
 test("ogni Silos di Lancio attivo dà un lancio a turno: lanciare consuma il lancio, il satellite dalla Rimessa e il propellente", () =>

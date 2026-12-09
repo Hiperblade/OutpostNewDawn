@@ -4,8 +4,8 @@
  */
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
-import { LAYERS, stepLayer } from "../shared/layers.js";
-import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage } from "../shared/images.js";
+import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
+import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
@@ -57,6 +57,10 @@ function previewAt(game, data, { item, layer }, tile)
 	if(game.isRobot(item))
 	{
 		return { tiles, problem, sprites: [{ ...tile, image: robotImage(item) }] };
+	}
+	if(layer === ORBIT)
+	{
+		return { tiles, problem, sprites: [{ ...tile, image: thumbnailOf(data, item) }] };
 	}
 	const placed = [
 		{ building: item, ...tile, layer },
@@ -249,6 +253,21 @@ function noticesView(game)
 }
 
 /**
+ * La sezione Orbite e lanci: per orbita i posti occupati sui totali, i lanci disponibili, i satelliti dal primo che
+ * scade. Null finché la mappa orbitale è chiusa e non c'è un satellite.
+ */
+function orbitReportOf(orbit)
+{
+	if(!orbit.open && orbit.satellites.length === 0)
+	{
+		return null;
+	}
+	const satellites = [...orbit.satellites].sort((a, b) => a.turnsLeft - b.turnsLeft)
+		.map(({ id, building, turnsLeft, expiring }) => ({ id, item: building, turnsLeft, expiring }));
+	return { orbits: orbit.orbits, launches: orbit.launches.available, satellites };
+}
+
+/**
  * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
  * Cibo, Popolazione, Manodopera e robot, Materiali e Spazi.
  * - `food`: il cibo della Partita con il suo livello; `population`: vedi populationOf;
@@ -257,6 +276,7 @@ function noticesView(game)
  * - `maintenance`: la copertura, le squadre d'emergenza e gli edifici danneggiati, con l'integrità massima;
  * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
+ * - `orbit`: vedi orbitReportOf.
  */
 function reportOf(game)
 {
@@ -281,6 +301,7 @@ function reportOf(game)
 	const maintenance = game.getMaintenance();
 	const food = game.getFood();
 	return {
+		orbit: orbitReportOf(game.getOrbit()),
 		food: { ...food, level: foodLevel(food) },
 		population: populationOf(game),
 		living: livingOf(game),
@@ -364,6 +385,40 @@ function demolishOf(game, building, tile, layer)
 		return null;
 	}
 	return { x: tile.x, y: tile.y, layer, problem: result === OK ? null : result };
+}
+
+/**
+ * La mappa orbitale (docs/ui/ui.md, "Strati e mappa orbitale"): il terreno stellato, il pianeta al centro, i posti
+ * aperti come risorse, i satelliti come edifici; il pannello di un satellite (con la vita residua) o di un posto.
+ */
+function orbitMapOf(orbit, data, planet, selected)
+{
+	const satellites = orbit.satellites.map(({ id, building, x, y }) => ({ id, x, y, image: thumbnailOf(data, building), site: false, disconnected: false }));
+	const satellite = selected && orbit.satellites.find((each) => each.x === selected.x && each.y === selected.y);
+	const slot = selected && orbit.slots.find((each) => each.x === selected.x && each.y === selected.y);
+	let panel = null;
+	if(satellite)
+	{
+		panel = { kind: "satellite", id: satellite.id, item: satellite.building, image: thumbnailOf(data, satellite.building), turnsLeft: satellite.turnsLeft };
+	}
+	else if(selected)
+	{
+		panel = { kind: "space", slot: slot?.type ?? null };
+	}
+	return {
+		map: {
+			terrain: planet.type,
+			layer: ORBIT,
+			size: orbit.size,
+			cells: new Array(orbit.size.x * orbit.size.y).fill(0),
+			terrainImages: [ORBIT_TERRAIN],
+			revealed: null,
+			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
+		},
+		resources: orbit.slots.filter((each) => each.satellite === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
+		buildings: satellites,
+		panel
+	};
 }
 
 /** La miniatura di un edificio: l'immagine della sua prima parte. */
@@ -487,14 +542,17 @@ export function buildGameView(game, data, pointer = {})
 	const enabledTools = landed ? toolsForLayer(layer) : [];
 	const buildables = buildablesOf(game, data, layer);
 	const chosenBuilding = buildables.some((entry) => entry.item === pointer.building) ? pointer.building : null;
-	const resources = visibleResources(game, data, layer);
+	const orbit = game.getOrbit();
+	const onOrbit = layer === ORBIT ? orbitMapOf(orbit, data, planet, pointer.selected) : null;
+	const resources = onOrbit ? [] : visibleResources(game, data, layer);
 	const robots = game.getRobots();
 	const objectives = game.getObjectives();
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
 		colony: landed ? colonyOf(game) : null,
-		map: {
+		orbit: { open: orbit.open },
+		map: onOrbit?.map ?? {
 			terrain: planet.type,
 			layer,
 			size: state.site.size,
@@ -504,8 +562,8 @@ export function buildGameView(game, data, pointer = {})
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
 			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
 		},
-		resources: resources.map(({ x, y, image }) => ({ x, y, image })),
-		buildings: state.buildings.flatMap((building) =>
+		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
+		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>
 		{
 			const link = network[building.id];
 			return spritesOf(game, data, building, layer, link?.sides)
@@ -527,7 +585,7 @@ export function buildGameView(game, data, pointer = {})
 		building: chosenBuilding,
 		pickerOpen: Boolean(pointer.pickerOpen),
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
-		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
+		panel: onOrbit ? onOrbit.panel : pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		page: pointer.page ?? null,
 		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,

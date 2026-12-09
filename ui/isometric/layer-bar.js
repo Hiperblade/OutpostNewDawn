@@ -1,9 +1,10 @@
 /**
- * I pulsanti degli strati (docs/ui/ui.md, "Strati e mappa orbitale"): in alto a destra Superficie, Sottosuolo
- * e Profondità, dove andrà la minimappa; a destra della mappa Su e Giù. L'Orbita arriva con la mappa orbitale.
+ * I pulsanti degli strati (docs/ui/ui.md, "Strati e mappa orbitale"): in alto a destra Superficie, Sottosuolo,
+ * Profondità e Orbita, dove andrà la minimappa; a destra della mappa Su e Giù. L'Orbita è spenta finché la mappa
+ * orbitale non è aperta.
  */
 
-import { LAYERS, LAYER_KEYS, STEP_BUTTONS, stepLayer } from "../shared/layers.js";
+import { LAYERS, LAYER_BUTTONS, STEP_BUTTONS, stepLayer, canView } from "../shared/layers.js";
 import { interfaceImage } from "../shared/tools.js";
 
 /**
@@ -13,14 +14,15 @@ import { interfaceImage } from "../shared/tools.js";
 export function mount(element, context)
 {
 	let current = LAYERS[0];
+	let orbitOpen = false;
 
 	const names = document.createElement("div");
 	names.className = "layer-bar";
-	const layerButtons = LAYERS.map((layer, index) =>
+	const layerButtons = LAYER_BUTTONS.map(({ layer, key }) =>
 	{
 		const button = document.createElement("button");
 		button.className = "layer-button";
-		button.textContent = context.getText("layerButton", { layer, key: LAYER_KEYS[index] });
+		button.textContent = context.getText("layerButton", { layer, key });
 		button.addEventListener("click", () => context.selectLayer(layer));
 		names.append(button);
 		return { layer, button };
@@ -35,7 +37,7 @@ export function mount(element, context)
 		button.title = context.getText(text);
 		button.addEventListener("click", () =>
 		{
-			const target = stepLayer(current, step);
+			const target = stepLayer(current, step, orbitOpen);
 			if(target)
 			{
 				context.selectLayer(target);
@@ -50,14 +52,16 @@ export function mount(element, context)
 		update(view)
 		{
 			current = view.map.layer;
+			orbitOpen = view.orbit.open;
 			for(const { layer, button } of layerButtons)
 			{
 				button.classList.toggle("pressed", layer === current);
+				button.disabled = !canView(layer, orbitOpen);
 			}
 			for(const { step, images, button } of stepButtons)
 			{
-				// Su dalla superficie e Giù dalla profondità non portano da nessuna parte, per ora.
-				const enabled = Boolean(stepLayer(current, step));
+				// Su dall'Orbita, Su dalla superficie con la mappa orbitale chiusa e Giù dalla profondità non portano da nessuna parte.
+				const enabled = Boolean(stepLayer(current, step, orbitOpen));
 				button.disabled = !enabled;
 				button.style.backgroundImage = `url("${interfaceImage(enabled ? images.normal : images.disabled)}")`;
 			}

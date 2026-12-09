@@ -1,7 +1,7 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
  * nome, descrizione e riepilogo; un clic la espande. Per ora Eventi in corso, Obiettivi, Notifiche, Edifici fermi, Energia,
- * Manutenzione, Cibo, Popolazione, Condizioni di vita, Manodopera e robot, Materiali e Spazi; le Notifiche sono
+ * Manutenzione, Cibo, Popolazione, Condizioni di vita, Manodopera e robot, Materiali, Spazi e Orbite e lanci; le Notifiche sono
  * dell'ultimo turno giocato, il resto dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
@@ -64,6 +64,11 @@ const SECTIONS = [
 	{
 		id: "spaces", name: "reportSpaces", description: "reportSpacesDescription",
 		summary: spacesSummary, details: spacesDetails, problem: () => false
+	},
+	{
+		id: "orbit", name: "reportOrbit", description: "reportOrbitDescription",
+		summary: orbitSummary, details: orbitDetails,
+		problem: ({ orbit }) => orbit.satellites.some((satellite) => satellite.expiring), shown: ({ orbit }) => orbit !== null
 	}
 ];
 
@@ -343,6 +348,31 @@ function spacesDetails({ spaces }, { getText })
 		element("div", "report-subtitle", getText(`space.${space.space}`)),
 		...space.contents.map((entry) => element("div", "", getText("reportEntry", { item: entry.material, amount: entry.amount })))
 	]);
+}
+
+/** Per orbita una barra dei posti occupati, i lanci disponibili e il satellite che scade per primo. */
+function orbitSummary({ orbit }, { getText })
+{
+	const [first] = orbit.satellites;
+	return [
+		...orbit.orbits.flatMap((row) => [
+			fillBar(row.used, row.total),
+			element("span", "", getText("reportOrbitRow", { ...row, orbit: getText(row.orbit) }))
+		]),
+		element("span", "", getText("reportLaunches", { launches: orbit.launches })),
+		...(first ? [element("span", "", getText("reportFirstExpiry", { item: getText(first.item), turns: first.turnsLeft }))] : [])
+	];
+}
+
+/** I satelliti in orbita con la vita residua, dal primo che scade. */
+function orbitDetails({ orbit }, { getText })
+{
+	if(orbit.satellites.length === 0)
+	{
+		return [element("div", "", getText("reportNoSatellites"))];
+	}
+	return orbit.satellites.map((satellite) =>
+		element("div", satellite.expiring ? "report-notice danger" : "", getText("reportSatellite", { item: getText(satellite.item), turns: satellite.turnsLeft })));
 }
 
 /** Il testo di un motivo, con il materiale se c'è. */

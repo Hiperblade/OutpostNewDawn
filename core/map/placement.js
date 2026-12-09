@@ -10,6 +10,7 @@ import { isRevealed } from "./reveal.js";
 import { tileIndex, tileKey } from "./tiles.js";
 import { missingMaterials } from "../colony/stock.js";
 import { isAvailable } from "../research/research.js";
+import { ORBIT, placementLayer } from "../orbit/orbital.js";
 
 export const OK = "ok";
 
@@ -214,9 +215,6 @@ export function previewPlacement(state, data, item, tile, layer)
 	}));
 }
 
-/** Lo strato che l'interfaccia dà alla mappa orbitale. */
-export const ORBIT = "orbit";
-
 /**
  * Gli edifici che si possono scegliere per uno strato del sito, o per la mappa orbitale (`ORBIT`): quelli sbloccati
  * (o sempre disponibili) di quella mappa, mai quelli dispiegati e quelli che piazza un robot, in ordine di priorità.
@@ -225,10 +223,10 @@ export const ORBIT = "orbit";
  */
 export function buildableItems(state, data, layer)
 {
-	const onMap = (building) => (layer === ORBIT ? building.placement.map === ORBIT
-		: building.placement.layer === layer && building.placement.map !== ORBIT);
 	return Object.entries(data.buildings)
-		.filter(([item, building]) => onMap(building) && !building.deployedOnly && !building.placement.robot
+		.filter(([item, building]) => placementLayer(data, item) === layer && !building.deployedOnly
+			// Sulla mappa orbitale solo ciò che va sui posti delle orbite: lo Scalo orbitale arriva con il #23.
+			&& (layer !== ORBIT || building.placement.requires in data.orbit.orbits) && !building.placement.robot
 			&& isAvailable(state, data, "building", item))
 		.sort(([, a], [, b]) => a.priority - b.priority)
 		.map(([item, building]) => ({ item, problem: itemProblem(state, data, item, building.placement.layer) }));

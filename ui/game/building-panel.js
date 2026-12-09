@@ -2,7 +2,8 @@
  * Il pannello dell'edificio (docs/ui/ui.md, "Pannello dell'edificio"), in basso a sinistra sopra la barra
  * degli strumenti. Mostra la casella selezionata: l'edificio che c'è (immagine, nome, stato con i motivi, avanzamento
  * del cantiere, rendimento, produzione e consumo del turno, integrità, precedenza e interruttore) o la casella stessa
- * (morfologia, turni di Ruspa, risorsa). I valori del turno sono quelli previsti: cambiano a ogni comando.
+ * (morfologia, turni di Ruspa, risorsa); sulla mappa orbitale il satellite con la vita residua, o il posto. I valori
+ * del turno sono quelli previsti: cambiano a ogni comando.
  */
 
 import { PRECEDENCES, SHORTAGES } from "../../core/game/game.js";
@@ -52,6 +53,14 @@ function contentOf(panel, getText)
 				getText("panelIntegrity", { integrity: panel.integrity, max: panel.maxIntegrity })
 			]
 		};
+	}
+	if(panel.kind === "satellite")
+	{
+		return { image: panel.image, title: getText(panel.item), lines: [getText("panelLifetime", { turns: panel.turnsLeft })] };
+	}
+	if(panel.kind === "space")
+	{
+		return { lines: [panel.slot ? getText("panelSlot", { slot: panel.slot }) : getText("panelSpace")] };
 	}
 	if(panel.hidden)
 	{

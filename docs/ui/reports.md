@@ -29,7 +29,7 @@ Per ora ci sono le sezioni Edifici fermi, Energia, Manutenzione, Manodopera e ro
 | Manodopera e robot | manodopera usata/disponibile, robot al lavoro/totali, unità di controllo | dettaglio per tipo di robot |
 | Materiali | una riga per materiale: barra di bilancio, scorta/capacità | produttori e consumatori |
 | Spazi | tre barre: Magazzino, Rimesse, Aree di Stoccaggio; scarti prodotti/smaltiti | contenuto |
-| Orbite e lanci | posti occupati per orbita, lanci disponibili, satellite che scade per primo | satelliti con vita residua, Scalo orbitale |
+| Orbite e lanci (da quando la mappa orbitale è aperta, o c'è un satellite in orbita) | barra dei posti occupati per orbita, lanci disponibili, satellite che scade per primo; rossa se un satellite è in scadenza | satelliti con vita residua, dal primo che scade; lo Scalo orbitale arriva con il #23 |
 
 ## Raggruppamenti
 

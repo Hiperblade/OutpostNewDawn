@@ -4,7 +4,7 @@
  */
 
 import { TOOLS, BUILDINGS_BUTTON, PAGES } from "../shared/tools.js";
-import { LAYERS, LAYER_KEYS, STEP_BUTTONS, stepLayer } from "../shared/layers.js";
+import { LAYER_BUTTONS, STEP_BUTTONS, stepLayer, canView } from "../shared/layers.js";
 
 export const KEYS = {
 	advanceTurn: "Enter"
@@ -39,18 +39,19 @@ export const isPickerKey = (key) => key.toLowerCase() === BUILDINGS_BUTTON.key;
 export const pageForKey = (key) => Object.keys(PAGES).find((page) => PAGES[page].key === key);
 
 /**
- * Lo strato scelto con un tasto, o undefined se il tasto non c'entra o non si può andare oltre.
- * Su dalla superficie andrà all'Orbita, che non c'è ancora.
+ * Lo strato scelto con un tasto, o undefined se il tasto non c'entra o non si può andare là: l'Orbita (tasto 4, o Su
+ * dalla superficie) solo con la mappa orbitale aperta.
  * @param {string} key
  * @param {string} current lo strato che si sta guardando
+ * @param {boolean} [orbitOpen] se la mappa orbitale è aperta
  */
-export function layerForKey(key, current)
+export function layerForKey(key, current, orbitOpen = false)
 {
-	const index = LAYER_KEYS.indexOf(key);
-	if(index >= 0)
+	const chosen = LAYER_BUTTONS.find((each) => each.key === key);
+	if(chosen)
 	{
-		return LAYERS[index];
+		return canView(chosen.layer, orbitOpen) ? chosen.layer : undefined;
 	}
 	const button = Object.values(STEP_BUTTONS).find((each) => each.key === key);
-	return button ? stepLayer(current, button.step) : undefined;
+	return button ? stepLayer(current, button.step, orbitOpen) : undefined;
 }

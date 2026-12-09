@@ -190,7 +190,7 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 			selectTool(tool);
 			return;
 		}
-		const layer = layerForKey(event.key, pointer.layer);
+		const layer = layerForKey(event.key, pointer.layer, current.orbit.open);
 		if(layer)
 		{
 			event.preventDefault();

@@ -10,7 +10,7 @@ import { SPACES } from "../colony/stock.js";
 // Nei costi per punto la manodopera non è un materiale.
 import { LABOR } from "../production/queues.js";
 import { checkEvent, checkEnvironment } from "../events/validate.js";
-import { checkOrbitSlots } from "../orbit/validate.js";
+import { checkOrbitSlots, checkOrbitData } from "../orbit/validate.js";
 
 const BUILDING_MATERIAL_FIELDS = ["production", "consumption", "waste", "disposal"];
 
@@ -144,6 +144,7 @@ export function validateData(data)
 	{
 		checkEnvironment(`sites.${id}.environment`, site.environment, data, report);
 	}
+	checkOrbitData(data.orbit, report);
 	for(const [type, planetType] of Object.entries(data.planets.planetTypes))
 	{
 		checkOrbitSlots(`planets.planetTypes.${type}.orbitSlots`, planetType.orbitSlots, data, report);

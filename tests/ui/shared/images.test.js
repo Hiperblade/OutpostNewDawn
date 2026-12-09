@@ -41,14 +41,15 @@ test("ogni immagine citata dai dati esiste", async () =>
 	assert.deepEqual(missing, []);
 });
 
-test("per ogni tipo di pianeta ci sono le immagini del terreno: tre strati, cinque spianature", () =>
+test("per ogni tipo di pianeta ci sono le immagini del terreno: tre strati, cinque spianature; più il terreno stellato dell'orbita", () =>
 {
 	const data = { buildings: {}, resources: {}, sites: {}, planets: { planets: [
 		{ id: "ignis", type: "volcanic", image: "planet_volcanic.png" },
 		{ id: "vulcan", type: "volcanic", image: "planet_volcanic.png" }
 	] } };
 	const terrains = imageList(data).filter((path) => path.includes("/terrains/"));
-	assert.equal(terrains.length, 15);
+	assert.equal(terrains.length, 16);
+	assert.ok(terrains.includes("images/planets/terrains/terrain_orbit.png"));
 	assert.ok(terrains.includes("images/planets/terrains/terrain_volcanic_deep_inaccessible.png"));
 	assert.equal(terrainImage("volcanic", "surface", 0), "images/planets/terrains/terrain_volcanic_surface_levelled.png");
 	assert.equal(terrainImage("ice", "underground", 4), "images/planets/terrains/terrain_ice_underground_impervious.png");

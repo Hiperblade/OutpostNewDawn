@@ -153,7 +153,9 @@ Disposizione di OutpostTLH:
 ### Strati e mappa orbitale
 
 - A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
-- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei; l'Orbita arriva con la mappa orbitale.
+- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei.
+- Per l'interfaccia la mappa orbitale è uno strato, `orbit`, sopra la superficie (`ui/shared/layers.js`: `LAYER_BUTTONS`, `stepLayer`, `canView`; dove si piazza un oggetto lo dice `placementLayer` del core). La vista `orbit` `{ open }` dice se si può guardare.
+- La mappa orbitale ha il terreno stellato (`terrain_orbit.png`), il pianeta al centro con l'immagine del suo tipo, ritagliata a disco e schiacciata come le caselle, i posti liberi con le immagini `slot_*` e i satelliti. Il selettore mostra i satelliti (i componenti arrivano con lo Scalo orbitale, #23); l'anteprima di un lancio è la casella e l'immagine del satellite. Sito e mappa orbitale hanno ciascuno la sua telecamera: la prima volta l'orbita è centrata sul pianeta.
 - Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie, finché non c'è la minimappa, si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
 - Gli strumenti lavorano nello strato che si guarda: il Condotto piazza il condotto di quello strato, il Condotto verticale quello che scende dallo strato (in profondità è spento), la Ruspa spiana lì.
 - Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
@@ -178,7 +180,7 @@ Disposizione di OutpostTLH:
 - Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
 - Controlli: precedenza (Alta / Normale / Bassa), interruttore (per Centro Criogenico, Impianto di clonazione e Asilo è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo), Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
-- Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
+- Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità. Sulla mappa orbitale il pannello mostra il satellite con la vita residua (`kind: "satellite"`) o il posto libero (`kind: "space"`).
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
 - Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
 
@@ -198,7 +200,7 @@ Disposizione di OutpostTLH:
 ### Fatti del turno
 
 - **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa (`ui/game/outcome-window.js`, vista `window`). Quella della tappa, con titolo e testo, si apre una volta per tappa finché il giocatore non preme Avanti (`seenStage` del puntatore); quelle di vittoria e sconfitta restano finché non sceglie. Mentre è aperta la tastiera non comanda il gioco. "Menù" torna al menù iniziale; "Prossima missione" c'è nelle campagne.
-- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli dell'ultimo turno giocato (inizio di un evento, cibo in esaurimento, distruzioni, morti; poi satellite in scadenza), in basso a sinistra, per circa 6 secondi, una volta per turno. Un clic apre il Report sulle Notifiche. `ui/game/notices-box.js`, vista `notices` `{ turn, items }`.
+- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli dell'ultimo turno giocato (inizio di un evento, cibo in esaurimento, distruzioni, morti, satellite in scadenza), in basso a sinistra, per circa 6 secondi, una volta per turno. Un clic apre il Report sulle Notifiche. `ui/game/notices-box.js`, vista `notices` `{ turn, items }`.
 - **Sezione Notifiche del Report:** tutti i fatti dell'ultimo turno giocato (non della previsione), i pericoli in rosso, gli avvisi in giallo, poi le informazioni.
 - Quale fatto va dove lo decide una tabella in `ui/shared/notices.js` (`noticeLevel`, `noticesOf`, `noticeText`), non le viste. Un evento istantaneo ha il suo fatto, `eventHappened`.
 

@@ -10,27 +10,18 @@
  */
 
 import { createRandom } from "../random.js";
-import { itemProblem } from "../map/placement.js";
+import { itemProblem, OK } from "../map/placement.js";
+import { ORBIT, isOrbital } from "./orbital.js";
 import { removeStock } from "../colony/stock.js";
 
 /** Il flusso che producono i Silos di Lancio: un lancio. */
 export const LAUNCH = "launch";
-
-/** Se un oggetto si piazza sulla mappa orbitale. */
-export const isOrbital = (data, item) => data.buildings[item]?.placement.map === "orbit";
 
 /** Se piazzare un oggetto consuma un lancio. */
 export const needsLaunch = (data, item) => data.buildings[item]?.placement.launch === true;
 
 /** Il centro della mappa orbitale, dove sta il pianeta. */
 export const orbitCenter = ({ size }) => ({ x: Math.floor(size.x / 2), y: Math.floor(size.y / 2) });
-
-/** Se la casella è del pianeta: lì non si piazza niente. */
-export function isPlanetTile(orbitData, tile)
-{
-	const center = orbitCenter(orbitData);
-	return Math.hypot(tile.x - center.x, tile.y - center.y) <= orbitData.planetRadius;
-}
 
 /** I posti di un'orbita: la missione, poi il tipo di pianeta, poi `data/orbit.json`. */
 function slotCount(data, mission, orbit)
@@ -108,11 +99,13 @@ export function putInOrbit(state, data, items, seed)
 	return left;
 }
 
+/** I lanci ancora disponibili: quelli del turno previsto (`launches`) meno quelli usati. */
+const availableLaunches = (state, launches) => Math.max(0, launches - state.orbit.launchesUsed);
+
 /** Se c'è un lancio libero: null, altrimenti il motivo `noLaunch`. `launches`: i lanci del turno previsto. */
 export function launchProblem(state, launches)
 {
-	const available = launches - state.orbit.launchesUsed;
-	return available > 0 ? null : { reason: "noLaunch", data: { launches: Math.max(0, available) } };
+	return availableLaunches(state, launches) > 0 ? null : { reason: "noLaunch", data: { launches: 0 } };
 }
 
 /** Usa un lancio. */
@@ -125,7 +118,7 @@ export function useLaunch(state)
 function slotProblem(state, data, item, tile)
 {
 	const { size } = data.orbit;
-	const where = { x: tile.x, y: tile.y, map: "orbit" };
+	const where = { x: tile.x, y: tile.y, map: ORBIT };
 	if(tile.x < 0 || tile.y < 0 || tile.x >= size.x || tile.y >= size.y)
 	{
 		return { reason: "outsideSite", data: where };
@@ -157,14 +150,14 @@ export function checkLaunch(state, data, item, tile, launches)
 	return itemProblem(state, data, item, building.placement.layer)
 		?? slotProblem(state, data, item, tile)
 		?? launchProblem(state, launches)
-		?? "ok";
+		?? OK;
 }
 
 /** L'anteprima di un lancio: la casella con il suo problema. */
 export function previewLaunch(state, data, item, tile, launches)
 {
 	const problem = checkLaunch(state, data, item, tile, launches);
-	return [{ x: tile.x, y: tile.y, layer: "orbit", problem: problem === "ok" ? null : problem }];
+	return [{ x: tile.x, y: tile.y, layer: ORBIT, problem: problem === OK ? null : problem }];
 }
 
 /** Lancia: toglie l'oggetto dalla Rimessa e il propellente, usa un lancio, mette il satellite in orbita. */
@@ -175,6 +168,10 @@ export function launch(state, data, item, tile)
 	addSatellite(state, data, item, tile);
 }
 
+/** Se c'è un edificio completato che produce lanci: allora la mappa orbitale si apre, e resta aperta. */
+export const opensOrbit = (state, data) => state.buildings.some((building) => !building.construction
+	&& (data.buildings[building.building].operation?.production?.[LAUNCH] ?? 0) > 0);
+
 /**
  * Il passo Orbite (docs/core/turn.md): i lanci del turno (prodotti dai Silos nel passo Lavoro), la mappa che si apre
  * col primo Silos completato, la vita dei satelliti con l'avviso e la fine.
@@ -184,16 +181,13 @@ export function orbitStep(state, context)
 	const { data, report } = context;
 	report.orbit = { launches: state.stock[LAUNCH] ?? 0 };
 	state.orbit.launchesUsed = 0;
-	if(!state.orbit.opened)
-	{
-		state.orbit.opened = state.buildings.some((building) => !building.construction
-			&& (data.buildings[building.building].operation?.production?.[LAUNCH] ?? 0) > 0);
-	}
-	const warning = data.rules.warnings.satelliteExpiryTurns;
+	state.orbit.opened ||= opensOrbit(state, data);
 	for(const satellite of [...state.orbit.satellites])
 	{
 		satellite.turnsLeft -= 1;
-		if(satellite.turnsLeft === warning)
+		// Un satellite che vive meno dell'avviso lo riceve al primo turno.
+		const warning = Math.min(data.rules.warnings.satelliteExpiryTurns, data.buildings[satellite.building].lifecycle.lifetime - 1);
+		if(satellite.turnsLeft === warning && warning > 0)
 		{
 			report.facts.push({ type: "satelliteExpiring", building: satellite.building, turns: warning });
 		}
@@ -206,19 +200,30 @@ export function orbitStep(state, context)
 }
 
 /**
- * La mappa orbitale per l'interfaccia: aperta o no, la griglia, i lanci disponibili e usati, i posti aperti con il
- * satellite che c'è, i satelliti con la vita residua.
+ * La mappa orbitale per l'interfaccia: aperta o no, la griglia con il centro del pianeta, i lanci disponibili e usati,
+ * per orbita i posti occupati sui totali, i posti aperti con il satellite che c'è, i satelliti con la vita residua
+ * (`expiring` se è già arrivato l'avviso della fine).
  */
 export function orbitStatus(state, data, launches)
 {
 	const { orbit } = state;
-	const orbitOf = (satellite) => data.buildings[satellite.building].placement.requires;
+	const slots = openSlots(orbit).map(({ type, x, y, orbit: ring }) => ({ type, x, y, orbit: ring, satellite: satelliteAt(orbit, { x, y })?.id ?? null }));
 	return {
 		open: orbit.opened,
 		size: data.orbit.size,
+		center: orbitCenter(data.orbit),
 		planetRadius: data.orbit.planetRadius,
-		launches: { available: Math.max(0, launches - orbit.launchesUsed), used: orbit.launchesUsed },
-		slots: openSlots(orbit).map(({ type, x, y, orbit: ring }) => ({ type, x, y, orbit: ring, satellite: satelliteAt(orbit, { x, y })?.id ?? null })),
-		satellites: orbit.satellites.map(({ id, building, x, y, turnsLeft }) => ({ id, building, x, y, turnsLeft, orbit: orbitOf({ building }) }))
+		launches: { available: availableLaunches(state, launches), used: orbit.launchesUsed },
+		orbits: Object.keys(data.orbit.orbits).map((name) =>
+		{
+			const ring = slots.filter((slot) => slot.orbit === name);
+			return { orbit: name, used: ring.filter((slot) => slot.satellite !== null).length, total: ring.length };
+		}),
+		slots,
+		satellites: orbit.satellites.map(({ id, building, x, y, turnsLeft }) => ({
+			id, building, x, y, turnsLeft,
+			orbit: data.buildings[building].placement.requires,
+			expiring: turnsLeft <= data.rules.warnings.satelliteExpiryTurns
+		}))
 	};
 }

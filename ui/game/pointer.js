@@ -18,7 +18,8 @@
  *   un errore { kind: "error", reason, data } (ui/shared/saves-window.js).
  */
 
-import { LAYERS } from "../shared/layers.js";
+import { LAYERS, ORBIT } from "../shared/layers.js";
+import { placementLayer } from "../../core/game/game.js";
 import { OK } from "../../core/game/game.js";
 
 export function createPointer()
@@ -81,8 +82,10 @@ export function withFocus(pointer, { x, y, layer })
  */
 export function withLayer(pointer, layer, data)
 {
-	const building = pointer.building && data.buildings[pointer.building].placement.layer === layer ? pointer.building : null;
-	return { ...pointer, layer, building, lineStart: null };
+	const building = pointer.building && placementLayer(data, pointer.building) === layer ? pointer.building : null;
+	// La casella scelta resta fra gli strati del sito, non passa fra il sito e la mappa orbitale.
+	const selected = (layer === ORBIT) === (pointer.layer === ORBIT) ? pointer.selected : null;
+	return { ...pointer, layer, building, lineStart: null, selected };
 }
 
 /**

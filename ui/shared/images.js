@@ -19,6 +19,12 @@ export function terrainImage(planetType, layer, leveling)
 	return `images/planets/terrains/terrain_${planetType}_${layer}_${morphology(leveling)}.png`;
 }
 
+/** Il terreno stellato della mappa orbitale, uguale su ogni pianeta. */
+export const ORBIT_TERRAIN = "images/planets/terrains/terrain_orbit.png";
+
+/** L'immagine di un pianeta, dal nome scritto nei dati; la mappa orbitale la mette al centro. */
+export const planetImage = (image) => `images/planets/${image}`;
+
 /** I file di un'immagine scritta nei dati: uno solo, o tutte le varianti ({ default, ns, ew }, come i condotti). */
 const imageFiles = (image) => (typeof image === "string" ? [image] : Object.values(image ?? {}));
 
@@ -72,7 +78,7 @@ const INTERFACE_IMAGES = [
  */
 export function imageList(data)
 {
-	const paths = new Set(INTERFACE_IMAGES.map(interfaceImage));
+	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN]);
 	const add = (folder, image) =>
 	{
 		imageFiles(image).forEach((file) => paths.add(`images/${folder}/${file}`));

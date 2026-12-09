@@ -105,7 +105,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(slot)` | `ok` oppure `{ reason, data }`: `noStorage`, `badSlot` (non è 1-5), `gameOver` (partita persa), `storageFailed` |
 | `getMission()` | la missione della partita |
-| `getOrbit()` | `{ open, size, planetRadius, launches: { available, used }, slots: [{ type, x, y, orbit, satellite }], satellites: [{ id, building, x, y, turnsLeft, orbit }] }`: la mappa orbitale; i posti aperti con l'id del satellite che c'è (o null); i lanci disponibili sono quelli del turno previsto meno quelli usati ([orbit.md](orbit.md)) |
+| `getOrbit()` | `{ open, size, center, planetRadius, launches: { available, used }, orbits: [{ orbit, used, total }], slots: [{ type, x, y, orbit, satellite }], satellites: [{ id, building, x, y, turnsLeft, orbit, expiring }] }`: la mappa orbitale (`expiring` dall'avviso della fine); i posti aperti con l'id del satellite che c'è (o null); i lanci disponibili sono quelli del turno previsto meno quelli usati ([orbit.md](orbit.md)) |
 | `getEvents()` | `{ active: [{ event, turnsLeft }], countdowns: [{ event, turns }], environment }`: gli eventi duraturi in corso (0 turni: finisce al prossimo turno), i conti alla rovescia visibili e i modificatori ambientali adesso ([events.md](events.md)) |
 | `saveText()` | il testo del salvataggio, lo stesso degli slot: per il salvataggio su file |
 | `getSaves()` | `{ slots, canSave }`: gli slot del suo storage come `listSaves`, e se ora si può salvare |

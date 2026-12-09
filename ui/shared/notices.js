@@ -4,10 +4,10 @@
  */
 
 /** I fatti che sono pericoli: inizio di un evento, cibo in esaurimento, distruzioni e morti. */
-const DANGERS = ["eventStarted", "eventHappened", "foodShortage", "buildingDestroyed", "peopleKilled", "starvationDeaths", "autosaveFailed", "campaignSaveFailed"];
+const DANGERS = ["eventStarted", "eventHappened", "satelliteExpiring", "foodShortage", "buildingDestroyed", "peopleKilled", "starvationDeaths", "autosaveFailed", "campaignSaveFailed"];
 
 /** I fatti che sono avvisi: qualcosa non va, ma non è un pericolo immediato. */
-const WARNINGS = [
+const WARNINGS = ["satelliteExpired", 
 	"eventDamage", "buildingsStopped", "peopleInfected", "terrainChanged", "illnessDeaths", "colonistsSick", "clonesExpiring",
 	"clonesExpired", "constructionStalled", "disconnected", "maintenanceDamage", "materialsLost", "robotsWaiting", "productionBlocked"
 ];

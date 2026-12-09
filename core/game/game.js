@@ -37,12 +37,15 @@ import { surfacePreview } from "../map/site-stats.js";
 import { baseEnvironment, environment as environmentNow } from "../events/environment.js";
 import { initialEvents, eventsStatus } from "../events/events.js";
 import { createRandom } from "../random.js";
-import { createOrbit, putInOrbit, isOrbital, needsLaunch, checkLaunch, previewLaunch, launch, launchProblem, useLaunch, orbitStatus } from "../orbit/orbit.js";
+import { isOrbital } from "../orbit/orbital.js";
+import { createOrbit, putInOrbit, needsLaunch, checkLaunch, previewLaunch, launch, launchProblem, useLaunch, orbitStatus } from "../orbit/orbit.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
 /** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
 export { LAYERS, LEVELING, morphology } from "../map/site-generator.js";
 export { OK } from "../map/placement.js";
+/** La mappa orbitale come strato, e dove si piazza un oggetto (docs/core/orbit.md). */
+export { ORBIT, placementLayer } from "../orbit/orbital.js";
 /** I nomi delle code, per reorder. */
 export { RESEARCH_QUEUE, PRODUCTION_QUEUE } from "../production/queues.js";
 /** Le precedenze, dalla più alta, e i motivi di chi vorrebbe lavorare ma non ha ciò che serve. */
@@ -743,9 +746,10 @@ class Game
 	}
 
 	/**
-	 * La mappa orbitale (docs/core/orbit.md): `{ open, size, planetRadius, launches: { available, used }, slots, satellites }`;
+	 * La mappa orbitale (docs/core/orbit.md): `{ open, size, center, planetRadius, launches: { available, used }, orbits,
+	 * slots, satellites }`; `orbits` per orbita `{ orbit, used, total }`, i posti occupati sui totali;
 	 * i posti aperti `{ type, x, y, orbit, satellite }` (l'id del satellite o null), i satelliti
-	 * `{ id, building, x, y, turnsLeft, orbit }`. I lanci disponibili sono quelli del turno previsto meno quelli usati.
+	 * `{ id, building, x, y, turnsLeft, orbit, expiring }`. I lanci disponibili sono quelli del turno previsto meno quelli usati.
 	 */
 	getOrbit()
 	{
@@ -775,17 +779,17 @@ class Game
 		}
 		if(!isRobot(data, item))
 		{
-			const launched = needsLaunch(data, item);
+			const usesLaunch = needsLaunch(data, item);
 			return {
 				check: (...args) =>
 				{
 					const check = checkPlacement(this.#state, data, ...args);
-					return check === OK && launched ? launchProblem(this.#state, this.#launches()) ?? OK : check;
+					return check === OK && usesLaunch ? launchProblem(this.#state, this.#launches()) ?? OK : check;
 				},
 				preview: (...args) => previewPlacement(this.#state, data, ...args),
 				place: (state, ...args) =>
 				{
-					if(launched)
+					if(usesLaunch)
 					{
 						useLaunch(state);
 					}
