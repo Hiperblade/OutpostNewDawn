@@ -7,6 +7,22 @@
 
 const NORMAL = 50;
 
+/** I modificatori ambientali: quelli del primo tipo di pianeta, che li ha tutti. */
+export const modifiersOf = (data) => Object.keys(Object.values(data.planets.planetTypes)[0].environment);
+
+/** Se `value` è un valore ammesso per un modificatore. */
+export const isModifierValue = (value) => typeof value === "number" && value >= 0 && value <= 100;
+
+/**
+ * La produzione di un edificio con `environment` per il fattore del suo modificatore, senza arrotondare: chi la usa
+ * arrotonda per difetto (a parte dal rendimento, quindi anche oltre il normale). Senza modificatore è quella dei dati.
+ */
+export function environmentalProduction(state, data, item)
+{
+	const factor = productionFactor(state, data, item);
+	return Object.fromEntries(Object.entries(data.buildings[item].operation?.production ?? {}).map(([material, amount]) => [material, amount * factor]));
+}
+
 /** I modificatori di partenza di una missione: tipo di pianeta, pianeta, sito e missione, uno sopra l'altro. */
 export function baseEnvironment(data, mission)
 {
@@ -28,6 +44,7 @@ const clamp = (value) => Math.max(0, Math.min(100, value));
 export function environment(state, modifier)
 {
 	return state.events.active
+		.filter((entry) => entry.from <= state.turn)
 		.flatMap((event) => event.environment ?? [])
 		.filter((change) => change.modifier === modifier)
 		.reduce((value, change) => clamp(change.value ?? value + change.change), state.environment[modifier]);

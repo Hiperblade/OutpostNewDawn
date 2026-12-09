@@ -17,9 +17,9 @@ Per ora ci sono le sezioni Edifici fermi, Energia, Manutenzione, Manodopera e ro
 
 | Sezione | Riepilogo da chiusa | Espansa |
 |---|---|---|
-| Eventi in corso (solo se ce ne sono) | nome, turni rimasti | effetti |
+| Eventi in corso (solo se ce ne sono, o ci sono conti alla rovescia visibili) | nomi degli eventi | per ciascuno turni rimasti ed effetti (la descrizione); i conti alla rovescia "fra N turni" |
 | Obiettivi | tappa, requisiti fatti/totali, turni rimasti | requisiti |
-| Notifiche | numero di pericoli, avvisi e informazioni dell'ultimo turno | elenco |
+| Notifiche | numero di pericoli, avvisi e informazioni dell'ultimo turno giocato | elenco, i pericoli per primi |
 | Edifici fermi | numero, con le icone dei motivi (energia 3, personale 2…) | elenco per motivo |
 | Energia | barra di bilancio, riserve | chi produce e chi consuma |
 | Manutenzione | barra disponibile/necessaria, squadre di emergenza | edifici danneggiati |

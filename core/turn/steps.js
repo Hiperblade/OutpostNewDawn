@@ -16,8 +16,8 @@ import { activeEventsStep, newEventsStep } from "../events/events.js";
 
 export const STEPS = [activeEventsStep, laborStep, workStep, maintenanceStep, robotsStep, populationStep, arrivalsStep, newEventsStep];
 
-/** Il passo che la previsione salta: i nuovi eventi si scoprono solo giocando il turno. */
-export const NEW_EVENTS = newEventsStep;
+/** I passi che la previsione salta: i nuovi eventi si scoprono solo giocando il turno. */
+export const SKIPPED_IN_FORECAST = [newEventsStep];
 
 /** I passi dopo la chiusura del turno, sullo stato già chiuso: scorte assestate e turno avanzato. */
 export const AFTER_CLOSE = [outcomeStep];

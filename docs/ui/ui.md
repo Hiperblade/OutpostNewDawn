@@ -198,9 +198,9 @@ Disposizione di OutpostTLH:
 ### Fatti del turno
 
 - **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa (`ui/game/outcome-window.js`, vista `window`). Quella della tappa, con titolo e testo, si apre una volta per tappa finché il giocatore non preme Avanti (`seenStage` del puntatore); quelle di vittoria e sconfitta restano finché non sceglie. Mentre è aperta la tastiera non comanda il gioco. "Menù" torna al menù iniziale; "Prossima missione" c'è nelle campagne.
-- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli (inizio di un evento, cibo in esaurimento, satellite in scadenza).
-- **Sezione Notifiche del Report:** tutto il resto.
-- Quale fatto va dove lo decide una tabella in `ui/shared`, non le viste.
+- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli dell'ultimo turno giocato (inizio di un evento, cibo in esaurimento, distruzioni, morti; poi satellite in scadenza), in basso a sinistra, per circa 6 secondi, una volta per turno. Un clic apre il Report sulle Notifiche. `ui/game/notices-box.js`, vista `notices` `{ turn, items }`.
+- **Sezione Notifiche del Report:** tutti i fatti dell'ultimo turno giocato (non della previsione), i pericoli in rosso, gli avvisi in giallo, poi le informazioni.
+- Quale fatto va dove lo decide una tabella in `ui/shared/notices.js` (`noticeLevel`, `noticesOf`, `noticeText`), non le viste. Un evento istantaneo ha il suo fatto, `eventHappened`.
 
 ### Tastiera
 

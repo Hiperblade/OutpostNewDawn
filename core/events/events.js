@@ -10,7 +10,7 @@
 
 import { MEASURES, isMet } from "../mission/measures/index.js";
 import { environmentFactor } from "./environment.js";
-import { EFFECTS, TARGETED, amountOf, targetsOf } from "./effects.js";
+import { EFFECTS, amountOf, targetsOf } from "./effects.js";
 
 /** Lo stato degli eventi a inizio partita. */
 export const initialEvents = () => ({ active: [], happened: [], recovery: 0 });
@@ -23,6 +23,12 @@ export function eventsOf(data, mission)
 {
 	return { ...(mission.events === false ? {} : data.events), ...mission.missionEvents };
 }
+
+/** Se l'evento in corso agisce già: parte il turno dopo la sua partenza. */
+const isActing = (state, entry) => entry.from <= state.turn;
+
+/** Gli eventi in corso che agiscono già in questo turno. */
+export const actingEvents = (state) => state.events.active.filter((entry) => isActing(state, entry));
 
 /** Se l'evento è istantaneo: agisce una volta sola, il turno dopo la partenza. */
 const isInstant = (event) => event.duration === 0;
@@ -39,7 +45,7 @@ const conditionsMet = (state, data, report, event) => (event.trigger.conditions 
 	.every((condition) => isMet(condition, conditionValue(state, data, report, condition)));
 
 /** Il bersaglio di un effetto che lo sceglie, se l'evento ne ha uno: il suo selettore, o null. */
-const targetOf = (event) => event.effects.find((effect) => TARGETED.includes(effect.effect))?.target ?? null;
+const targetOf = (event) => event.effects.find((effect) => EFFECTS[effect.effect].targeted)?.target ?? null;
 
 /**
  * La probabilità per turno: quella dell'innesco, per il fattore del modificatore `scaledBy`; negli eventi istantanei con
@@ -54,10 +60,13 @@ function chanceOf(state, data, event, targets)
 	return Math.min(1, probability * environment * risk);
 }
 
+/** Se l'evento è `once` ed è già successo: non partirà più. */
+const isUsedUp = (state, id, event) => Boolean(event.trigger.once) && state.events.happened.includes(id);
+
 /** Se l'evento può partire: non già in corso se è duraturo, non già successo se è `once`, condizioni vere. */
 function canStart(state, data, report, id, event)
 {
-	return !(event.trigger.once && state.events.happened.includes(id))
+	return !isUsedUp(state, id, event)
 		&& !(!isInstant(event) && state.events.active.some((entry) => entry.id === id))
 		&& conditionsMet(state, data, report, event);
 }
@@ -70,12 +79,13 @@ function effectContext(state, context, events)
 	return effects;
 }
 
-/** Fa partire un evento: durata e intensità estratte, bersagli scelti, il fatto `eventStarted`. */
+/** Fa partire un evento: durata e intensità estratte, bersagli scelti, il fatto `eventStarted` (`eventHappened` se istantaneo). */
 function startEvent(state, context, id, event)
 {
 	const duration = amountOf(event.duration, context.random);
-	const entry = { id, duration, turnsLeft: duration, intensity: amountOf(event.intensity ?? 1, context.random) };
-	context.addFact({ type: "eventStarted", event: id, turns: duration });
+	// Agisce dal turno dopo: anche un evento avviato da un altro, all'inizio di un turno, aspetta il prossimo.
+	const entry = { id, from: state.turn + 1, duration, turnsLeft: duration, intensity: amountOf(event.intensity ?? 1, context.random) };
+	context.addFact(isInstant(event) ? { type: "eventHappened", event: id } : { type: "eventStarted", event: id, turns: duration });
 	event.effects.forEach((effect) => EFFECTS[effect.effect].start?.(state, context, entry, effect));
 	state.events.active.push(entry);
 	if(!state.events.happened.includes(id))
@@ -105,7 +115,7 @@ export function activeEventsStep(state, context)
 	const events = eventsOf(context.data, context.mission);
 	const effects = effectContext(state, context, events);
 	state.events.recovery = Math.max(0, state.events.recovery - 1);
-	for(const entry of [...state.events.active])
+	for(const entry of state.events.active.filter((each) => isActing(state, each)))
 	{
 		const event = events[entry.id];
 		if(!isInstant(event) && entry.turnsLeft === 0)
@@ -138,7 +148,7 @@ export function newEventsStep(state, context)
 			continue;
 		}
 		const target = targetOf(event);
-		const targets = target ? targetsOf(state, data, target) : [];
+		const targets = target ? targetsOf(state, data, target, report.work) : [];
 		if(target && targets.length === 0)
 		{
 			continue;
@@ -151,7 +161,7 @@ export function newEventsStep(state, context)
 }
 
 /** Gli edifici fermati dagli eventi in corso, per id. */
-export const stoppedByEvents = (state) => new Set(state.events.active.flatMap((entry) => entry.stopped ?? []));
+export const stoppedByEvents = (state) => new Set(actingEvents(state).flatMap((entry) => entry.stopped ?? []));
 
 /** Il fattore della guarigione spontanea: doppia nei turni dopo un'epidemia. */
 export const recoveryFactor = (state) => (state.events.recovery > 0 ? 2 : 1);
@@ -167,7 +177,7 @@ export function eventsStatus(state, data, mission)
 	const active = state.events.active.filter((entry) => !isInstant(events[entry.id]))
 		.map((entry) => ({ event: entry.id, turnsLeft: entry.turnsLeft }));
 	const countdowns = Object.entries(events)
-		.filter(([id, event]) => !(event.trigger.once && state.events.happened.includes(id)) && !active.some((each) => each.event === id))
+		.filter(([id, event]) => !isUsedUp(state, id, event) && !active.some((each) => each.event === id))
 		.flatMap(([id, event]) => (event.trigger.conditions ?? [])
 			.filter((condition) => condition.visible && condition.measure === "turn" && (condition.compare ?? "atLeast") === "atLeast" && condition.value > state.turn)
 			.map((condition) => ({ event: id, turns: condition.value - state.turn })));

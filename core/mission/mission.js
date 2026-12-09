@@ -6,11 +6,11 @@
  * quelli sempre attivi, "turnLimit" per il limite di turni tradotto in condizione di sconfitta.
  */
 
-import { MEASURES, COMPARES, checkMeasure } from "./measures/index.js";
+import { MEASURES, checkMeasure } from "./measures/index.js";
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js";
 import { checkEvent, checkEnvironment } from "../events/validate.js";
+import { eventsOf } from "../events/events.js";
 
-export { COMPARES };
 export const OUTCOMES = ["none", "victory", "defeat"];
 
 /** La chiave del limite di turni fra gli obiettivi. */
@@ -123,7 +123,7 @@ export function validateMission(mission, data)
 		report("events", "gli eventi standard sono tutti accesi (true) o tutti spenti (false)");
 	}
 	checkEnvironment("environment", mission.environment, data, report);
-	const events = { ...data.events, ...mission.missionEvents };
+	const events = eventsOf(data, mission);
 	for(const [id, event] of Object.entries(mission.missionEvents ?? {}))
 	{
 		const where = `missionEvents.${id}`;

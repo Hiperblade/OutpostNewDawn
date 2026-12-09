@@ -36,7 +36,7 @@ export const COMPARES = ["atLeast", "atMost"];
 export const isMet = ({ compare = "atLeast", value }, current) => (compare === "atLeast" ? current >= value : current <= value);
 
 /** Se `value` va bene per un parametro del tipo `kind` (vedi `kinds` sopra). */
-function fitsKind(kind, value, data)
+export function fitsKind(kind, value, data)
 {
 	if(Array.isArray(kind))
 	{

@@ -105,7 +105,7 @@ test("il rischio moltiplica la probabilità e pesa la scelta del bersaglio: senz
 	// Due Bobine con rischio 1: 0,5 × 2 = 1, l'evento parte di sicuro.
 	const gameData = workData(data, { electrostaticCoil: { consumption: {}, production: { power: 100 } }, agridome: { consumption: {}, production: { power: 1 } } });
 	const twice = workGame({ mission: withEvents({ meltdown: meltdown(0.5) }), data: gameData, items: ["electrostaticCoil", "electrostaticCoil"] }).game;
-	assert.equal(factsOf(twice.advanceTurn(), "eventStarted").length, 1);
+	assert.deepEqual(factsOf(twice.advanceTurn(), "eventHappened"), [{ type: "eventHappened", event: "meltdown" }], "un istantaneo non ha durata");
 	assert.equal(factsOf(twice.advanceTurn(), "buildingDestroyed").length, 1, "un istantaneo agisce una volta, il turno dopo");
 
 	// Bobina con rischio 0 e Cupola con rischio 1: la Cupola è sempre il bersaglio.
@@ -120,7 +120,7 @@ test("il rischio moltiplica la probabilità e pesa la scelta del bersaglio: senz
 	const safe = structuredClone(risky);
 	safe.buildings.agridome.risk = 0;
 	const none = workGame({ mission: withEvents({ meltdown: meltdown(1) }), data: safe, items: ["electrostaticCoil", "agridome"] }).game;
-	assert.deepEqual(factsOf(none.advanceTurn(), "eventStarted"), [], "rischio totale 0: probabilità 0");
+	assert.deepEqual(factsOf(none.advanceTurn(), "eventHappened"), [], "rischio totale 0: probabilità 0");
 });
 
 test("le persone: un'epidemia contagia i coloni sani; un evento istantaneo uccide", () =>

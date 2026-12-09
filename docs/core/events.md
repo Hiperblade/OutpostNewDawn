@@ -26,14 +26,14 @@ Un evento cambia un modificatore per la sua durata (`value` lo sostituisce, `cha
     "duration": 0,
     "trigger": { "probability": 0.02,
                  "conditions": [{ "measure": "buildings", "params": { "consumes": "radioactiveBar", "state": "active" }, "compare": "atLeast", "value": 1 }] },
-    "effects": [{ "effect": "destroyInRadius", "target": { "consumes": "radioactiveBar" }, "radius": 3 }]
+    "effects": [{ "effect": "destroyInRadius", "target": { "consumes": "radioactiveBar", "state": "active" }, "radius": 3 }]
   }
 }
 ```
 
 - `duration`: turni (o intervallo, estratto alla partenza), 0 = istantaneo. Un evento duraturo non riparte mentre è in corso. `intensity` (numero o intervallo, 1 se manca) moltiplica il danno e la probabilità di distruzione.
 - `trigger`: probabilità per turno, eventualmente `scaledBy` un modificatore, valida finché tutte le `conditions` sono vere. Le condizioni usano le misure degli obiettivi e sono nascoste; `"visible": true` su una condizione `turn` `atLeast` la mostra come conto alla rovescia. `once`: al massimo una volta per partita.
-- **Tempi**: un evento parte alla fine del turno (passo Nuovi eventi) e agisce dal turno dopo, all'inizio (passo Eventi in corso). Un evento duraturo di durata N agisce per N turni e finisce all'inizio del turno dopo; un istantaneo agisce una volta e finisce. La previsione non fa partire eventi nuovi: gli imprevisti si scoprono solo giocando il turno.
+- **Tempi**: un evento parte alla fine del turno (passo Nuovi eventi) e agisce dal turno dopo, all'inizio (passo Eventi in corso). Un evento duraturo di durata N agisce per N turni e finisce all'inizio del turno dopo; un istantaneo agisce una volta e finisce. Anche un evento avviato da `then`, all'inizio di un turno, agisce solo dal turno dopo. La previsione non fa partire eventi nuovi: gli imprevisti si scoprono solo giocando il turno. Il bersaglio di `destroyInRadius` si sceglie alla partenza fra quelli possibili adesso; se quando l'effetto arriva l'edificio bersaglio non c'è più (demolito, distrutto), non succede niente, e nemmeno il `changeTerrain` che segue. L'Epidemia aliena non parte se il Vaccino è già studiato.
 - Misure nuove per le condizioni: `discovery`, `wellbeing`, `happiness`, `uncontainedNests`.
 
 ## Effetti
@@ -85,6 +85,7 @@ Inizio, effetti di ogni turno e fine di un evento sono fatti del resoconto del t
 | Fatto | Campi |
 |---|---|
 | `eventStarted` | `event`, `turns` |
+| `eventHappened` | `event` (un istantaneo, al posto di `eventStarted`) |
 | `eventEnded` | `event` (solo i duraturi) |
 | `buildingsStopped` | `event`, `count` |
 | `eventDamage` | `event`, `count` (edifici colpiti) |

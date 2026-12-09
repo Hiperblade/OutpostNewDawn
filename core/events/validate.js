@@ -4,13 +4,11 @@
  * dati; qui il significato. `report(where, problem)` riceve i problemi.
  */
 
-import { checkMeasure } from "../mission/measures/index.js";
-import { SELECTOR_FIELDS } from "../buildings/select.js";
+import { checkMeasure, fitsKind } from "../mission/measures/index.js";
+import { SELECTOR_KINDS } from "../buildings/select.js";
 import { LAYERS, LEVELING } from "../map/site-generator.js";
-import { EFFECTS, NEEDS_AREA } from "./effects.js";
-
-/** I modificatori ambientali: quelli del primo tipo di pianeta, che li ha tutti. */
-export const modifiersOf = (data) => Object.keys(Object.values(data.planets.planetTypes)[0].environment);
+import { EFFECTS } from "./effects.js";
+import { modifiersOf, isModifierValue } from "./environment.js";
 
 const isShare = (value) => typeof value === "number" && value >= 0 && value <= 1;
 const isCount = (value) => Number.isInteger(value) && value >= 0;
@@ -28,22 +26,13 @@ function checkSelector(where, selector, data, report, resources = false)
 		}
 		return;
 	}
-	const valid = {
-		building: (value) => value in data.buildings,
-		layer: (value) => LAYERS.includes(value),
-		staffed: (value) => typeof value === "boolean",
-		consumes: (value) => value in data.materials,
-		produces: (value) => value in data.materials,
-		category: (value) => Object.values(data.buildings).some((building) => building.category === value),
-		state: (value) => ["built", "active", "stopped"].includes(value)
-	};
 	for(const [field, value] of Object.entries(selector ?? {}))
 	{
-		if(!SELECTOR_FIELDS.includes(field))
+		if(!(field in SELECTOR_KINDS))
 		{
 			report(where, `il selettore non ha il campo "${field}"`);
 		}
-		else if(!valid[field](value))
+		else if(!fitsKind(SELECTOR_KINDS[field], value, data))
 		{
 			report(where, `"${value}" non va bene per "${field}"`);
 		}
@@ -58,7 +47,7 @@ const EFFECT_CHECKS = {
 		{
 			report(where, `il modificatore "${modifier}" non esiste`);
 		}
-		if((value === undefined) === (change === undefined) || (value !== undefined && !(value >= 0 && value <= 100)) || (change !== undefined && typeof change !== "number"))
+		if((value === undefined) === (change === undefined) || (value !== undefined && !isModifierValue(value)) || (change !== undefined && typeof change !== "number"))
 		{
 			report(where, "serve un nuovo valore da 0 a 100 (value) oppure una variazione (change)");
 		}
@@ -157,11 +146,11 @@ export function checkEvent(where, event, data, events, report)
 			report(at, `l'effetto "${effect.effect}" non esiste`);
 			return;
 		}
-		if(NEEDS_AREA.includes(effect.effect) && !hasArea)
+		if(EFFECTS[effect.effect].needsArea && !hasArea)
 		{
-			report(at, `"${effect.effect}" vuole prima un effetto con un'area (destroyInRadius)`);
+			report(at, `"${effect.effect}" vuole prima un effetto con un'area (${Object.keys(EFFECTS).filter((name) => EFFECTS[name].makesArea).join(", ")})`);
 		}
-		hasArea ||= effect.effect === "destroyInRadius";
+		hasArea ||= Boolean(EFFECTS[effect.effect].makesArea);
 		EFFECT_CHECKS[effect.effect](at, effect, { data, events, report });
 	});
 	if(!Array.isArray(event.effects) || event.effects.length === 0)
@@ -179,7 +168,7 @@ export function checkEnvironment(where, environment, data, report)
 		{
 			report(where, `il modificatore "${modifier}" non esiste`);
 		}
-		else if(!(typeof value === "number" && value >= 0 && value <= 100))
+		else if(!isModifierValue(value))
 		{
 			report(where, `${modifier} va da 0 a 100`);
 		}

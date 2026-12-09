@@ -8,6 +8,7 @@ import { LAYERS, stepLayer } from "../shared/layers.js";
 import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
+import { noticesOf, toastsOf } from "../shared/notices.js";
 
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
@@ -228,6 +229,26 @@ function livingOf(game)
 }
 
 /**
+ * Gli eventi del Report (docs/ui/reports.md, "Eventi in corso"): quelli in corso con i turni rimasti e i conti alla
+ * rovescia visibili; null se non ce n'è nessuno, e la sezione non c'è.
+ */
+function eventsOf(game)
+{
+	const { active, countdowns } = game.getEvents();
+	return active.length + countdowns.length > 0 ? { active, countdowns } : null;
+}
+
+/** Gli avvisi brevi: i pericoli dell'ultimo turno giocato, con il turno, perché si mostrino una volta sola. */
+function noticesView(game)
+{
+	const report = game.getLastReport();
+	return {
+		turn: report?.turn ?? null,
+		items: toastsOf(report?.facts ?? [])
+	};
+}
+
+/**
  * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
  * Cibo, Popolazione, Manodopera e robot, Materiali e Spazi.
  * - `food`: il cibo della Partita con il suo livello; `population`: vedi populationOf;
@@ -273,7 +294,9 @@ function reportOf(game)
 		},
 		materials: game.getMaterialBalance(),
 		spaces: game.getSpaces(),
-		objectives: objectivesOf(game.getObjectives())
+		objectives: objectivesOf(game.getObjectives()),
+		events: eventsOf(game),
+		notifications: noticesOf(game.getLastReport()?.facts ?? [])
 	};
 }
 
@@ -512,6 +535,7 @@ export function buildGameView(game, data, pointer = {})
 		window: windowOf(objectives, state.turn, pointer),
 		saves: pointer.savesOpen ? { ...game.getSaves(), inGame: true } : null,
 		dialog: pointer.dialog ?? null,
+		notices: noticesView(game),
 		report: pointer.page === "report" ? reportOf(game) : null,
 		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
 		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,

@@ -104,6 +104,8 @@ test("un caricamento fallisce con un motivo chiaro: testo rotto, versione troppo
 	assert.deepEqual(loadGameText(teleporter, { data }), { reason: "missingData", data: { kind: "buildings", ids: ["teleporter"] } });
 	const unobtainium = changed(text, (save) => { save.state.stock.unobtainium = 3; });
 	assert.deepEqual(loadGameText(unobtainium, { data }), { reason: "missingData", data: { kind: "materials", ids: ["unobtainium"] } });
+	const vanished = changed(text, (save) => { save.state.events.active.push({ id: "comet", from: 1, duration: 2, turnsLeft: 2, intensity: 1 }); });
+	assert.deepEqual(loadGameText(vanished, { data }), { reason: "missingData", data: { kind: "events", ids: ["comet"] } }, "un evento in corso che i dati non hanno più");
 	const badMission = changed(text, (save) => { save.mission.turnLimit = -1; });
 	assert.equal(loadGameText(badMission, { data }).reason, "invalidMission");
 });

@@ -67,7 +67,10 @@
     "trigger": {
       "probability": 0.25,
       "scaledBy": "biosphere",
-      "conditions": [{"measure": "uncontainedNests", "compare": "atLeast", "value": 1}]
+      "conditions": [
+        {"measure": "uncontainedNests", "compare": "atLeast", "value": 1},
+        {"measure": "study", "params": {"study": "vaccine"}, "compare": "atMost", "value": 0}
+      ]
     },
     "effects": [{"effect": "disease", "contagion": 0.1, "alien": true}]
   },
@@ -105,7 +108,7 @@
         }
       ]
     },
-    "effects": [{"effect": "destroyInRadius", "target": {"consumes": "radioactiveBar"}, "radius": 3}]
+    "effects": [{"effect": "destroyInRadius", "target": {"consumes": "radioactiveBar", "state": "active"}, "radius": 3}]
   },
   "deepEruption": {
     "duration": 0,

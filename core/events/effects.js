@@ -3,11 +3,14 @@
  * avere `start` (alla partenza dell'evento: sceglie i bersagli), `apply` (a ogni turno dell'evento, dal turno dopo la
  * partenza; una volta sola negli eventi istantanei) ed `end` (alla fine di un evento duraturo).
  *
+ * `targeted`: sceglie un bersaglio (l'evento parte solo se ce n'è uno); `makesArea` / `needsArea`: lascia un'area o
+ * ne vuole una da un effetto precedente dello stesso evento.
+ *
  * Ognuno riceve (state, context, entry, effect): `context` è quello del passo, con `data`, `random`, `addFact`
  * e `startEvent(id)`; `entry` l'evento in corso nello stato; `effect` la voce dell'effetto nei dati.
  */
 
-import { selectBuildings } from "../buildings/select.js";
+import { selectBuildings, riskOf } from "../buildings/select.js";
 import { damageBuilding } from "../map/lifecycle.js";
 import { partsOf } from "../map/placement.js";
 import { LEVELING } from "../map/site-generator.js";
@@ -28,22 +31,20 @@ function pickSome(items, count, random)
 	return Array.from({ length: Math.min(count, left.length) }, () => left.splice(Math.floor(random.next() * left.length), 1)[0]);
 }
 
-/** Il rischio di un edificio (docs/data/buildings.md): 1 se non lo dice. */
-export const riskOf = (data, building) => data.buildings[building.building].risk ?? 1;
-
 /**
  * I bersagli possibili di un effetto con `target`: le risorse del tipo `resource`, o gli edifici del selettore, con il
- * peso per la scelta (il rischio per gli edifici, 1 per le risorse) e il punto `{ x, y, layer }`.
+ * peso per la scelta (il rischio per gli edifici, 1 per le risorse), il punto `{ x, y, layer }` e l'id dell'edificio.
+ * `work` è il lavoro dell'ultimo turno, per i selettori con `state`.
  */
-export function targetsOf(state, data, target)
+export function targetsOf(state, data, target, work = null)
 {
 	if(target.resource)
 	{
 		return state.site.resources.filter((resource) => resource.type === target.resource)
 			.map(({ x, y, layer }) => ({ x, y, layer, weight: 1 }));
 	}
-	return selectBuildings(state, data, target)
-		.map((building) => ({ x: building.x, y: building.y, layer: building.layer, weight: riskOf(data, building) }));
+	return selectBuildings(state, data, target, work)
+		.map((building) => ({ building: building.id, x: building.x, y: building.y, layer: building.layer, weight: riskOf(data, building) }));
 }
 
 /** Un bersaglio scelto in proporzione al peso. */
@@ -76,8 +77,8 @@ function isInArea(data, building, area)
 }
 
 /** Gli edifici attivi che rallentano le epidemie: ognuno dimezza il contagio. */
-const slowingBuildings = (state, data) => state.buildings
-	.filter((building) => !building.construction && building.on !== false && data.buildings[building.building].operation?.slowsEpidemic);
+const slowingBuildings = (state, data) => selectBuildings(state, data)
+	.filter((building) => building.on !== false && data.buildings[building.building].operation?.slowsEpidemic);
 
 export const EFFECTS = {
 	/** Cambia un modificatore ambientale per la durata dell'evento: `value` lo sostituisce, `change` gli somma. */
@@ -164,13 +165,29 @@ export const EFFECTS = {
 	 * poi distrugge gli edifici dello stesso strato con una parte entro `radius` caselle. L'area resta per changeTerrain.
 	 */
 	destroyInRadius: {
-		start(state, { data, random }, entry, { target, radius })
+		targeted: true,
+		makesArea: true,
+		start(state, { data, random, report }, entry, { target, radius })
 		{
-			const { x, y, layer } = pickWeighted(targetsOf(state, data, target), random);
+			const targets = targetsOf(state, data, target, report.work);
+			if(targets.length === 0)
+			{
+				// Un evento avviato da un altro può non trovare bersagli: allora non fa niente.
+				Object.assign(entry, { area: null, target: null });
+				return;
+			}
+			const { building, x, y, layer } = pickWeighted(targets, random);
 			entry.area = { x, y, layer, radius };
+			entry.target = building ?? null;
 		},
 		apply(state, { data, addFact }, entry)
 		{
+			// Un edificio bersaglio demolito o distrutto nel frattempo non esplode più: niente area.
+			if(!entry.area || (entry.target !== null && !state.buildings.some((building) => building.id === entry.target)))
+			{
+				entry.area = null;
+				return;
+			}
 			state.buildings.filter((building) => isInArea(data, building, entry.area))
 				.forEach((building) => damageBuilding(state, data, building, building.integrity, addFact));
 		}
@@ -178,8 +195,13 @@ export const EFFECTS = {
 
 	/** La stessa area di destroyInRadius prende la morfologia `terrain`. */
 	changeTerrain: {
+		needsArea: true,
 		apply(state, { addFact }, entry, { terrain })
 		{
+			if(!entry.area)
+			{
+				return;
+			}
 			const cells = state.site.layers[entry.area.layer];
 			tilesOf(state, entry.area).forEach(({ x, y }) => cells[tileIndex(state.site.size, x, y)] = LEVELING[terrain]);
 			addFact({ type: "terrainChanged", event: entry.id, layer: entry.area.layer, area: entry.area });
@@ -194,9 +216,3 @@ export const EFFECTS = {
 		}
 	}
 };
-
-/** Gli effetti che scelgono un bersaglio: un evento con uno di questi parte solo se c'è un bersaglio possibile. */
-export const TARGETED = ["destroyInRadius"];
-
-/** Gli effetti che hanno bisogno dell'area di un effetto precedente. */
-export const NEEDS_AREA = ["changeTerrain"];

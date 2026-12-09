@@ -773,3 +773,34 @@ html, body, #app
 .cargo-amount { width: 40px; text-align: center; }
 .cargo-item .start-button { padding: 0 8px; }
 .cargo-problem { margin-top: 10px; color: rgb(220, 50, 40); }
+
+/* Gli avvisi brevi e le notifiche (docs/ui/ui.md, "Fatti del turno"). */
+.notices-box
+{
+	position: absolute;
+	left: 12px;
+	bottom: 60px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-width: 360px;
+	pointer-events: none;
+}
+.notice
+{
+	padding: 6px 10px;
+	background: rgba(0, 0, 0, 0.85);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+	cursor: pointer;
+	pointer-events: auto;
+	animation: notice-fade 6s forwards;
+}
+.notice.danger, .report-notice.danger { color: rgb(255, 170, 160); }
+.notice.danger { border-color: rgb(220, 50, 40); }
+.notice.warning, .report-notice.warning { color: rgb(250, 230, 150); }
+.notice.warning { border-color: rgb(230, 200, 40); }
+@keyframes notice-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.report-notice, .report-event { padding: 2px 6px; border-left: 3px solid transparent; }
+.report-notice.danger { border-left-color: rgb(220, 50, 40); }
+.report-notice.warning { border-left-color: rgb(230, 200, 40); }

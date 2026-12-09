@@ -2,7 +2,7 @@
  * Il turno (docs/core/turn.md): i passi in ordine, la chiusura, poi l'esito. Turno vero e previsione sono lo stesso codice.
  */
 
-import { STEPS, AFTER_CLOSE, NEW_EVENTS } from "./steps.js";
+import { STEPS, AFTER_CLOSE, SKIPPED_IN_FORECAST } from "./steps.js";
 import { settleStock, createLedger } from "../colony/stock.js";
 import { learnSurfaceDeposits } from "../map/deposits.js";
 
@@ -19,7 +19,7 @@ export function runTurn(state, context, { outcome = true, newEvents = true } = {
 	const report = { turn: state.turn, facts: [] };
 	// Il registro del turno: scorte a inizio turno e ciò che arriva senza essere prodotto.
 	const stepContext = { ...context, report, ledger: createLedger(state) };
-	for(const step of STEPS.filter((each) => newEvents || each !== NEW_EVENTS))
+	for(const step of STEPS.filter((each) => newEvents || !SKIPPED_IN_FORECAST.includes(each)))
 	{
 		step(state, stepContext);
 	}

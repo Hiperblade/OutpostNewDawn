@@ -4,9 +4,19 @@
  */
 
 import { buildingStatus } from "./status.js";
+import { LAYERS } from "../map/site-generator.js";
 
-/** I campi di un selettore di edifici; `resource` seleziona invece le risorse. */
-export const SELECTOR_FIELDS = ["building", "layer", "staffed", "consumes", "produces", "category", "state"];
+/**
+ * I campi di un selettore di edifici e che cosa vale ciascuno, con i tipi delle misure (core/mission/measures/index.js):
+ * una raccolta dei dati, "buildingCategory" o l'elenco dei valori. `resource` seleziona invece le risorse.
+ */
+export const SELECTOR_KINDS = {
+	building: "buildings", layer: LAYERS, staffed: [true, false], consumes: "materials", produces: "materials",
+	category: "buildingCategory", state: ["built", "active", "stopped"]
+};
+
+/** Il rischio di un edificio (docs/data/buildings.md): 1 se non lo dice. */
+export const riskOf = (data, building) => data.buildings[building.building].risk ?? 1;
 
 /** Se l'edificio ha nel lavoro dell'ultimo turno lo stato chiesto: `active` ha lavorato, `stopped` no. */
 function hasState(building, work, wanted)

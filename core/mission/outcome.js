@@ -26,8 +26,6 @@ export const measureOf = (objective, state, data, report) => MEASURES[objective.
 /** Se il valore soddisfa il confronto dell'obiettivo. */
 import { isMet } from "./measures/index.js";
 
-export { isMet };
-
 /** Se la partita è finita: persa, oppure vinta e la colonia non prosegue. */
 export const isOver = (state) => state.outcome.result !== null && !state.outcome.continued;
 

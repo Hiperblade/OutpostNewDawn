@@ -18,6 +18,7 @@ import * as reportPage from "../reports/report-page.js";
 import * as studiesPage from "../reports/studies-page.js";
 import * as productionPage from "../reports/production-page.js";
 import * as objectivesBox from "./objectives-box.js";
+import * as noticesBox from "./notices-box.js";
 import * as outcomeWindow from "./outcome-window.js";
 import * as savesWindow from "../shared/saves-window.js";
 import { randomSeed } from "../shared/seed.js";
@@ -133,7 +134,7 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 		// La missione dopo nella campagna della Partita in corso, che un caricamento può cambiare.
 		nextMission: () => nextMission(game)
 	};
-	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, objectivesBox, reportPage, studiesPage, productionPage, outcomeWindow, savesWindow]
+	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, objectivesBox, noticesBox, reportPage, studiesPage, productionPage, outcomeWindow, savesWindow]
 		.map((view) => view.mount(screen, context));
 
 	/** L'ultima vista della partita: mentre c'è una finestra o un riquadro aperto la tastiera non comanda il gioco. */

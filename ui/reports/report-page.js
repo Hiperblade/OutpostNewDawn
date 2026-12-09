@@ -1,13 +1,15 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Obiettivi, Edifici fermi, Energia, Manutenzione, Cibo, Popolazione,
- * Condizioni di vita, Manodopera e robot, Materiali e Spazi, dal turno previsto.
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Eventi in corso, Obiettivi, Notifiche, Edifici fermi, Energia,
+ * Manutenzione, Cibo, Popolazione, Condizioni di vita, Manodopera e robot, Materiali e Spazi; le Notifiche sono
+ * dell'ultimo turno giocato, il resto dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
 
 import { element, bar } from "../shared/dom.js";
 import { pageHeader } from "./page-parts.js";
 import { objectiveRows, stageText, turnsLeftText } from "./objective-text.js";
+import { noticeText, hasDanger } from "../shared/notices.js";
 
 /**
  * Le sezioni, in ordine fisso: id, testi, chi ne disegna riepilogo e dettagli, e se hanno un problema (bordo rosso).
@@ -15,8 +17,17 @@ import { objectiveRows, stageText, turnsLeftText } from "./objective-text.js";
  */
 const SECTIONS = [
 	{
+		id: "events", name: "reportEvents", description: "reportEventsDescription",
+		summary: eventsSummary, details: eventsDetails, problem: ({ events }) => events.active.length > 0, shown: ({ events }) => events !== null
+	},
+	{
 		id: "objectives", name: "reportObjectives", description: "reportObjectivesDescription",
 		summary: objectivesSummary, details: objectivesDetails, problem: () => false, shown: ({ objectives }) => objectives !== null
+	},
+	{
+		id: "notifications", name: "reportNotifications", description: "reportNotificationsDescription",
+		summary: notificationsSummary, details: notificationsDetails,
+		problem: ({ notifications }) => hasDanger(notifications)
 	},
 	{
 		id: "stopped", name: "reportStopped", description: "reportStoppedDescription",
@@ -55,6 +66,33 @@ const SECTIONS = [
 		summary: spacesSummary, details: spacesDetails, problem: () => false
 	}
 ];
+
+function eventsSummary({ events }, { getText })
+{
+	return [element("span", "", events.active.map(({ event }) => getText(event)).join(", ") || getText("reportEventsNone"))];
+}
+
+/** Gli eventi in corso con i turni rimasti e ciò che fanno, poi i conti alla rovescia. */
+function eventsDetails({ events }, { getText })
+{
+	return [
+		...events.active.map(({ event, turnsLeft }) => element("div", "report-event",
+			`${getText(event)} · ${getText(turnsLeft > 0 ? "reportEventTurns" : "reportEventEnding", { turns: turnsLeft })} · ${getText(`${event}.description`)}`)),
+		...events.countdowns.map(({ event, turns }) => element("div", "report-event", getText("reportEventCountdown", { event, turns })))
+	];
+}
+
+/** Quante notifiche per livello. */
+function notificationsSummary({ notifications }, { getText })
+{
+	const count = (level) => notifications.filter((notice) => notice.level === level).length;
+	return [element("span", "", getText("reportNotificationsSummary", { danger: count("danger"), warning: count("warning"), info: count("info") }))];
+}
+
+function notificationsDetails({ notifications }, { getText })
+{
+	return notifications.map((notice) => element("div", `report-notice ${notice.level}`, noticeText(notice.fact, getText)));
+}
 
 function objectivesSummary({ objectives }, { getText })
 {

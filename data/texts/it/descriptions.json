@@ -120,8 +120,8 @@
 	"resourceRadioactive": "Giacimento profondo di materiale radioattivo, combustibile per i Tokamak.",
 	"resourceFumarole": "Fumarola profonda: su di essa si costruisce la Centrale Geotermica.",
 	"earthquake": "Per alcuni turni danneggia tutti gli edifici, in proporzione alla sua intensità, e può distruggerne alcuni.",
-	"sandstorm": "Per alcuni turni danneggia lievemente gli edifici di superficie e spegne gli Impianti a Microonde.",
-	"epidemic": "Nel sottosuolo ci sono Nidi Alieni nascosti: costruire nelle loro vicinanze può far ammalare l'1% dei coloni, e ogni malato ne contagia un altro a ogni turno, finché non si studia il Vaccino.",
+	"sandstorm": "Per alcuni turni danneggia lievemente gli edifici di superficie e abbassa la ionosfera.",
+	"epidemic": "Con molti coloni e poco benessere, per alcuni turni i coloni sani si ammalano; i cloni sono immuni. Alla fine si guarisce più facilmente.",
 	"happyPopulation": "Mantenere 200 coloni contenti (felicità almeno 75%) per 20 turni consecutivi; i cloni non contano.",
 	"shipLaunch": "Produrre allo Spazioporto scafo, motori e carburante e lanciare la navicella.",
 	"roboWorker": "Lavoratore Robotico: dà manodopera alla colonia dal turno dopo, senza mangiare né dormire; sta in Rimessa.",
@@ -133,5 +133,13 @@
 	"radioactiveBar": "Barre Radioattive: il combustibile delle centrali nucleari; stanno nelle Aree di Stoccaggio.",
 	"propellant": "Propellente: serve a lanciare i satelliti e a preparare il carburante della navicella.",
 	"goods": "Beni: tengono felice la popolazione; stanno in Magazzino.",
-	"mediKit": "Kit Medici: curano i malati; stanno in Magazzino."
+	"mediKit": "Kit Medici: curano i malati; stanno in Magazzino.",
+	"thaw": "Per alcuni turni il ghiaccio profondo si scioglie: gli edifici della profondità si fermano.",
+	"electromagneticStorm": "Per alcuni turni alza la troposfera: le Bobine Elettrostatiche producono di più.",
+	"solarFlare": "Per alcuni turni la ionosfera va a zero: i centri robot non danno unità di controllo.",
+	"alienEpidemic": "Finché c'è un Nido Alieno conosciuto e non contenuto, per alcuni turni i coloni si ammalano, finché non si studia il Vaccino.",
+	"strike": "Con poca felicità, per alcuni turni una parte degli edifici con personale si ferma.",
+	"radiationLeak": "Dopo la scoperta dei giacimenti radioattivi, una fuga uccide alcune persone.",
+	"meltdown": "Un reattore che consuma Barre Radioattive esplode: distrugge gli edifici vicini. Più reattori, più rischio.",
+	"deepEruption": "Una fumarola esplode: distrugge gli edifici vicini nella profondità e rende il terreno impervio."
 }

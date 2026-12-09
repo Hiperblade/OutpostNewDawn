@@ -6,15 +6,11 @@
  * questo turno, il lavoro non c'è: non è né attivo né fermo.
  */
 
-import { selectBuildings } from "../../buildings/select.js";
-import { LAYERS } from "../../map/site-generator.js";
+import { selectBuildings, SELECTOR_KINDS } from "../../buildings/select.js";
 
 export const defaults = { params: { state: "built" }, value: 1 };
 
-export const kinds = {
-	building: "buildings", layer: LAYERS, staffed: [true, false], consumes: "materials", produces: "materials",
-	category: "buildingCategory", state: ["built", "active", "stopped"]
-};
+export const kinds = SELECTOR_KINDS;
 
 /** Ciò che serve per arrivare alla misura, per i requisiti: l'edificio, se è indicato. */
 export const needs = ({ building }) => (building ? { building } : null);

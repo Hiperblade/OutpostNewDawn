@@ -10,7 +10,7 @@
  */
 
 import { baseEnvironment } from "../events/environment.js";
-import { initialEvents } from "../events/events.js";
+import { initialEvents, eventsOf } from "../events/events.js";
 
 /** La versione del formato che questo codice scrive. */
 export const FORMAT_VERSION = 2;
@@ -92,7 +92,7 @@ export function deserialize(text, data)
 }
 
 /** Il primo gruppo di id che lo stato cita e i dati non hanno, { kind, ids }, o null. */
-function missingData({ state, cargo }, data)
+function missingData({ state, cargo, mission }, data)
 {
 	const cited = {
 		sites: [state.site.id],
@@ -102,11 +102,14 @@ function missingData({ state, cargo }, data)
 		recipes: state.production.order,
 		materials: [...Object.keys(state.stock), ...state.robots.map((each) => each.type)],
 		// Il carico ha edifici e materiali.
-		cargo: [...Object.keys(state.cargo), ...Object.keys(cargo ?? {})]
+		cargo: [...Object.keys(state.cargo), ...Object.keys(cargo ?? {})],
+		// Gli eventi in corso devono esserci fra quelli della missione.
+		events: state.events.active.map((entry) => entry.id)
 	};
 	const exists = {
 		planets: (id) => data.planets.planets.some((planet) => planet.id === id),
-		cargo: (id) => id in data.buildings || id in data.materials
+		cargo: (id) => id in data.buildings || id in data.materials,
+		events: (id) => id in eventsOf(data, mission)
 	};
 	for(const [kind, ids] of Object.entries(cited))
 	{

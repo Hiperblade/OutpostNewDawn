@@ -27,7 +27,7 @@ import { isSuspended } from "../population/arrivals.js";
 import { researchDemand, advanceResearch, RESEARCH_CATEGORY } from "../research/research.js";
 import { productionDemand, advanceProduction, addUnlockedRecipes } from "./production.js";
 import { stoppedByEvents } from "../events/events.js";
-import { productionFactor } from "../events/environment.js";
+import { environmentalProduction } from "../events/environment.js";
 
 /** Le precedenze, dalla più alta. */
 export const PRECEDENCES = ["high", "normal", "low"];
@@ -85,10 +85,6 @@ function sortOutWorkers(state, data)
 		{
 			results[building.id] = notWorking([{ reason: "disconnected" }]);
 		}
-		else if(stopped.has(building.id))
-		{
-			results[building.id] = notWorking([{ reason: "event" }]);
-		}
 		else if(!building.construction && building.on === false)
 		{
 			results[building.id] = notWorking([{ reason: "off" }]);
@@ -100,6 +96,10 @@ function sortOutWorkers(state, data)
 		else if(isBeingDemolished(state, building))
 		{
 			results[building.id] = notWorking([{ reason: "demolishing" }]);
+		}
+		else if(stopped.has(building.id))
+		{
+			results[building.id] = notWorking([{ reason: "event" }]);
 		}
 		else
 		{
@@ -205,14 +205,12 @@ function workOrder(data, workers)
  */
 function withEnvironment(state, data, building, needs)
 {
-	const factor = productionFactor(state, data, building.building);
-	if(factor === 1)
+	if(!data.buildings[building.building].operation?.environment)
 	{
 		return needs;
 	}
-	const { production = {}, waste = {} } = data.buildings[building.building].operation;
-	const scaled = Object.fromEntries(Object.entries(production).map(([material, amount]) => [material, amount * factor]));
-	return { ...needs, production: { ...scaled, ...waste } };
+	const { waste = {} } = data.buildings[building.building].operation;
+	return { ...needs, production: { ...environmentalProduction(state, data, building.building), ...waste } };
 }
 
 /** Un edificio completato lavora col suo rendimento. */
@@ -296,9 +294,8 @@ export function workStep(state, context)
 	// I satelliti in orbita producono a ogni turno: un Satellite a Microonde dà il suo raggio.
 	for(const satellite of state.orbit.satellites)
 	{
-		const factor = productionFactor(state, data, satellite.building);
-		addStock(state, Object.fromEntries(Object.entries(data.buildings[satellite.building].operation?.production ?? {})
-			.map(([material, amount]) => [material, Math.floor(amount * factor)])));
+		addStock(state, Object.fromEntries(Object.entries(environmentalProduction(state, data, satellite.building))
+			.map(([material, amount]) => [material, Math.floor(amount)])));
 	}
 	const { workers, results } = sortOutWorkers(state, data);
 	const order = workOrder(data, workers);
