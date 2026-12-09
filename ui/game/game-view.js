@@ -510,6 +510,8 @@ export function buildGameView(game, data, pointer = {})
 		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,
 		objectives: objectivesOf(objectives),
 		window: windowOf(objectives, state.turn, pointer),
+		saves: pointer.savesOpen ? game.getSaves() : null,
+		dialog: pointer.dialog ?? null,
 		report: pointer.page === "report" ? reportOf(game) : null,
 		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
 		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,

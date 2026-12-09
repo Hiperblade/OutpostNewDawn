@@ -1,0 +1,141 @@
+/**
+ * Il salvataggio (docs/core/game.md, "Salvataggio"): il testo che va nello storage o in un file, le migrazioni fra
+ * versioni del formato e il controllo che i dati abbiano ancora tutto ciò che lo stato cita.
+ *
+ * Un salvataggio è { version, summary, mission, cargo, lastReport, state }: `summary` { turn, mission, planet, site,
+ * savedAt } basta per l'elenco degli slot; la missione c'è per intera, perché le missioni non stanno nei dati; `cargo`
+ * è il carico di partenza, per ricominciare; `lastReport` il resoconto dell'ultimo turno giocato.
+ *
+ * Lo storage è un adapter (ADR 0004) con `read(key)` (il testo o null), `write(key, text)`, `remove(key)`, `list()`.
+ */
+
+/** La versione del formato che questo codice scrive. */
+export const FORMAT_VERSION = 1;
+
+/**
+ * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`.
+ * Ognuna ha il suo test (tests/core/game/saves.test.js).
+ */
+export const MIGRATIONS = [
+	// 0 → 1: il salvataggio non aveva il resoconto dell'ultimo turno.
+	(save) => ({ ...save, lastReport: save.lastReport ?? null })
+];
+
+/** Gli slot manuali e quello del salvataggio automatico. */
+export const SAVE_SLOTS = [1, 2, 3, 4, 5];
+export const AUTOSAVE = "auto";
+
+const keyOf = (slot) => `save.${slot}`;
+
+/** Se `slot` è uno slot manuale (1-5): il salvataggio automatico lo scrive e lo cancella solo la Partita. */
+export const isManualSlot = (slot) => SAVE_SLOTS.includes(slot);
+
+/** Il testo di un salvataggio. `savedAt`: millisecondi, dall'orologio dato da fuori. */
+export function serialize({ state, mission, cargo, lastReport, savedAt })
+{
+	const summary = { turn: state.turn, mission: mission.id, planet: state.site.planet, site: state.site.id, savedAt };
+	return JSON.stringify({ version: FORMAT_VERSION, summary, mission, cargo, lastReport, state });
+}
+
+/**
+ * Il salvataggio letto dal testo, portato alla versione di adesso e controllato sui dati:
+ * { mission, cargo, lastReport, state } oppure { reason, data } con i motivi `corrupt`, `versionTooNew` { version } e
+ * `missingData` { kind, ids }.
+ */
+export function deserialize(text, data)
+{
+	let save;
+	try
+	{
+		save = JSON.parse(text);
+	}
+	catch
+	{
+		return { reason: "corrupt", data: {} };
+	}
+	// Un salvataggio senza versione è della versione 0, la prima.
+	const version = save?.version ?? 0;
+	if(!save || typeof save !== "object" || !Number.isInteger(version) || typeof save.state?.site !== "object" || typeof save.mission !== "object")
+	{
+		return { reason: "corrupt", data: {} };
+	}
+	if(version > FORMAT_VERSION)
+	{
+		return { reason: "versionTooNew", data: { version } };
+	}
+	const current = MIGRATIONS.slice(version).reduce((each, migrate) => migrate(each), save);
+	let missing;
+	try
+	{
+		missing = missingData(current, data);
+	}
+	catch
+	{
+		// Uno stato che non ha la forma di uno stato.
+		return { reason: "corrupt", data: {} };
+	}
+	if(missing)
+	{
+		return { reason: "missingData", data: missing };
+	}
+	const { mission, cargo, lastReport, state } = current;
+	return { mission, cargo: cargo ?? {}, lastReport: lastReport ?? null, state };
+}
+
+/** Il primo gruppo di id che lo stato cita e i dati non hanno, { kind, ids }, o null. */
+function missingData({ state, cargo }, data)
+{
+	const cited = {
+		sites: [state.site.id],
+		planets: [state.site.planet],
+		buildings: [...state.buildings.map((each) => each.building), ...state.orbit.satellites.map((each) => each.building)],
+		studies: [...state.studies.completed, ...state.studies.queue],
+		recipes: state.production.order,
+		materials: [...Object.keys(state.stock), ...state.robots.map((each) => each.type)],
+		// Il carico ha edifici e materiali.
+		cargo: [...Object.keys(state.cargo), ...Object.keys(cargo ?? {})]
+	};
+	const exists = {
+		planets: (id) => data.planets.planets.some((planet) => planet.id === id),
+		cargo: (id) => id in data.buildings || id in data.materials
+	};
+	for(const [kind, ids] of Object.entries(cited))
+	{
+		const has = exists[kind] ?? ((id) => id in data[kind]);
+		const absent = [...new Set(ids.filter((id) => !has(id)))];
+		if(absent.length > 0)
+		{
+			return { kind, ids: absent };
+		}
+	}
+	return null;
+}
+
+/** Scrive il testo nello slot. */
+export const writeSave = (storage, slot, text) => storage.write(keyOf(slot), text);
+
+/** Il testo dello slot, o null se è vuoto. */
+export const readSave = (storage, slot) => storage.read(keyOf(slot)) ?? null;
+
+export const removeSave = (storage, slot) => storage.remove(keyOf(slot));
+
+/**
+ * Gli slot, prima il salvataggio automatico poi i manuali: { slot, summary }, con `summary` null se lo slot è vuoto
+ * o il testo non si legge.
+ */
+export function listSaves(storage)
+{
+	return [AUTOSAVE, ...SAVE_SLOTS].map((slot) => ({ slot, summary: summaryOf(readSave(storage, slot)) }));
+}
+
+function summaryOf(text)
+{
+	try
+	{
+		return text ? JSON.parse(text).summary ?? null : null;
+	}
+	catch
+	{
+		return null;
+	}
+}

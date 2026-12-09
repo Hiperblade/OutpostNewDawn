@@ -29,6 +29,9 @@ export const isMet = (objective, current) => (objective.compare === "atLeast" ? 
 /** Se la partita è finita: persa, oppure vinta e la colonia non prosegue. */
 export const isOver = (state) => state.outcome.result !== null && !state.outcome.continued;
 
+/** Se la partita è persa: non si salva più e il salvataggio automatico non c'è. */
+export const isLost = (state) => state.outcome.result?.outcome === "defeat";
+
 /** I comandi a partita finita: "ok" oppure il motivo `gameOver` con l'esito. */
 export const checkPlaying = (state) => (isOver(state) ? { reason: "gameOver", data: { outcome: state.outcome.result.outcome } } : OK);
 

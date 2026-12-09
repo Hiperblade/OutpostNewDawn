@@ -12,7 +12,10 @@
  *   sezione del Report da espandere quando si apre, o null;
  * - `seenStage`: l'indice dell'ultima tappa di cui il giocatore ha chiuso la finestra, -1 all'inizio;
  * - `study` / `recipe`: lo studio scelto nel pannello degli studi e la ricetta scelta in quello della produzione, o null;
- * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta.
+ * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta;
+ * - `savesOpen`: se la finestra dei salvataggi è aperta;
+ * - `dialog`: il riquadro in sovrimpressione sopra tutto, o null: una conferma { kind: "confirm", action, slot } o
+ *   un errore { kind: "error", reason, data } (ui/game/saves-window.js).
  */
 
 import { LAYERS } from "../shared/layers.js";
@@ -20,8 +23,14 @@ import { OK } from "../../core/game/game.js";
 
 export function createPointer()
 {
-	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, reportSection: null, study: null, recipe: null, seenStage: -1, focus: null };
+	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, reportSection: null, study: null, recipe: null, seenStage: -1, focus: null, savesOpen: false, dialog: null };
 }
+
+/** Apre o chiude la finestra dei salvataggi. */
+export const withSavesToggled = (pointer) => ({ ...pointer, savesOpen: !pointer.savesOpen, dialog: null });
+
+/** Mostra un riquadro in sovrimpressione, o lo chiude con null. */
+export const withDialog = (pointer, dialog) => ({ ...pointer, dialog });
 
 /** Sceglie uno strumento, o lo annulla con null: l'edificio scelto si annulla. */
 export const withTool = (pointer, tool) => ({ ...pointer, tool, building: null, lineStart: null });
@@ -77,11 +86,19 @@ export function withLayer(pointer, layer, data)
 }
 
 /**
- * Esc e il tasto destro: chiudono la pagina aperta; se non c'è annullano il piazzamento; se non c'è, chiudono il
+ * Esc e il tasto destro: chiudono il riquadro in sovrimpressione, poi la finestra dei salvataggi, poi la pagina aperta; se non c'è annullano il piazzamento; se non c'è, chiudono il
  * selettore; se è chiuso, il pannello.
  */
 export function cancelled(pointer)
 {
+	if(pointer.dialog)
+	{
+		return { ...pointer, dialog: null };
+	}
+	if(pointer.savesOpen)
+	{
+		return { ...pointer, savesOpen: false };
+	}
 	if(pointer.page)
 	{
 		return { ...pointer, page: null };
@@ -97,9 +114,14 @@ export function cancelled(pointer)
 	return { ...pointer, selected: null };
 }
 
-/** Dopo un comando: un edificio esce dalla modalità di piazzamento se il piazzamento è riuscito; condotti e robot no. */
+/**
+ * Dopo un comando: un edificio esce dalla modalità di piazzamento se il piazzamento è riuscito; condotti e robot no.
+ * Un turno il cui salvataggio automatico non è riuscito lo dice nel riquadro.
+ */
 export function afterCommand(pointer, intent, result)
 {
 	const placed = intent.command === "place" && result === OK && intent.args[0] === pointer.building;
-	return placed ? { ...pointer, building: null } : pointer;
+	const next = placed ? { ...pointer, building: null } : pointer;
+	const unsaved = result?.facts?.some((fact) => fact.type === "autosaveFailed");
+	return unsaved ? withDialog(next, { kind: "error", reason: "autosaveFailed", data: {} }) : next;
 }

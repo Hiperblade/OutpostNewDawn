@@ -28,6 +28,9 @@ export const PAGES = {
 	report: { key: "F2", icon: "button_report.gif", text: "toolReport" }
 };
 
+/** Il pulsante Salvataggi, a destra delle pagine: apre e chiude la finestra dei salvataggi (F5 ricarica il browser). */
+export const SAVES_BUTTON = { key: "F4", text: "toolSaves" };
+
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);
 

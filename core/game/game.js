@@ -30,7 +30,8 @@ import { initialProduction, checkSetQuantity, setQuantity, productionList, PRODU
 import { checkReorder, reorder } from "../production/queues.js";
 import { facilitiesSummary } from "../production/facilities.js";
 import { validateMission } from "../mission/mission.js";
-import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory } from "../mission/outcome.js";
+import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory, isLost } from "../mission/outcome.js";
+import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE } from "../save/save.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -41,15 +42,22 @@ export { OK } from "../map/placement.js";
 export { RESEARCH_QUEUE, PRODUCTION_QUEUE } from "../production/queues.js";
 /** Le precedenze, dalla più alta, e i motivi di chi vorrebbe lavorare ma non ha ciò che serve. */
 export { PRECEDENCES, SHORTAGES } from "../production/work.js";
+/**
+ * Gli slot dei salvataggi manuali e quello del salvataggio automatico; l'elenco degli slot di uno storage, prima il
+ * salvataggio automatico: { slot, summary } con `summary` { turn, mission, planet, site, savedAt } o null.
+ */
+export { SAVE_SLOTS, AUTOSAVE, listSaves } from "../save/save.js";
 
 
 /**
- * @param {{ mission: object, cargo?: Record<string, number>, data: object, seed: number }} options
+ * @param {{ mission: object, cargo?: Record<string, number>, data: object, seed: number, storage?: object, clock?: () => number }} options
  *   `cargo`: le voci del carico e le quantità; se manca vale quello della missione.
  *   `seed`: il seme della partita; quello del sito sta nel file del sito.
+ *   `storage`: l'adapter dei salvataggi (`read`, `write`, `remove`, `list`); senza, la Partita non salva.
+ *   `clock`: l'ora in millisecondi, per la data dei salvataggi.
  * @returns {Game}
  */
-export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
+export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, storage = null, clock = () => 0 })
 {
 	const errors = validateMission(mission, data);
 	if(errors.length > 0)
@@ -93,7 +101,47 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed })
 	};
 	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
 	state.production = initialProduction(state, data);
-	return new Game(state, { mission, cargo, data });
+	return new Game(state, { mission, cargo, data, storage, clock });
+}
+
+/**
+ * La Partita di uno slot (o del salvataggio automatico, `AUTOSAVE`), oppure { reason, data }: `notFound` se è vuoto,
+ * gli altri motivi di loadGameText.
+ */
+export function loadGame(slot, { data, storage, clock = () => 0 })
+{
+	const text = readSave(storage, slot);
+	return text === null ? { reason: "notFound", data: { slot } } : loadGameText(text, { data, storage, clock });
+}
+
+/**
+ * La Partita dal testo di un salvataggio (anche da file), oppure { reason, data }: `corrupt`, `versionTooNew`
+ * { version }, `missingData` { kind, ids } (lo stato cita id che i dati non hanno), `invalidMission` { errors }.
+ */
+export function loadGameText(text, { data, storage = null, clock = () => 0 })
+{
+	const save = deserialize(text, data);
+	if(save.reason)
+	{
+		return save;
+	}
+	const errors = validateMission(save.mission, data);
+	if(errors.length > 0)
+	{
+		return { reason: "invalidMission", data: { errors } };
+	}
+	return new Game(save.state, { mission: save.mission, cargo: save.cargo, data, storage, clock, lastReport: save.lastReport });
+}
+
+/** Cancella uno slot manuale. "ok" oppure il motivo `badSlot`. */
+export function deleteSave(storage, slot)
+{
+	if(!isManualSlot(slot))
+	{
+		return { reason: "badSlot", data: { slot } };
+	}
+	removeSave(storage, slot);
+	return OK;
 }
 
 /** I satelliti del carico, in orbita dal turno 0 (docs/core/orbit.md). */
@@ -110,15 +158,20 @@ class Game
 	#mission;
 	#cargo;
 	#data;
-	#lastReport = null;
+	#storage;
+	#clock;
+	#lastReport;
 	#forecast = null;
 
-	constructor(state, { mission, cargo, data })
+	constructor(state, { mission, cargo, data, storage, clock, lastReport = null })
 	{
 		this.#state = deepFreeze(state);
 		this.#mission = mission;
 		this.#cargo = cargo;
 		this.#data = data;
+		this.#storage = storage;
+		this.#clock = clock;
+		this.#lastReport = deepFreeze(lastReport);
 	}
 
 	/** Gioca il turno. @returns il resoconto del turno, oppure il motivo `gameOver` a partita finita */
@@ -134,9 +187,86 @@ class Game
 		const report = runTurn(next, this.#context(random));
 		next.random = random.getState();
 		this.#state = deepFreeze(next);
+		this.#autosave(report);
 		this.#lastReport = deepFreeze(report);
 		this.#forecast = null;
 		return this.#lastReport;
+	}
+
+	/**
+	 * Il salvataggio automatico dopo il turno: scritto, oppure cancellato se la partita è persa. Se lo storage non
+	 * scrive, il turno resta giocato e il resoconto ha il fatto `autosaveFailed`.
+	 */
+	#autosave(report)
+	{
+		if(!this.#storage)
+		{
+			return;
+		}
+		try
+		{
+			if(isLost(this.#state))
+			{
+				removeSave(this.#storage, AUTOSAVE);
+			}
+			else
+			{
+				writeSave(this.#storage, AUTOSAVE, this.#saveText(report));
+			}
+		}
+		catch
+		{
+			report.facts.push({ type: "autosaveFailed" });
+		}
+	}
+
+	/**
+	 * Salva nello slot manuale (1-5). "ok" oppure i motivi `noStorage` (la Partita non ha dove salvare), `badSlot`,
+	 * `gameOver` (partita persa), `storageFailed`.
+	 */
+	save(slot)
+	{
+		if(!this.#storage)
+		{
+			return { reason: "noStorage", data: {} };
+		}
+		if(!isManualSlot(slot))
+		{
+			return { reason: "badSlot", data: { slot } };
+		}
+		if(isLost(this.#state))
+		{
+			return { reason: "gameOver", data: { outcome: "defeat" } };
+		}
+		try
+		{
+			writeSave(this.#storage, slot, this.saveText());
+		}
+		catch
+		{
+			return { reason: "storageFailed", data: { slot } };
+		}
+		return OK;
+	}
+
+	/**
+	 * Gli slot dello storage della Partita, prima il salvataggio automatico ({ slot, summary }, come listSaves), e se
+	 * ora si può salvare: no senza storage o a partita persa.
+	 */
+	getSaves()
+	{
+		return { slots: this.#storage ? listSaves(this.#storage) : [], canSave: Boolean(this.#storage) && !isLost(this.#state) };
+	}
+
+	/** Il testo del salvataggio della partita, lo stesso degli slot: per il salvataggio su file. */
+	saveText()
+	{
+		return this.#saveText(this.#lastReport);
+	}
+
+	#saveText(lastReport)
+	{
+		return serialize({ state: this.#state, mission: this.#mission, cargo: this.#cargo, lastReport, savedAt: this.#clock() });
 	}
 
 	/** Dopo la vittoria, la colonia prosegue senza obiettivi né limite di turni. "ok" oppure il motivo `notWon`. */
@@ -153,7 +283,7 @@ class Game
 	/** Una partita nuova con la stessa missione, lo stesso carico e lo stesso sito, e il seme di partita `seed`. */
 	restart(seed)
 	{
-		return createGame({ mission: this.#mission, cargo: this.#cargo, data: this.#data, seed });
+		return createGame({ mission: this.#mission, cargo: this.#cargo, data: this.#data, seed, storage: this.#storage, clock: this.#clock });
 	}
 
 	/**

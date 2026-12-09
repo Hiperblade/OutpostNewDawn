@@ -25,7 +25,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
 
   Ogni comando restituisce `ok` oppure `{ reason, data }` e aggiorna da solo la previsione.
 - L'interfaccia legge stato, previsione, censimento e le domande sulla mappa (`canPlace`, zone di atterraggio…); lo cambia solo con i comandi. Nei test lo stato che riceve è congelato.
-- Dopo ogni turno la Partita scrive il salvataggio automatico attraverso l'adapter di storage; a partita persa lo cancella. I salvataggi manuali (5 slot con nome) sono comandi espliciti.
+- Dopo ogni turno la Partita scrive il salvataggio automatico attraverso l'adapter di storage; a partita persa lo cancella. Non lo scrive alla creazione: una partita lasciata si riprende finché la nuova non gioca il primo turno. Se lo storage non scrive, il turno resta giocato e il resoconto ha il fatto `autosaveFailed`. I salvataggi manuali (5 slot numerati) sono comandi espliciti.
 
 ## Semi
 
@@ -35,9 +35,11 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
 
 ## Salvataggio
 
-- Contiene l'intero stato più il numero di versione del formato.
-- Migrazioni in un elenco ordinato, ciascuna `dati vecchi → dati nuovi` con il suo test; al caricamento si applicano quelle mancanti.
-- Se lo stato cita edifici, studi o materiali che i dati non hanno più, il caricamento fallisce con un motivo chiaro.
+- Contiene l'intero stato più il numero di versione del formato: `{ version, summary, mission, cargo, lastReport, state }`. `summary` `{ turn, mission, planet, site, savedAt }` basta per l'elenco degli slot; la missione c'è per intera (le missioni non stanno nei dati e possono cambiare); `cargo` è il carico di partenza, per ricominciare; `lastReport` il resoconto dell'ultimo turno, così la partita caricata è uguale a quella salvata.
+- Migrazioni in un elenco ordinato, ciascuna `dati vecchi → dati nuovi` con il suo test; al caricamento si applicano quelle mancanti. La prima (0 → 1) aggiunge `lastReport`.
+- Se lo stato cita sito, pianeta, edifici, studi, ricette, materiali o voci del carico che i dati non hanno più, il caricamento fallisce con un motivo chiaro.
+- Motivi di un caricamento fallito: `notFound` (slot vuoto), `corrupt`, `versionTooNew` `{ version }`, `missingData` `{ kind, ids }` (la raccolta dei dati e gli id che mancano), `invalidMission` `{ errors }`.
+- Chiavi nello storage: `save.1` … `save.5` e `save.auto`. La data viene dall'adapter `clock` (millisecondi), come lo storage dato da fuori (ADR 0004).
 - Storage come adapter: `read`, `write`, `remove`, `list` per chiave. `localStorage` nel gioco, in memoria nei test. Lo stesso adapter tiene l'avanzamento della campagna.
 - Il salvataggio su file (scaricare e caricare il JSON) è compito dell'interfaccia, con la stessa trasformazione in testo.
 
@@ -49,10 +51,12 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `createGame({ mission, cargo, data, storage, seed })` | `Game` | `storage` arriva con i salvataggi. `seed` è il seme della partita; quello del sito sta nel file del sito scelto dalla missione. Senza `cargo` vale quello della missione. La partita parte dal turno 0, prima dell'atterraggio |
-| `loadGame(name, { data, storage })` | `Game` oppure `{ reason, data }` | dal menù iniziale, senza una partita aperta |
-| `listSaves(storage)` | elenco di `{ name, turn, mission }` | i 5 slot manuali e il salvataggio automatico |
-| `deleteSave(storage, name)` | `ok` | |
+| `createGame({ mission, cargo, data, storage, clock, seed })` | `Game` | `storage` e `clock` sono gli adapter dei salvataggi; senza `storage` la Partita non salva. `seed` è il seme della partita; quello del sito sta nel file del sito scelto dalla missione. Senza `cargo` vale quello della missione. La partita parte dal turno 0, prima dell'atterraggio |
+| `loadGame(slot, { data, storage, clock })` | `Game` oppure `{ reason, data }` | uno slot (1-5) o `AUTOSAVE`; dal menù o dalla finestra dei salvataggi |
+| `loadGameText(text, { data, storage, clock })` | `Game` oppure `{ reason, data }` | il salvataggio su file |
+| `listSaves(storage)` | elenco di `{ slot, summary }` | prima il salvataggio automatico, poi i 5 slot; `summary` null se lo slot è vuoto |
+| `deleteSave(storage, slot)` | `ok` oppure `badSlot` | solo gli slot manuali |
+| `SAVE_SLOTS`, `AUTOSAVE` | | gli slot |
 
 Metodi di `Game`, oltre ai comandi della tabella sopra:
 
@@ -96,7 +100,9 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getRobots()` | i robot del turno previsto: `{ labor, controlUnits, total, types, working }`; `total` conta tutti i robot, RoboWorker compresi; `labor` è `{ people, robots, staff, available, used }`, `controlUnits` `{ available, used }`, `types` `[{ type, total, working, free }]`, `working` `[{ type, x, y, layer, at, task, waiting }]` con `at` la casella dove si trova e `task` `level`, `demolish`, `reveal` o `explore` |
 | `getRevealedResources()` | le risorse sulle caselle rivelate del sottosuolo e della profondità: `[{ type, layer, x, y }]` |
 | `getLandingZones()` | le zone di atterraggio consigliate |
-| `save(name)` | `ok` oppure `{ reason, data }` |
+| `save(slot)` | `ok` oppure `{ reason, data }`: `noStorage`, `badSlot` (non è 1-5), `gameOver` (partita persa), `storageFailed` |
+| `saveText()` | il testo del salvataggio, lo stesso degli slot: per il salvataggio su file |
+| `getSaves()` | `{ slots, canSave }`: gli slot del suo storage come `listSaves`, e se ora si può salvare |
 | `restart(seed)` | un nuovo `Game`: stessa missione, carico e sito, con il seme della partita `seed` |
 | `getObjectives()` | `{ stage, objectives, turnsLeft, result, continued }`: la tappa in corso `{ index, count, title, text }` o null; gli obiettivi della tappa e quelli sempre attivi con i valori predefiniti, ciascuno `{ key, stage, measure, params, compare, value, forTurns, outcome, showSteps, current, streak, reached, steps }` (`current` dallo stato con il resoconto dell'ultimo turno, `steps` i requisiti se `showSteps`); i turni rimasti (null senza limite); il risultato `{ outcome, reason }` o null |
 
@@ -104,12 +110,15 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `serialize(state)` | testo | con `FORMAT_VERSION` |
-| `deserialize(text, data)` | stato oppure `{ reason, data }` | applica le migrazioni mancanti, poi controlla che edifici, studi e materiali citati esistano nei dati |
+| `serialize({ state, mission, cargo, lastReport, savedAt })` | testo | con `FORMAT_VERSION` e il riepilogo per l'elenco |
+| `deserialize(text, data)` | `{ mission, cargo, lastReport, state }` oppure `{ reason, data }` | applica le migrazioni mancanti, poi controlla che gli id citati esistano nei dati |
 | `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
 | `FORMAT_VERSION` | numero | |
-| `readCampaignProgress(storage)` | l'avanzamento delle campagne | |
-| `writeCampaignProgress(storage, progress)` | `ok` | |
+| `SAVE_SLOTS`, `AUTOSAVE`, `isManualSlot(slot)` | gli slot | |
+| `writeSave(storage, slot, text)`, `readSave(storage, slot)`, `removeSave(storage, slot)` | | il testo di uno slot nello storage |
+| `listSaves(storage)` | `[{ slot, summary }]` | la Partita lo riesporta |
+| `readCampaignProgress(storage)` | l'avanzamento delle campagne | arriva con le campagne |
+| `writeCampaignProgress(storage, progress)` | `ok` | arriva con le campagne |
 
 L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`.
 

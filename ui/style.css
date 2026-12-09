@@ -652,8 +652,8 @@ html, body, #app
 .objective-step.done { color: rgb(119, 207, 60); }
 .objective-mark { width: 1em; flex: none; }
 
-/* La finestra che ferma il gioco: inizio di una tappa, vittoria, sconfitta. */
-.outcome-overlay
+/* Il riquadro in sovrimpressione (ui/shared/dialog.js): fine della partita, salvataggi, conferme ed errori. */
+.dialog-overlay
 {
 	position: absolute;
 	inset: 0;
@@ -664,9 +664,9 @@ html, body, #app
 	z-index: 10;
 }
 
-.outcome-overlay[hidden] { display: none; }
+.dialog-overlay[hidden] { display: none; }
 
-.outcome-window
+.dialog-window
 {
 	max-width: 480px;
 	padding: 16px 20px;
@@ -675,11 +675,11 @@ html, body, #app
 	font-size: 15px;
 }
 
-.outcome-window.defeat { border-color: rgb(220, 50, 40); }
-.outcome-title { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
-.outcome-text { margin-bottom: 14px; line-height: 1.4; }
-.outcome-choices { display: flex; gap: 8px; justify-content: flex-end; }
-.outcome-choice
+.dialog-window.defeat { border-color: rgb(220, 50, 40); }
+.dialog-title { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+.dialog-text { margin-bottom: 14px; line-height: 1.4; }
+.dialog-choices { display: flex; gap: 8px; justify-content: flex-end; }
+.dialog-choice
 {
 	padding: 6px 12px;
 	color: rgb(220, 240, 200);
@@ -687,3 +687,23 @@ html, body, #app
 	border: 1px solid rgb(119, 207, 60);
 	cursor: pointer;
 }
+
+/* La finestra dei salvataggi (docs/ui/ui.md, "Salvataggi") e il riquadro delle conferme sopra tutto. */
+.saves-window { max-width: 640px; width: 640px; }
+.saves-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgb(40, 70, 25); }
+.saves-name { width: 170px; flex: none; font-weight: bold; }
+.saves-content { flex: 1; font-size: 13px; color: rgb(190, 190, 190); }
+.saves-actions, .saves-footer { display: flex; gap: 6px; }
+.saves-footer { margin-top: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.saves-button
+{
+	padding: 4px 8px;
+	color: rgb(220, 240, 200);
+	background: rgb(30, 50, 20);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+.saves-button:disabled { opacity: 0.4; cursor: default; }
+.dialog-top { z-index: 20; }
+.dialog-window.error { border-color: rgb(220, 50, 40); }
+.toolbar-text { width: auto; padding: 0 8px; color: rgb(220, 240, 200); background: rgb(30, 50, 20); font-size: 12px; }

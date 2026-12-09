@@ -181,7 +181,7 @@ La copia della partita in corso che il gioco tiene nel browser e aggiorna a ogni
 _Evitare_: autosave
 
 **Salvataggio manuale**:
-Una copia della partita che il giocatore salva quando vuole in uno dei 5 slot del browser, con un nome, e che può ricaricare in seguito; caricata, diventa la partita in corso.
+Una copia della partita che il giocatore salva quando vuole in uno dei 5 slot numerati del browser, e che può ricaricare in seguito; caricata, diventa la partita in corso.
 _Evitare_: salvataggio rapido, checkpoint
 
 **Salvataggio su file**:

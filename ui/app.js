@@ -1,10 +1,11 @@
 /**
  * Ingresso del gioco: carica dati, testi e immagini, poi apre la prima schermata.
- * Per ora si apre subito una Partita della missione di prova; il menù iniziale arriva con il suo ticket.
+ * Per ora si riprende il salvataggio automatico, se c'è, altrimenti si apre una Partita della missione di prova; il
+ * menù iniziale arriva con il suo ticket.
  */
 
 import { loadData } from "../core/data/load.js";
-import { createGame } from "../core/game/game.js";
+import { createGame, loadGame, AUTOSAVE } from "../core/game/game.js";
 import { useTexts, getText } from "./shared/texts.js";
 import { imageList, loadImages } from "./shared/images.js";
 import * as gameScreen from "./game/game-screen.js";
@@ -19,6 +20,14 @@ async function readJson(path)
 	}
 	return response.json();
 }
+
+/** L'adapter del browser per i salvataggi (ADR 0004): read, write, remove, list per chiave. */
+const browserStorage = {
+	read: (key) => localStorage.getItem(key),
+	write: (key, text) => localStorage.setItem(key, text),
+	remove: (key) => localStorage.removeItem(key),
+	list: () => Object.keys(localStorage)
+};
 
 /** Il carico con le quantità proposte da data/cargo.json: per ora non c'è la schermata per sceglierlo. */
 function defaultCargo(cargo)
@@ -36,8 +45,14 @@ async function start()
 	useTexts({ names, descriptions, messages });
 	document.title = getText("title");
 	const [mission, images] = await Promise.all([readJson("data/missions/trial.json"), loadImages(imageList(data))]);
-	const game = createGame({ mission, cargo: defaultCargo(data.cargo), data, seed: Math.floor(Math.random() * 2 ** 31) });
-	gameScreen.mount(document.getElementById("app"), { game, data, images });
+	const env = { data, storage: browserStorage, clock: Date.now };
+	// Un salvataggio automatico che non si carica non ferma il gioco: si parte da capo e si dice perché.
+	const saved = loadGame(AUTOSAVE, env);
+	const game = saved.reason
+		? createGame({ mission, cargo: defaultCargo(data.cargo), seed: Math.floor(Math.random() * 2 ** 31), ...env })
+		: saved;
+	const dialog = saved.reason && saved.reason !== "notFound" ? { kind: "error", ...saved } : null;
+	gameScreen.mount(document.getElementById("app"), { game, images, dialog, ...env });
 }
 
 start().catch((error) =>

@@ -118,10 +118,12 @@ Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle s
 
 ### Salvataggi
 
-- La finestra si apre dal menù e in partita.
-- **Contenuto:** i 5 slot con nome (pianeta e sito, turno, data e ora) e il salvataggio automatico, che si può solo caricare.
-- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù.
-- **Conferme ed errori:** in un riquadro in sovrimpressione. Un caricamento fallito mostra il motivo dato dal core (dati mancanti, versione troppo nuova).
+- La finestra si apre dal menù e in partita: dal pulsante Salvataggi a destra della barra degli strumenti o con F4 (F5 ricarica il browser); Esc la chiude. `ui/game/saves-window.js`, vista `saves` (`savesOpen` del puntatore).
+- **Contenuto:** il salvataggio automatico, che si può solo caricare, e i 5 slot numerati, ciascuno con pianeta e sito, turno, data e ora, oppure "Vuoto".
+- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù. A partita persa non si salva.
+- **Conferme ed errori:** in un riquadro in sovrimpressione sopra tutto (`ui/shared/dialog.js`, vista `dialog`), che Esc chiude. Chiedono conferma sovrascrivere uno slot pieno, caricare (anche da file), eliminare, ricominciare e tornare al menù; uno slot vuoto si scrive subito. Un caricamento fallito mostra il motivo dato dal core (dati mancanti, versione troppo nuova).
+- Una partita caricata prende il posto di quella in corso, con il puntatore da capo; la finestra della sua tappa non si riapre.
+- Finché non c'è il menù, all'avvio si riprende il salvataggio automatico, se c'è; se non si carica, parte una partita nuova e il riquadro dice perché. Il salvataggio su file scarica `outpost-<missione>-turno-<n>.json`.
 
 ### Fine della partita
 
@@ -223,7 +225,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, page, reportSection, study, recipe, seenStage, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, page, reportSection, study, recipe, seenStage, focus, savesOpen, dialog })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
 | `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
 | `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |

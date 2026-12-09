@@ -6,6 +6,7 @@
 
 import { element } from "../shared/dom.js";
 import { objectiveText } from "../reports/objective-text.js";
+import { dialogBox, focusFirst, changeTracker } from "../shared/dialog.js";
 
 /** Il motivo della sconfitta: una condizione di sconfitta, il limite di turni o la colonia perduta. */
 function defeatText(window, getText)
@@ -49,29 +50,22 @@ function contentOf(window, context)
  */
 export function mount(parent, context)
 {
-	const overlay = element("div", "outcome-overlay");
+	const overlay = element("div", "dialog-overlay");
 	overlay.hidden = true;
 	parent.append(overlay);
+	const windowChanged = changeTracker();
 	return {
 		update(view)
 		{
 			overlay.hidden = !view.window;
-			if(!view.window)
+			if(!windowChanged(view.window) || !view.window)
 			{
 				return;
 			}
 			const { title, text, choices } = contentOf(view.window, context);
-			const box = element("div", `outcome-window ${view.window.kind}`);
-			const buttons = element("div", "outcome-choices");
-			for(const { text: label, action } of choices)
-			{
-				const button = element("button", "outcome-choice", context.getText(label));
-				button.addEventListener("click", action);
-				buttons.append(button);
-			}
-			box.append(element("div", "outcome-title", title), element("div", "outcome-text", text), buttons);
+			const box = dialogBox({ title, text, choices: choices.map((choice) => ({ ...choice, text: context.getText(choice.text) })) }, view.window.kind);
 			overlay.replaceChildren(box);
-			buttons.firstChild.focus();
+			focusFirst(box);
 		},
 		unmount()
 		{
