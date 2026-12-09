@@ -42,13 +42,17 @@ Lo Spazioporto dichiara il gruppo che apre:
 "lifecycle": { "deploys": [], "revealsNearTiles": 0, "opensSlots": "orbitalDock" }
 ```
 
+> Lo Scalo orbitale, `opensSlots`, i componenti e `launchShip()` arrivano con il #23: finché non c'è, i posti dei gruppi sono creati con la mappa ma restano chiusi e non si vedono.
+
 - Al completamento del primo Spazioporto i posti del gruppo si aprono: compaiono sulla mappa e si possono usare. Gli altri Spazioporti non aggiungono niente.
 - Se lo Spazioporto viene distrutto, i posti restano aperti e i componenti già in orbita restano dove sono.
 
 ## Lancio
 
-- Ogni Silos di Lancio attivo produce un lancio a turno, un flusso come le unità di controllo.
-- Lanciare vuol dire piazzare con `place(item, tile)`: satelliti e componenti hanno `placement.map: "orbit"`, quindi non serve lo strato. Il piazzamento consuma l'oggetto dalla Rimessa, il propellente e un lancio.
+- Ogni Silos di Lancio attivo produce un lancio a turno, un flusso come le unità di controllo. I lanci disponibili sono quelli del turno previsto meno quelli già usati (`launchesUsed`, che il passo Orbite rimette a 0).
+- La mappa orbitale si apre quando si completa il primo edificio che produce lanci, e resta aperta anche se il Silos viene distrutto. Prima i lanci in orbita hanno il motivo `orbitClosed`.
+- Lanciare vuol dire piazzare con `place(item, tile)`: satelliti e componenti hanno `placement.map: "orbit"`, quindi non serve lo strato. Il piazzamento consuma subito l'oggetto dalla Rimessa, il propellente e un lancio; il satellite lavora dal turno che si gioca. Non ha cantiere né manutenzione.
+- I motivi, in ordine: quelli dell'oggetto (disponibilità, `missingMaterials`), poi la casella (`outsideSite`; `wrongTile` sul pianeta o dove non c'è un posto aperto; `occupied`; `missingResource` se il posto è di un'altra orbita), poi `noLaunch`.
 - Il Modulo d'Atterraggio Automatizzato si piazza allo stesso modo, ma sul sito.
 - Gli edifici che si piazzano così dichiarano `"launch": true` in `placement`.
 
@@ -60,10 +64,14 @@ Lo Spazioporto dichiara il gruppo che apre:
 | Minerario, Minerario avanzato | `orbitObservation` | 80 | rileva giacimenti |
 | Termico avanzato | `orbitObservation` | 80 | rileva fumarole |
 
-- Cinque turni prima della fine compare un avviso nel resoconto.
-- A fine vita il satellite sparisce. La risorsa segnaposto resta, quindi il posto si riusa con un nuovo lancio.
-- Un Impianto a Microonde prende un satellite solo se lavora.
-- I satelliti del carico iniziale sono in orbita dall'inizio della partita (turno 0, prima dell'atterraggio): un Satellite Minerario fa già vedere metallo e minerali, da cui si calcolano le zone di atterraggio consigliate.
+- A ogni turno, nel passo Orbite, la vita residua (`turnsLeft`) scende di 1. Quando arriva a `rules.warnings.satelliteExpiryTurns` (5) c'è il fatto `satelliteExpiring { building, turns }`; a 0 il satellite sparisce con il fatto `satelliteExpired { building }`. Il posto si riusa con un nuovo lancio.
+- Un Impianto a Microonde prende un satellite solo se lavora: ogni satellite produce un `microwaveBeam`, un flusso, e ogni Impianto che lavora ne consuma uno.
+- I giacimenti rilevati si calcolano dai satelliti in orbita: quando un satellite scade, i suoi rilevamenti spariscono.
+- I satelliti del carico iniziale sono in orbita dall'inizio della partita (turno 0, prima dell'atterraggio), su un posto libero a caso della loro orbita; se i posti non bastano restano nel carico e arrivano in Rimessa. Un Satellite Minerario fa già vedere metallo e minerali, da cui si calcolano le zone di atterraggio consigliate.
+
+## Lo stato
+
+`state.orbit` = `{ slots, satellites, opened, launchesUsed, nextId }`: i posti generati alla creazione (`{ type, x, y, orbit }` sugli anelli, `{ type, x, y, group }` nei gruppi), i satelliti `{ id, building, x, y, turnsLeft }`, se la mappa è aperta, i lanci usati prima del turno. Dimensione, raggio del pianeta e anelli restano in `data/orbit.json`. I posti di un anello sono ad angoli regolari, con una rotazione presa dal seme del sito, arrotondati alla casella; le caselle a distanza `planetRadius` o meno dal centro sono del pianeta.
 
 ## La navicella
 
@@ -76,7 +84,15 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `orbitStep(state, context)` | | passo del turno: vita dei satelliti, avvisi di scadenza, lanci dei Silos |
-| `freeSlots(state, orbit)` | i posti liberi di un'orbita o di un gruppo | |
-| `openSlots(state, group)` | | al completamento del primo Spazioporto |
-| `launchShip(state)` | `ok` oppure `{ reason, data }` | il comando `launchShip()` della Partita |
+| `createOrbit(data, mission, seed)` | `state.orbit` senza satelliti | i posti delle orbite (missione, poi tipo di pianeta, poi `orbit.json`) e dei gruppi |
+| `putInOrbit(state, data, items, seed)` | gli oggetti senza posto | i satelliti del carico, o di un salvataggio vecchio |
+| `checkLaunch(state, data, item, tile, launches)` | `ok` oppure `{ reason, data }` | `launches`: i lanci del turno previsto |
+| `previewLaunch(state, data, item, tile, launches)` | la casella con il suo problema | |
+| `launch(state, data, item, tile)` | | dopo checkLaunch |
+| `launchProblem(state, launches)`, `useLaunch(state)` | | per gli edifici del sito con `launch` (il Modulo d'Atterraggio Automatizzato) |
+| `orbitStep(state, context)` | | passo del turno: i lanci prodotti (`report.orbit.launches`), l'apertura della mappa, la vita dei satelliti |
+| `orbitStatus(state, data, launches)` | la vista di `getOrbit()` | |
+| `freeSlots(state, orbit)` | i posti liberi di un'orbita | |
+| `checkOrbitSlots(where, orbitSlots, data, report)` | | in `core/orbit/validate.js`, per missioni e tipi di pianeta |
+| `openSlots(state, group)` | | #23: al completamento del primo Spazioporto |
+| `launchShip(state)` | `ok` oppure `{ reason, data }` | #23: il comando `launchShip()` della Partita |

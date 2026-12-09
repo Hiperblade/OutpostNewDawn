@@ -11,9 +11,10 @@
 
 import { baseEnvironment } from "../events/environment.js";
 import { initialEvents, eventsOf } from "../events/events.js";
+import { createOrbit, putInOrbit } from "../orbit/orbit.js";
 
 /** La versione del formato che questo codice scrive. */
-export const FORMAT_VERSION = 2;
+export const FORMAT_VERSION = 3;
 
 /**
  * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`; riceve il
@@ -26,8 +27,27 @@ export const MIGRATIONS = [
 	(save, data) => ({
 		...save,
 		state: { ...save.state, environment: baseEnvironment(data, save.mission), events: initialEvents() }
-	})
+	}),
+	// 2 → 3: l'orbita aveva solo l'elenco dei satelliti; ora ha i posti, e i satelliti un posto e la vita (docs/core/orbit.md).
+	// Un'orbita che ha già i posti resta com'è.
+	(save, data) => (save.state.orbit.slots ? save : { ...save, state: withOrbit(structuredClone(save.state), data, save.mission) })
 ];
+
+/** Lo stato con la mappa orbitale nuova: i satelliti vecchi su posti liberi della loro orbita; quelli senza posto in Rimessa. */
+function withOrbit(state, data, mission)
+{
+	const satellites = {};
+	for(const { building } of state.orbit.satellites)
+	{
+		satellites[building] = (satellites[building] ?? 0) + 1;
+	}
+	state.orbit = createOrbit(data, mission, state.seeds.site);
+	for(const [item, amount] of Object.entries(putInOrbit(state, data, satellites, state.seeds.game)))
+	{
+		state.stock[item] = (state.stock[item] ?? 0) + amount;
+	}
+	return state;
+}
 
 /** Gli slot manuali e quello del salvataggio automatico. */
 export const SAVE_SLOTS = [1, 2, 3, 4, 5];

@@ -64,7 +64,7 @@ test("lo stato letto dalla Partita è congelato", () =>
 
 test("i satelliti del carico sono in orbita dal turno 0", () =>
 {
-	assert.deepEqual(newGame().getState().orbit.satellites, [{ building: "miningSatellite" }]);
+	assert.deepEqual(newGame().getState().orbit.satellites.map((satellite) => satellite.building), ["miningSatellite"]);
 	assert.deepEqual(newGame({ cargo: {} }).getState().orbit.satellites, []);
 });
 

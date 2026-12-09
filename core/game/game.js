@@ -37,6 +37,7 @@ import { surfacePreview } from "../map/site-stats.js";
 import { baseEnvironment, environment as environmentNow } from "../events/environment.js";
 import { initialEvents, eventsStatus } from "../events/events.js";
 import { createRandom } from "../random.js";
+import { createOrbit, putInOrbit, isOrbital, needsLaunch, checkLaunch, previewLaunch, launch, launchProblem, useLaunch, orbitStatus } from "../orbit/orbit.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
 /** Il vocabolario del sito che anche l'interfaccia usa: strati, spianatura, morfologia, l'esito "ok". */
@@ -94,7 +95,8 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 			known: [],
 			explored: []
 		},
-		orbit: { satellites: satellitesInCargo(cargo, data) },
+		// La mappa orbitale: posti, satelliti, lanci (docs/core/orbit.md).
+		orbit: createOrbit(data, mission, site.seed),
 		// Gli studi completati (quelli di base a inizio partita), la coda di ricerca e i punti fatti (docs/core/research.md).
 		studies: initialStudies(data),
 		// Le scoperte, in ordine di arrivo (docs/core/research.md).
@@ -106,7 +108,7 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 		population: { cohorts: [], happiness: 0, wellness: 1, subsistence: 1, switches: { awakened: false, clone: false, born: true } },
 		stock: {},
 		// Il carico ancora da consegnare: i satelliti sono già in orbita.
-		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => data.buildings[item]?.placement.map !== "orbit")),
+		cargo: Object.fromEntries(Object.entries(cargo).filter(([item]) => !isOrbital(data, item))),
 		// Tappa, obiettivi raggiunti e risultato della partita (docs/core/mission.md).
 		outcome: initialOutcome(),
 		// I modificatori ambientali di partenza e gli eventi (docs/core/events.md).
@@ -115,6 +117,9 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 	};
 	// La lista di produzione: le ricette sbloccate dagli studi già completati (docs/core/production.md).
 	state.production = initialProduction(state, data);
+	// I satelliti del carico sono in orbita dal turno 0; quelli senza posto restano nel carico, e arrivano in Rimessa.
+	const orbiting = Object.fromEntries(Object.entries(cargo).filter(([item]) => isOrbital(data, item)));
+	Object.assign(state.cargo, putInOrbit(state, data, orbiting, seed));
 	return new Game(state, { mission, cargo, data, storage, clock });
 }
 
@@ -166,14 +171,6 @@ export function deleteSave(storage, slot)
 	}
 	removeSave(storage, slot);
 	return OK;
-}
-
-/** I satelliti del carico, in orbita dal turno 0 (docs/core/orbit.md). */
-function satellitesInCargo(cargo, data)
-{
-	return Object.entries(cargo).flatMap(([item, amount]) =>
-		data.buildings[item]?.placement.map === "orbit" ? Array.from({ length: amount }, () => ({ building: item })) : []
-	);
 }
 
 class Game
@@ -745,16 +742,55 @@ class Game
 		return landingZones(this.#state, this.#data);
 	}
 
-	/** Chi controlla, mostra e piazza `item`: un edificio, oppure un robot con le unità di controllo del turno previsto. */
+	/**
+	 * La mappa orbitale (docs/core/orbit.md): `{ open, size, planetRadius, launches: { available, used }, slots, satellites }`;
+	 * i posti aperti `{ type, x, y, orbit, satellite }` (l'id del satellite o null), i satelliti
+	 * `{ id, building, x, y, turnsLeft, orbit }`. I lanci disponibili sono quelli del turno previsto meno quelli usati.
+	 */
+	getOrbit()
+	{
+		return orbitStatus(this.#state, this.#data, this.#launches());
+	}
+
+	/** I lanci del turno previsto: quelli che producono i Silos di Lancio attivi. */
+	#launches()
+	{
+		return this.#forecastTurn().report.orbit.launches;
+	}
+
+	/**
+	 * Chi controlla, mostra e piazza `item`: un satellite sulla mappa orbitale (lo strato non conta), un edificio (con un
+	 * lancio, se `placement.launch`), oppure un robot con le unità di controllo del turno previsto.
+	 */
 	#placer(item)
 	{
 		const data = this.#data;
-		if(!isRobot(data, item))
+		if(isOrbital(data, item))
 		{
 			return {
-				check: (...args) => checkPlacement(this.#state, data, ...args),
+				check: (item, tile) => checkLaunch(this.#state, data, item, tile, this.#launches()),
+				preview: (item, tile) => previewLaunch(this.#state, data, item, tile, this.#launches()),
+				place: (state, item, tile) => launch(state, data, item, tile)
+			};
+		}
+		if(!isRobot(data, item))
+		{
+			const launched = needsLaunch(data, item);
+			return {
+				check: (...args) =>
+				{
+					const check = checkPlacement(this.#state, data, ...args);
+					return check === OK && launched ? launchProblem(this.#state, this.#launches()) ?? OK : check;
+				},
 				preview: (...args) => previewPlacement(this.#state, data, ...args),
-				place: (state, ...args) => placeItem(state, data, ...args)
+				place: (state, ...args) =>
+				{
+					if(launched)
+					{
+						useLaunch(state);
+					}
+					return placeItem(state, data, ...args);
+				}
 			};
 		}
 		const turn = () => ({ controlUnits: this.#forecastTurn().report.robots.controlUnits.available });

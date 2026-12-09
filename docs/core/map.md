@@ -13,7 +13,7 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
   - parti nello strato più alto: casella spianata, se `levelGround` (vero se non indicato);
   - nessuna parte su una casella inaccessibile;
   - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati, tranne la spianatura: al completamento il dispiegamento spiana le loro caselle;
-  - limite per colonia, costo di piazzamento, lancio da un Silos quando serve.
+  - limite per colonia, costo di piazzamento; il lancio da un Silos, quando serve, lo controlla `core/orbit` ([orbit.md](orbit.md)).
   I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `missingResource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). `missingResource` dice che sul punto di piazzamento manca la risorsa richiesta (`requires`), con il suo tipo in `resource`; il punto di piazzamento con la risorsa richiesta non ha il motivo `resource`. Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
   Non si piazza mai ciò che è `deployedOnly`; ciò che è `alwaysAvailable` si piazza sempre.
 - **Ciclo di vita dell'edificio**: piazzamento, completamento (`deploys`, `revealsNearTiles`), distruzione di tutte le parti insieme.
@@ -61,11 +61,10 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `generateSite(site, data, options)` | `{ seed, size, layers, resources, landing }` | [sites.md](../data/sites.md) |
 | `checkPlayable(site, rules)` | `{ landing, metalNear, noResourceOnBorder }` | |
-| `createMaps(generatedSite, data, mission)` | le due mappe della partita | sito e mappa orbitale, con i posti delle orbite |
 | `checkPlacement(state, data, item, tile, layer)` | `ok` oppure `{ reason, data }` | l'unico controllo, per anteprima e comando: il primo problema dell'edificio o di `previewPlacement` |
 | `previewPlacement(state, data, item, tile, layer)` | `[{ x, y, layer, problem }]` | ogni casella dell'edificio e di quelli che dispiega, con il suo problema o `null` |
 | `placeItem(state, data, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement`; paga il costo di piazzamento. Con `deliversCargo` scendono anche i RoboWorker del carico |
-| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`, `opensSlots` |
+| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`; `opensSlots` arriva con lo Scalo orbitale (#23) |
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora, `[{ x, y }]` | il quadrato intorno a `center`, dentro il sito |
 | `discoverResources(state, data, tiles, layer, addFact)` | | le scoperte delle risorse sulle caselle appena rivelate |
 | `isRevealed(state, x, y, layer)` | sì/no | la superficie sempre |

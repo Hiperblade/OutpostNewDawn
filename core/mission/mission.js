@@ -9,6 +9,7 @@
 import { MEASURES, checkMeasure } from "./measures/index.js";
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js";
 import { checkEvent, checkEnvironment } from "../events/validate.js";
+import { checkOrbitSlots } from "../orbit/validate.js";
 import { eventsOf } from "../events/events.js";
 
 export const OUTCOMES = ["none", "victory", "defeat"];
@@ -123,6 +124,7 @@ export function validateMission(mission, data)
 		report("events", "gli eventi standard sono tutti accesi (true) o tutti spenti (false)");
 	}
 	checkEnvironment("environment", mission.environment, data, report);
+	checkOrbitSlots("orbitSlots", mission.orbitSlots, data, report);
 	const events = eventsOf(data, mission);
 	for(const [id, event] of Object.entries(mission.missionEvents ?? {}))
 	{

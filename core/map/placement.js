@@ -141,7 +141,7 @@ function tileProblem(state, occupied, part, { levelled, hidden, requires })
  * I problemi che non dipendono dalle caselle: disponibilità, robot, strato, limite, costo. Un edificio che si piazza
  * solo con un robot (`placement.robot`, le miniere col RoboMiner) ha il motivo `needsRobot`, se non lo piazza `robot`.
  */
-function itemProblem(state, data, item, layer, robot)
+export function itemProblem(state, data, item, layer, robot)
 {
 	const building = data.buildings[item];
 	if(!building)
@@ -214,19 +214,24 @@ export function previewPlacement(state, data, item, tile, layer)
 	}));
 }
 
+/** Lo strato che l'interfaccia dà alla mappa orbitale. */
+export const ORBIT = "orbit";
+
 /**
- * Gli edifici che si possono scegliere per uno strato: quelli sbloccati (o sempre disponibili), mai quelli
- * dispiegati, quelli della mappa orbitale e quelli che piazza un robot, in ordine di priorità. Ciascuno con il problema che non dipende
- * dalle caselle (atterraggio, limite, costo), o null.
+ * Gli edifici che si possono scegliere per uno strato del sito, o per la mappa orbitale (`ORBIT`): quelli sbloccati
+ * (o sempre disponibili) di quella mappa, mai quelli dispiegati e quelli che piazza un robot, in ordine di priorità.
+ * Ciascuno con il problema che non dipende dalle caselle (atterraggio, limite, costo), o null.
  * @returns {{ item: string, problem: object | null }[]}
  */
 export function buildableItems(state, data, layer)
 {
+	const onMap = (building) => (layer === ORBIT ? building.placement.map === ORBIT
+		: building.placement.layer === layer && building.placement.map !== ORBIT);
 	return Object.entries(data.buildings)
-		.filter(([item, building]) => building.placement.layer === layer && building.placement.map !== "orbit"
-			&& !building.deployedOnly && !building.placement.robot && isAvailable(state, data, "building", item))
+		.filter(([item, building]) => onMap(building) && !building.deployedOnly && !building.placement.robot
+			&& isAvailable(state, data, "building", item))
 		.sort(([, a], [, b]) => a.priority - b.priority)
-		.map(([item]) => ({ item, problem: itemProblem(state, data, item, layer) }));
+		.map(([item, building]) => ({ item, problem: itemProblem(state, data, item, building.placement.layer) }));
 }
 
 /** "ok" oppure { reason, data }. `robot`: il robot che piazza l'edificio, se c'è. */
