@@ -1,7 +1,7 @@
 /**
  * La finestra che ferma il gioco (docs/ui/ui.md, "Fine della partita"): l'inizio di una tappa, con il suo testo; la
- * vittoria (Continua a giocare, Menù); la sconfitta con il motivo (Ricomincia la partita, Menù). Mostra `view.window`.
- * Prossima missione arriverà con le campagne.
+ * vittoria (Continua a giocare, Prossima missione, Menù); la sconfitta con il motivo (Ricomincia la partita, Menù). Mostra `view.window`.
+ * Prossima missione c'è solo nelle campagne, se la campagna ha un'altra missione.
  */
 
 import { element } from "../shared/dom.js";
@@ -31,10 +31,15 @@ function contentOf(window, context)
 	}
 	if(window.kind === "victory")
 	{
+		const next = context.nextMission();
 		return {
 			title: getText("windowVictory"),
 			text: getText("windowVictoryText", { turn: window.turn }),
-			choices: [choice("windowContinue", () => context.send({ command: "continueAfterVictory", args: [] })), choice("windowMenu", () => context.toMenu())]
+			choices: [
+				choice("windowContinue", () => context.send({ command: "continueAfterVictory", args: [] })),
+				...(next ? [choice("windowNextMission", next)] : []),
+				choice("windowMenu", () => context.toMenu())
+			]
 		};
 	}
 	return {

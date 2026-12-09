@@ -13,7 +13,7 @@ export const FREE_GAME = "free";
  * @param {object} data i dati, per le preimpostazioni e le categorie del carico
  * @returns {object} la missione; il carico scelto si passa a createGame
  */
-export function freeGameMission({ planet, site, objectives = [], events = true }, data)
+export function freeGameMission(data, { planet, site, objectives = [], events = true })
 {
 	const unknown = objectives.filter((id) => !(id in data.objectives));
 	if(unknown.length > 0)

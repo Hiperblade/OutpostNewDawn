@@ -4,7 +4,7 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## Una sola strada per creare una partita
 
-- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(choices, data)`, senza presentazione né limite di turni. Gli obiettivi finali scelti (preimpostazioni di `data/objectives.json`) stanno fra gli obiettivi `always`, senza tappe: ne basta uno per vincere; senza obiettivi la partita non si vince mai. Il carico si sceglie tutto (`choosableCargo` con tutte le categorie). L'id della missione è `free`.
+- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(data, choices)`, senza presentazione né limite di turni. Gli obiettivi finali scelti (preimpostazioni di `data/objectives.json`) stanno fra gli obiettivi `always`, senza tappe: ne basta uno per vincere; senza obiettivi la partita non si vince mai. Il carico si sceglie tutto (`choosableCargo` con tutte le categorie). L'id della missione è `free`.
 - Il carico scelto fa parte della partita: "Ricomincia la partita" riparte con lo stesso carico, come con la stessa missione.
 
 ## File della missione
@@ -76,7 +76,7 @@ Le parti della navicella e le loro quantità stanno nei dati dello Spazioporto.
 
 ## Avanzamento della campagna
 
-Si salva a parte, con lo stesso adapter di storage, non dentro la partita (chiave `campaigns`, `{ <campagna>: [missioni vinte] }`). La Partita di una missione di campagna aggiunge la missione all'avanzamento quando vince. In futuro potrà far parte di un profilo del giocatore.
+Si salva a parte, con lo stesso adapter di storage, non dentro la partita (chiave `campaigns`, `{ <campagna>: [missioni vinte] }`). La Partita di una missione di campagna aggiunge la missione all'avanzamento quando vince; se lo storage non scrive, il resoconto ha il fatto `campaignSaveFailed`. In futuro potrà far parte di un profilo del giocatore.
 
 ## Interfaccia
 
@@ -84,9 +84,10 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `freeGameMission(choices, data)` | una missione | in `free-game.js`; `choices` `{ planet, site, objectives, events }` |
+| `freeGameMission(data, choices)` | una missione | in `free-game.js`; `choices` `{ planet, site, objectives, events }` |
 | `campaignStatus(campaign, progress)` | `[{ mission, won, open }]` | in `campaign.js` |
-| `nextMission(campaign, mission)` | l'id della missione dopo, o null | in `campaign.js` |
+| `nextMission(campaigns, mission)` | l'id della missione dopo nella campagna della missione (`mission.campaign`), o null | in `campaign.js` |
+| `campaignMission(mission, campaign)` | la missione con l'id della campagna | in `campaign.js` |
 | `validateMission(mission, data)` | elenco di errori | in `mission.js`; lo usa anche l'editor; `createGame` si ferma se ce ne sono |
 | `isExcluded(mission, kind, id)` | sì/no | edifici, ricette, studi rimossi; arriva con il suo ticket |
 | `turnsLeft(mission, state)` | turni oppure null | in `mission.js`; il limite superato è già una condizione di sconfitta |

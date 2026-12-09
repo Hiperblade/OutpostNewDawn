@@ -33,7 +33,7 @@ import { validateMission } from "../mission/mission.js";
 import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory, isLost } from "../mission/outcome.js";
 import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE, readCampaignProgress, writeCampaignProgress } from "../save/save.js";
 import { withMissionWon } from "../mission/campaign.js";
-import { siteStats } from "../map/site-stats.js";
+import { surfacePreview } from "../map/site-stats.js";
 import { createRandom } from "../random.js";
 import { runTurn, forecast } from "../turn/turn.js";
 
@@ -50,10 +50,10 @@ export { PRECEDENCES, SHORTAGES } from "../production/work.js";
  */
 export { SAVE_SLOTS, AUTOSAVE, listSaves, readCampaignProgress } from "../save/save.js";
 /** Il carico iniziale: categorie, proposta, pesi e controllo (docs/ui/ui.md, "Carico"). */
-export { cargoOptions, defaultCargo, cargoWeights, checkCargo } from "../cargo/cargo.js";
+export { cargoOptions, defaultCargo, cargoWeights, checkCargo, stepCargo, canStepCargo, choosesCargo } from "../cargo/cargo.js";
 /** La partita libera e le campagne (docs/core/mission.md). */
 export { freeGameMission, FREE_GAME } from "../mission/free-game.js";
-export { campaignStatus, nextMission } from "../mission/campaign.js";
+export { campaignStatus, nextMission, campaignMission } from "../mission/campaign.js";
 
 
 /**
@@ -118,12 +118,7 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
  */
 export function sitePreview(data, siteId)
 {
-	const site = generateSite(data.sites[siteId], data);
-	const surface = LAYERS[0];
-	const resources = site.resources.filter((resource) => resource.layer === surface).map(({ type, x, y }) => ({ type, x, y }));
-	const resourceCounts = {};
-	resources.forEach(({ type }) => resourceCounts[type] = (resourceCounts[type] ?? 0) + 1);
-	return { size: site.size, leveling: Array.from(site.layers[surface]), resources, terrain: siteStats(site, data.rules.playableSite).terrain[surface], resourceCounts };
+	return surfacePreview(generateSite(data.sites[siteId], data), LAYERS[0]);
 }
 
 /**
@@ -257,7 +252,7 @@ class Game
 		}
 		catch
 		{
-			report.facts.push({ type: "autosaveFailed" });
+			report.facts.push({ type: "campaignSaveFailed" });
 		}
 	}
 

@@ -15,12 +15,19 @@ export function campaignStatus(campaign, progress)
 	}));
 }
 
-/** La missione che segue nella campagna, o null se è l'ultima o non ne fa parte. */
-export function nextMission(campaign, mission)
+/**
+ * L'id della missione che segue nella sua campagna fra `campaigns`, o null se è l'ultima, se la missione non viene da
+ * una campagna o se la campagna non c'è.
+ */
+export function nextMission(campaigns, { id, campaign })
 {
-	const index = campaign.missions.indexOf(mission);
-	return index >= 0 && index + 1 < campaign.missions.length ? campaign.missions[index + 1] : null;
+	const missions = campaigns.find((each) => each.id === campaign)?.missions ?? [];
+	const index = missions.indexOf(id);
+	return index >= 0 && index + 1 < missions.length ? missions[index + 1] : null;
 }
+
+/** La missione avviata dalla campagna: si porta dietro l'id della campagna. */
+export const campaignMission = (mission, campaign) => ({ ...mission, campaign });
 
 /** L'avanzamento con la missione vinta nella campagna. */
 export function withMissionWon(progress, campaign, mission)

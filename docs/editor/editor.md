@@ -61,7 +61,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `editor/core` | `createDraft(file)` | una bozza |
 | `editor/core` | `applyChange(draft, change)` | la nuova bozza, con la copia per annulla |
 | `editor/core` | `undo(draft)` / `redo(draft)` | la bozza |
-| `editor/core` | `siteStats(site, playableSite)` | `{ seed, terrain, resources, playable }` |
+| `core/map/site-stats.js` | `siteStats(site, playableSite)` | `{ seed, terrain, resources, playable }` |
 | `editor/ui` | `toScreen(x, y, size)` | la cella della griglia del sito, sdraiata come la minimappa |
 | `editor/ui` | `mount` / `update` / `unmount` | come le viste del gioco |
 

@@ -17,6 +17,23 @@ export function element(tag, className, text)
 	return node;
 }
 
+/** Un riquadro con la classe e i figli indicati. */
+export function group(className, children)
+{
+	const each = element("div", className);
+	each.append(...children);
+	return each;
+}
+
+/** Un pulsante di testo che chiama `action`; `disabled` lo spegne. */
+export function button(className, text, action, disabled = false)
+{
+	const each = element("button", className, text);
+	each.disabled = disabled;
+	each.addEventListener("click", action);
+	return each;
+}
+
 /**
  * Rende riordinabili trascinando le righe di una coda: lasciata una riga su un'altra, chiama `reorder` con il nuovo
  * ordine degli id.

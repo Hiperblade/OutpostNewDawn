@@ -57,9 +57,9 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `listSaves(storage)` | elenco di `{ slot, summary }` | prima il salvataggio automatico, poi i 5 slot; `summary` null se lo slot è vuoto |
 | `deleteSave(storage, slot)` | `ok` oppure `badSlot` | solo gli slot manuali |
 | `SAVE_SLOTS`, `AUTOSAVE` | | gli slot |
-| `sitePreview(data, siteId)` | `{ size, leveling, resources, terrain, resourceCounts }` | l'anteprima della superficie di un sito, per la partita libera |
-| `cargoOptions(data, mission)`, `defaultCargo(data, mission)`, `cargoWeights(data, cargo)`, `checkCargo(data, mission, cargo)` | | il carico iniziale ([core/cargo](#corecargo)) |
-| `freeGameMission`, `FREE_GAME`, `campaignStatus`, `nextMission`, `readCampaignProgress` | | partita libera e campagne ([mission.md](mission.md)) |
+| `sitePreview(data, siteId)` | `{ size, leveling, resources, terrain, resourceCounts }` | l'anteprima della superficie di un sito, per la partita libera (`surfacePreview` in `core/map/site-stats.js`) |
+| `cargoOptions`, `defaultCargo`, `cargoWeights`, `checkCargo`, `stepCargo`, `canStepCargo`, `choosesCargo` | | il carico iniziale ([core/cargo](#corecargo)) |
+| `freeGameMission`, `FREE_GAME`, `campaignStatus`, `nextMission`, `campaignMission`, `readCampaignProgress` | | partita libera e campagne ([mission.md](mission.md)) |
 
 Metodi di `Game`, oltre ai comandi della tabella sopra:
 
@@ -128,13 +128,16 @@ L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`
 
 ### core/cargo
 
-Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le categorie che il giocatore sceglie (`choosableCargo`).
+Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le categorie che il giocatore sceglie (`choosableCargo`). Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla.
 
 | Funzione | Restituisce |
 |---|---|
 | `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max }] }]` |
 | `defaultCargo(data, mission)` | le quantità dei dati nelle categorie da scegliere, con sopra il carico fisso |
 | `cargoWeights(data, cargo)` | `[{ category, used, max }]` |
+| `stepCargo(data, cargo, item, direction)` | il carico con la voce cambiata di un passo (1 aggiunge, −1 toglie) |
+| `choosesCargo(mission)` | se la missione lascia scegliere almeno una categoria (allora si passa dal Carico) |
+| `canStepCargo(data, mission, cargo, item, direction)` | se il passo si può fare: categoria da scegliere, dentro minimo, massimo e peso massimo |
 | `checkCargo(data, mission, cargo)` | `ok` oppure `notChoosable` `{ item }`, `outOfRange` `{ item }` (fuori da minimo e massimo o non a passi), `tooHeavy` `{ category }` |
 
 `createGame` non controlla il carico: lo controllano la schermata del Carico e chi avvia una missione; i test e gli scenari passano carichi qualsiasi.

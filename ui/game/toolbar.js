@@ -2,9 +2,10 @@
  * La barra degli strumenti (docs/ui/ui.md, "Barra degli strumenti"). Per ora a sinistra gli strumenti
  * di ui/shared/tools.js e il pulsante Edifici: un clic sceglie lo strumento, un altro clic lo annulla. Sono accesi
  * gli strumenti che lavorano nello strato che si guarda; prima dell'atterraggio nessuno. Uno strumento che manda
- * un robot mostra quanti ne sono liberi. A destra i pulsanti delle pagine (Studi, Produzione, Report) e Salvataggi.
+ * un robot mostra quanti ne sono liberi. A destra i pulsanti delle pagine (Studi, Produzione, Report), Salvataggi e Musica.
  */
 
+import { musicButton } from "../shared/sound.js";
 import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, interfaceImage } from "../shared/tools.js";
 
 /** Un pulsante della barra, con la sua icona sopra il fondo. */
@@ -20,7 +21,7 @@ function toolButton(getText, { icon, text })
 /**
  * @param {HTMLElement} element
  * @param {{ getText: Function, selectTool: (tool: string | null) => void, togglePicker: () => void,
- *   togglePage: (page: string) => void, toggleSaves: () => void }} context
+ *   togglePage: (page: string) => void, toggleSaves: () => void, music: object }} context
  */
 export function mount(element, context)
 {
@@ -56,6 +57,8 @@ export function mount(element, context)
 	saves.title = context.getText(SAVES_BUTTON.text);
 	saves.addEventListener("click", () => context.toggleSaves());
 	right.append(saves);
+	const music = musicButton(context.music, context.getText, "toolbar-button toolbar-text");
+	right.append(music.element);
 	element.append(bar, right);
 	return {
 		update(view)
@@ -77,6 +80,7 @@ export function mount(element, context)
 		},
 		unmount()
 		{
+			music.remove();
 			bar.remove();
 			right.remove();
 		}

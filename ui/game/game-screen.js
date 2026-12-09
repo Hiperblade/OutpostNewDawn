@@ -19,9 +19,11 @@ import * as studiesPage from "../reports/studies-page.js";
 import * as productionPage from "../reports/production-page.js";
 import * as objectivesBox from "./objectives-box.js";
 import * as outcomeWindow from "./outcome-window.js";
-import * as savesWindow from "./saves-window.js";
+import * as savesWindow from "../shared/saves-window.js";
+import { randomSeed } from "../shared/seed.js";
 import { getText } from "../shared/texts.js";
-import { loadGame, loadGameText, deleteSave, OK } from "../../core/game/game.js";
+import { OK } from "../../core/game/game.js";
+import { loadActions } from "../shared/saves-actions.js";
 import { SAVES_BUTTON } from "../shared/tools.js";
 
 /** I comandi della Partita che le viste possono chiedere; le letture non ci sono. */
@@ -30,10 +32,12 @@ export const COMMANDS = ["advanceTurn", "place", "setPrecedence", "turnOn", "tur
 /**
  * @param {HTMLElement} element
  * @param {{ game: object, data: object, images: Map<string, HTMLImageElement>, storage: object, clock: () => number,
- *   dialog?: object }} options `storage` e `clock` sono gli adapter dei salvataggi; `dialog` un riquadro da mostrare
- *   subito (un salvataggio automatico che non si è caricato)
+ *   music: object, toMenu: () => void, nextMission?: (game: object) => (() => void) | null, dialog?: object }} options
+ *   `storage` e `clock` sono gli adapter dei salvataggi; `music` la musica di sottofondo (ui/shared/sound.js);
+ *   `toMenu` torna al menù iniziale; `nextMission` dà la funzione che avvia la missione dopo nella campagna, o null; `dialog` un riquadro
+ *   da mostrare subito
  */
-export function mount(element, { game: startingGame, data, images, storage, clock, dialog = null })
+export function mount(element, { game: startingGame, data, images, storage, clock, music, toMenu, nextMission = () => null, dialog = null })
 {
 	/** La Partita: "Ricomincia la partita" e i caricamenti la sostituiscono. */
 	let game = startingGame;
@@ -81,11 +85,9 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 	const seeStage = (index) => change(withStageSeen(pointer, index));
 	const restart = () =>
 	{
-		game = game.restart(Math.floor(Math.random() * 2 ** 31));
+		game = game.restart(randomSeed());
 		change(createPointer());
 	};
-	// Il menù arriverà con il suo ticket: per ora si torna all'avvio dell'applicazione.
-	const toMenu = () => window.location.reload();
 
 	// I salvataggi (docs/ui/ui.md, "Salvataggi"): un comando che non riesce mostra il suo motivo nel riquadro.
 	const toggleSaves = () => change(withSavesToggled(pointer));
@@ -114,30 +116,11 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 		// Il browser legge l'indirizzo dopo il clic: si libera più tardi.
 		setTimeout(() => URL.revokeObjectURL(link.href), 1000);
 	};
-	/** Il selettore dei file per "Carica da file": il testo scelto diventa la Partita. */
-	const filePicker = document.createElement("input");
-	filePicker.type = "file";
-	filePicker.accept = ".json,application/json";
-	filePicker.hidden = true;
-	filePicker.addEventListener("change", async () =>
-	{
-		const [chosen] = filePicker.files;
-		filePicker.value = "";
-		if(chosen)
-		{
-			useLoaded(loadGameText(await chosen.text(), { data, storage, clock }));
-		}
-	});
-	screen.append(filePicker);
-	/**
-	 * Le azioni che chiedono conferma (testi `confirm.<azione>`): il giocatore ha detto Sì. Il selettore dei file si
-	 * apre dentro il clic su Sì, perché il browser lo apre solo da un gesto del giocatore.
-	 */
+	const loading = loadActions({ data, storage, clock }, { parent: screen, useLoaded, showResult, closeDialog });
+	/** Le azioni che chiedono conferma (testi `confirm.<azione>`): il giocatore ha detto Sì. */
 	const CONFIRMED = {
-		loadFile: () => { closeDialog(); filePicker.click(); },
+		...loading.confirmed,
 		overwrite: (slot) => saveHere(slot),
-		load: (slot) => useLoaded(loadGame(slot, { data, storage, clock })),
-		delete: (slot) => showResult(deleteSave(storage, slot)),
 		restart: () => restart(),
 		menu: () => toMenu()
 	};
@@ -146,7 +129,9 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 	const context = {
 		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel,
 		togglePage, selectStudy, selectRecipe, focusBuilding, focusTile, openReportSection, seeStage, restart, toMenu,
-		toggleSaves, ask, closeDialog, saveHere, confirm, saveToFile
+		toggleSaves, ask, closeDialog, saveHere, confirm, saveToFile, music,
+		// La missione dopo nella campagna della Partita in corso, che un caricamento può cambiare.
+		nextMission: () => nextMission(game)
 	};
 	const views = [mapView, colonyBar, toolbar, buildingPicker, buildingPanel, layerBar, objectivesBox, reportPage, studiesPage, productionPage, outcomeWindow, savesWindow]
 		.map((view) => view.mount(screen, context));

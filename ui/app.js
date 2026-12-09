@@ -1,13 +1,18 @@
 /**
- * Ingresso del gioco: carica dati, testi e immagini, poi apre la prima schermata.
- * Per ora si riprende il salvataggio automatico, se c'è, altrimenti si apre una Partita della missione di prova; il
- * menù iniziale arriva con il suo ticket.
+ * Ingresso del gioco (docs/ui/ui.md, "Cartelle"): carica dati, testi, immagini, missioni e campagne, poi passa da una
+ * schermata all'altra: menù iniziale, partita libera, missioni e campagne, Carico, partita.
  */
 
 import { loadData } from "../core/data/load.js";
-import { createGame, loadGame, AUTOSAVE } from "../core/game/game.js";
+import { createGame, choosesCargo, defaultCargo, nextMission, campaignMission, readCampaignProgress } from "../core/game/game.js";
 import { useTexts, getText } from "./shared/texts.js";
 import { imageList, loadImages } from "./shared/images.js";
+import { createMusic } from "./shared/sound.js";
+import { randomSeed } from "./shared/seed.js";
+import * as menu from "./start/menu.js";
+import * as freeGame from "./start/free-game.js";
+import * as missionsScreen from "./start/missions.js";
+import * as cargoScreen from "./cargo/cargo-screen.js";
 import * as gameScreen from "./game/game-screen.js";
 
 /** L'adapter del browser per i file JSON (ADR 0004). */
@@ -29,13 +34,6 @@ const browserStorage = {
 	list: () => Object.keys(localStorage)
 };
 
-/** Il carico con le quantità proposte da data/cargo.json: per ora non c'è la schermata per sceglierlo. */
-function defaultCargo(cargo)
-{
-	return Object.fromEntries(Object.values(cargo).flatMap((group) =>
-		Object.entries(group.items).map(([item, { amount }]) => [item, amount])));
-}
-
 async function start()
 {
 	const data = await loadData((name) => readJson(`data/${name}.json`));
@@ -44,15 +42,58 @@ async function start()
 	);
 	useTexts({ names, descriptions, messages });
 	document.title = getText("title");
-	const [mission, images] = await Promise.all([readJson("data/missions/trial.json"), loadImages(imageList(data))]);
+	const [missionIds, campaigns, tracks, images] = await Promise.all([
+		readJson("data/missions/index.json"), readJson("data/campaigns.json"), readJson("data/music.json"), loadImages(imageList(data))
+	]);
+	// Anche le missioni delle campagne che l'elenco non offre da sole.
+	const allMissions = [...new Set([...missionIds, ...campaigns.flatMap((campaign) => campaign.missions)])];
+	const missions = Object.fromEntries(await Promise.all(allMissions.map(async (id) => [id, await readJson(`data/missions/${id}.json`)])));
+	const music = createMusic(tracks);
 	const env = { data, storage: browserStorage, clock: Date.now };
-	// Un salvataggio automatico che non si carica non ferma il gioco: si parte da capo e si dice perché.
-	const saved = loadGame(AUTOSAVE, env);
-	const game = saved.reason
-		? createGame({ mission, cargo: defaultCargo(data.cargo), seed: Math.floor(Math.random() * 2 ** 31), ...env })
-		: saved;
-	const dialog = saved.reason && saved.reason !== "notFound" ? { kind: "error", ...saved } : null;
-	gameScreen.mount(document.getElementById("app"), { game, images, dialog, ...env });
+	const root = document.getElementById("app");
+
+	/** La schermata aperta: se ne vede una alla volta. */
+	let current = null;
+	const show = (screen, context) =>
+	{
+		current?.unmount();
+		current = screen.mount(root, context);
+	};
+
+	const showMenu = (dialog = null) => show(menu, {
+		...env, getText, music, dialog, useLoaded: showGame,
+		open: {
+			freeGame: () => showFreeGame(),
+			missions: () => showMissions("missions"),
+			campaigns: () => showMissions("campaigns"),
+			tutorial: () => startMission(missions.tutorial, () => showMenu()),
+			// L'editor delle missioni arriverà con il suo ticket: per ora c'è lo strumento dei siti.
+			editor: () => window.location.assign("editor/sites.html")
+		}
+	});
+	const showFreeGame = (choices = null) => show(freeGame, {
+		data, getText, choices, onBack: () => showMenu(), onCargo: (mission, chosen) => showCargo(mission, () => showFreeGame(chosen))
+	});
+	const showMissions = (mode) => show(missionsScreen, {
+		data, getText, mode, missions, missionIds, campaigns, progress: readCampaignProgress(browserStorage),
+		onBack: () => showMenu(), onStart: (mission) => startMission(mission, () => showMissions(mode))
+	});
+	const showCargo = (mission, back) => show(cargoScreen, { data, getText, mission, onBack: back, onStart: (cargo) => launch(mission, cargo) });
+	/** Una missione con un carico da scegliere passa dal Carico; le altre partono subito. */
+	const startMission = (mission, back) => (choosesCargo(mission)
+		? showCargo(mission, back)
+		: launch(mission, defaultCargo(data, mission)));
+	const launch = (mission, cargo) => showGame(createGame({ mission, cargo, seed: randomSeed(), ...env }));
+	/** La missione dopo nella campagna della Partita, o null. */
+	const nextOf = (game) =>
+	{
+		const mission = game.getMission();
+		const next = nextMission(campaigns, mission);
+		return next ? () => startMission(campaignMission(missions[next], mission.campaign), () => showMenu()) : null;
+	};
+	const showGame = (game) => show(gameScreen, { game, images, music, toMenu: () => showMenu(), nextMission: nextOf, ...env });
+
+	showMenu();
 }
 
 start().catch((error) =>

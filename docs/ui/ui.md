@@ -92,10 +92,12 @@ Una sola pagina con una sezione per argomento, una sotto l'altra. Ogni sezione �
   - **Continua**, che riprende il salvataggio automatico e c'è solo se esiste;
   - Partita libera, Missioni, Campagne, Tutorial;
   - Carica;
-  - Editor, che apre `editor/editor.html`;
+  - Editor, che apre `editor/editor.html` (finché non c'è, lo strumento dei siti `editor/sites.html`);
   - il pulsante della musica.
+- `ui/start/menu.js`; le schermate si scambiano in `ui/app.js`, una alla volta (`mount` e `unmount`). All'avvio si apre il menù; Torna al menù e Menù della fine partita ci tornano senza ricaricare la pagina.
+- Le missioni offerte sono in `data/missions/index.json`, le campagne in `data/campaigns.json`. Le viste delle schermate d'inizio sono funzioni pure in `ui/start/start-views.js`.
 - **Missioni:** schede con l'immagine del pianeta, titolo, luogo, numero di tappe, limite di turni e presentazione. Avvia porta al Carico se la missione lascia sceglierlo, altrimenti la partita parte subito.
-- **Campagne:** elenco con l'avanzamento salvato. Le missioni si sbloccano una dopo l'altra; quelle chiuse si vedono con il lucchetto.
+- **Campagne:** elenco con l'avanzamento salvato. Le missioni si sbloccano una dopo l'altra; quelle chiuse si vedono con il lucchetto, quelle vinte con il segno di spunta. Una missione avviata da una campagna porta con sé l'id della campagna. `ui/start/missions.js`, per Missioni e Campagne.
 - **Tutorial:** una missione come le altre (`tutorial`).
 
 ### Partita libera
@@ -107,27 +109,29 @@ Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle s
 3. **Carico**.
 
 - Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
-- Le scelte diventano una missione nel core, con `freeGameMission(choices)`, una funzione pura in `core/mission`.
+- Le scelte diventano una missione nel core, con `freeGameMission(data, choices)`, una funzione pura in `core/mission`.
+- `ui/start/free-game.js`; la minimappa (`ui/start/minimap.js`) disegna la superficie dall'alto, più scura quanto più è difficile da spianare, con le risorse di superficie nel loro colore. L'anteprima del sito (`sitePreview`) si genera solo per il sito scelto. Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
+- Il passo degli obiettivi permette anche nessun obiettivo: la partita non si vince mai.
 
 ### Carico
 
 - `ui/cargo` è condiviso con l'editor.
-- Una fascia per categoria con la barra del peso usato sul massimo; per ogni voce miniatura, quantità e tasti + e −.
+- Una fascia per categoria con la barra del peso usato sul massimo; per ogni voce quantità e tasti + e − (la miniatura arriverà con le immagini dei materiali). Le categorie che la missione non lascia scegliere si vedono ma non si cambiano; Parti è spento finché il carico non va bene, con il motivo sotto. `ui/cargo/cargo-screen.js`.
 - Nell'editor la stessa vista imposta per ogni voce disponibilità, minimo, massimo e quantità predefinita, e per ogni categoria se il giocatore può sceglierla.
-- I conti del peso li fa il core.
+- I conti del peso li fa il core: `cargoWeights`, `canStepCargo`, `checkCargo`.
 
 ### Salvataggi
 
-- La finestra si apre dal menù e in partita: dal pulsante Salvataggi a destra della barra degli strumenti o con F4 (F5 ricarica il browser); Esc la chiude. `ui/game/saves-window.js`, vista `saves` (`savesOpen` del puntatore).
+- La finestra si apre dal menù e in partita: dal pulsante Salvataggi a destra della barra degli strumenti o con F4 (F5 ricarica il browser); Esc la chiude. `ui/shared/saves-window.js`, vista `saves` (`savesOpen` del puntatore).
 - **Contenuto:** il salvataggio automatico, che si può solo caricare, e i 5 slot numerati, ciascuno con pianeta e sito, turno, data e ora, oppure "Vuoto".
-- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù. A partita persa non si salva.
+- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù. A partita persa non si salva. Dal menù (Carica) si carica ed elimina soltanto (`inGame` falso). Le azioni di caricamento comuni stanno in `ui/shared/saves-actions.js`; menù e partita le condividono.
 - **Conferme ed errori:** in un riquadro in sovrimpressione sopra tutto (`ui/shared/dialog.js`, vista `dialog`), che Esc chiude. Chiedono conferma sovrascrivere uno slot pieno, caricare (anche da file), eliminare, ricominciare e tornare al menù; uno slot vuoto si scrive subito. Un caricamento fallito mostra il motivo dato dal core (dati mancanti, versione troppo nuova).
 - Una partita caricata prende il posto di quella in corso, con il puntatore da capo; la finestra della sua tappa non si riapre.
-- Finché non c'è il menù, all'avvio si riprende il salvataggio automatico, se c'è; se non si carica, parte una partita nuova e il riquadro dice perché. Il salvataggio su file scarica `outpost-<missione>-turno-<n>.json`.
+- Il salvataggio automatico si riprende con Continua del menù. Il salvataggio su file scarica `outpost-<missione>-turno-<n>.json`.
 
 ### Fine della partita
 
-- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continueAfterVictory`), Prossima missione (nelle campagne), Menù.
+- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continueAfterVictory`), Prossima missione (solo nelle campagne, se ce n'è un'altra), Menù.
 - **Sconfitta:** finestra con il motivo e due scelte: Ricomincia la partita e Menù. Il salvataggio automatico l'ha già cancellato il core.
 
 ## Schermata di gioco
@@ -193,7 +197,7 @@ Disposizione di OutpostTLH:
 
 ### Fatti del turno
 
-- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa (`ui/game/outcome-window.js`, vista `window`). Quella della tappa, con titolo e testo, si apre una volta per tappa finché il giocatore non preme Avanti (`seenStage` del puntatore); quelle di vittoria e sconfitta restano finché non sceglie. Mentre è aperta la tastiera non comanda il gioco. Per ora "Menù" ricarica l'applicazione, finché non c'è il menù; "Prossima missione" arriva con le campagne.
+- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa (`ui/game/outcome-window.js`, vista `window`). Quella della tappa, con titolo e testo, si apre una volta per tappa finché il giocatore non preme Avanti (`seenStage` del puntatore); quelle di vittoria e sconfitta restano finché non sceglie. Mentre è aperta la tastiera non comanda il gioco. "Menù" torna al menù iniziale; "Prossima missione" c'è nelle campagne.
 - **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli (inizio di un evento, cibo in esaurimento, satellite in scadenza).
 - **Sezione Notifiche del Report:** tutto il resto.
 - Quale fatto va dove lo decide una tabella in `ui/shared`, non le viste.
@@ -209,7 +213,7 @@ Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli stru
 
 ## Suoni
 
-- Per ora solo musica di sottofondo, niente musica legata agli eventi.
+- Per ora solo musica di sottofondo, niente musica legata agli eventi: `ui/shared/sound.js`, brani in `sounds/music/` elencati in `data/music.json`, in ordine casuale. Il pulsante Musica, nel menù e a destra della barra degli strumenti, la fa partire e la mette in pausa; senza brani è spento.
 - Poi verranno effetti sonori per alcuni fatti del resoconto: vittoria, sconfitta, esplosione, lancio…
 - Solo `ui/shared/sound` sceglie cosa suonare, leggendo il resoconto. Nessuna vista suona da sola.
 

@@ -15,7 +15,7 @@
  * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta;
  * - `savesOpen`: se la finestra dei salvataggi è aperta;
  * - `dialog`: il riquadro in sovrimpressione sopra tutto, o null: una conferma { kind: "confirm", action, slot } o
- *   un errore { kind: "error", reason, data } (ui/game/saves-window.js).
+ *   un errore { kind: "error", reason, data } (ui/shared/saves-window.js).
  */
 
 import { LAYERS } from "../shared/layers.js";
@@ -114,14 +114,17 @@ export function cancelled(pointer)
 	return { ...pointer, selected: null };
 }
 
+/** I fatti di un salvataggio non riuscito durante il turno: quello automatico e l'avanzamento della campagna. */
+const SAVE_FAILURES = ["autosaveFailed", "campaignSaveFailed"];
+
 /**
  * Dopo un comando: un edificio esce dalla modalità di piazzamento se il piazzamento è riuscito; condotti e robot no.
- * Un turno il cui salvataggio automatico non è riuscito lo dice nel riquadro.
+ * Un turno il cui salvataggio non è riuscito lo dice nel riquadro.
  */
 export function afterCommand(pointer, intent, result)
 {
 	const placed = intent.command === "place" && result === OK && intent.args[0] === pointer.building;
 	const next = placed ? { ...pointer, building: null } : pointer;
-	const unsaved = result?.facts?.some((fact) => fact.type === "autosaveFailed");
-	return unsaved ? withDialog(next, { kind: "error", reason: "autosaveFailed", data: {} }) : next;
+	const unsaved = result?.facts?.find((fact) => SAVE_FAILURES.includes(fact.type));
+	return unsaved ? withDialog(next, { kind: "error", reason: unsaved.type, data: {} }) : next;
 }

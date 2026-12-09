@@ -20,8 +20,30 @@ export function siteStats(site, playableSite)
 			[name, cells.filter((cell) => cell === LEVELING[name]).length]));
 	}
 
-	const resources = {};
-	site.resources.forEach((resource) => resources[resource.type] = (resources[resource.type] ?? 0) + 1);
+	return { seed: site.seed, terrain, resources: countByType(site.resources), playable: checkPlayable(site, playableSite) };
+}
 
-	return { seed: site.seed, terrain, resources, playable: checkPlayable(site, playableSite) };
+/** Quante risorse ci sono per tipo. */
+function countByType(resources)
+{
+	const counts = {};
+	resources.forEach(({ type }) => counts[type] = (counts[type] ?? 0) + 1);
+	return counts;
+}
+
+/**
+ * L'anteprima di un sito generato, per la minimappa della partita libera: la superficie (`layer`) con le quote per
+ * casella, le risorse visibili e i conteggi del terreno e delle risorse.
+ */
+export function surfacePreview(site, layer)
+{
+	const resources = site.resources.filter((resource) => resource.layer === layer).map(({ type, x, y }) => ({ type, x, y }));
+	const cells = site.layers[layer];
+	return {
+		size: site.size,
+		leveling: Array.from(cells),
+		resources,
+		terrain: Object.fromEntries(MORPHOLOGIES.map((name) => [name, cells.filter((cell) => cell === LEVELING[name]).length])),
+		resourceCounts: countByType(resources)
+	};
 }
