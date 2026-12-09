@@ -48,17 +48,20 @@ Ogni edificio e ogni ricetta li sblocca uno studio, anche quelli disponibili dal
 
 | Studio di base | Stato | Requisiti | Sblocca |
 |---|---|---|---|
-| Ingegneria civile | completato | | condotti e condotti verticali, Centro di manutenzione |
-| Ingegneria elettrica | completato | | Condensatore, Impianto a Microonde |
-| Ingegneria gestionale | completato | | Magazzino |
+| Ingegneria | completato | | niente: raccoglie gli studi di ingegneria nell'albero |
+| Ingegneria civile | completato | Ingegneria | condotti e condotti verticali, Centro di manutenzione |
+| Ingegneria elettrica | completato | Ingegneria | Condensatore, Impianto a Microonde |
+| Ingegneria gestionale | completato | Ingegneria | Magazzino |
 | Gestione scorie pericolose | completato | Ingegneria gestionale | Trattamento scarti |
 | Gestione scorie radioattive | disponibile | Ingegneria gestionale, scoperta del radioattivo | Area di Stoccaggio |
-| Robotica di base | completato | | Rimessa, Comando robotico, ricette dei 5 robot |
+| Robotica di base | completato | Ingegneria | Rimessa, Comando robotico, ricette dei 5 robot |
 | Supporto vitale | completato | | Controllo ambientale, Agricupola, Residenze |
 | Istruzione | completato | | Scuola, Università |
 | Ricerca di base | completato | | AutoLab, HotLab, Lab, DeepLab |
-| Industria di base | completato | | Fonderia, Industria |
-| Trivellazione profonda | rimosso | | Trivella |
+| Industria di base | completato | Ingegneria | Fonderia, Industria |
+| Trivellazione profonda | rimosso | Ingegneria | Trivella |
+
+Gli studi senza altri requisiti stanno sotto uno studio di base affine, per tenere ordinato l'albero; poiché questi sono completati a inizio partita il gioco non cambia, ma se una missione rimuove uno studio di base anche i suoi figli diventano irraggiungibili: Elettricità statica ed Energia geotermica sotto Ingegneria elettrica, Metallurgia e Mineralogia sotto Industria di base, Fisica e Informatica sotto Ricerca di base, Idroponica e Medicina sotto Supporto vitale, Scienze umane sotto Istruzione.
 
 Satelliti e componenti della navicella (edifici della mappa orbitale) li sblocca lo stesso studio della loro ricetta.
 

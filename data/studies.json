@@ -1,9 +1,16 @@
 {
+  "engineering": {
+    "points": 1,
+    "costPerPoint": {"researchAuto": 1},
+    "startState": "completed",
+    "requires": {"studies": [], "discoveries": []},
+    "unlocks": {"buildings": [], "recipes": []}
+  },
   "civilEngineering": {
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
     "startState": "completed",
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["engineering"], "discoveries": []},
     "unlocks": {
       "buildings": [
         "pipeSurface",
@@ -20,14 +27,14 @@
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
     "startState": "completed",
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["engineering"], "discoveries": []},
     "unlocks": {"buildings": ["capacitor", "microwavePlant"], "recipes": []}
   },
   "managementEngineering": {
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
     "startState": "completed",
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["engineering"], "discoveries": []},
     "unlocks": {"buildings": ["warehouse"], "recipes": []}
   },
   "hazardousWasteManagement": {
@@ -47,7 +54,7 @@
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
     "startState": "completed",
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["engineering"], "discoveries": []},
     "unlocks": {
       "buildings": ["roboRemittance", "roboCommander"],
       "recipes": ["roboWorker", "dozer", "miner", "digger", "explorer"]
@@ -78,42 +85,42 @@
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
     "startState": "completed",
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["engineering"], "discoveries": []},
     "unlocks": {"buildings": ["smelter", "industrialFactory"], "recipes": []}
   },
   "deepDrilling": {
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
     "startState": "removed",
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["engineering"], "discoveries": []},
     "unlocks": {"buildings": ["drill"], "recipes": []}
   },
   "electrostaticEnergy": {
     "image": "ElectrostaticEnergy.png",
     "points": 4,
     "costPerPoint": {"researchElaboration": 1},
-    "requires": {"studies": [], "discoveries": ["electrostaticDischarge"]},
+    "requires": {"studies": ["electricalEngineering"], "discoveries": ["electrostaticDischarge"]},
     "unlocks": {"buildings": ["electrostaticCoil"], "recipes": []}
   },
   "geothermalEnergy": {
     "image": "GeothermalEnergy.png",
     "points": 4,
     "costPerPoint": {"researchDeep": 1},
-    "requires": {"studies": [], "discoveries": ["resourceFumarole"]},
+    "requires": {"studies": ["electricalEngineering"], "discoveries": ["resourceFumarole"]},
     "unlocks": {"buildings": ["geothermal"], "recipes": []}
   },
   "metallurgy": {
     "image": "Metallurgy.png",
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
-    "requires": {"studies": [], "discoveries": ["resourceMetal"]},
+    "requires": {"studies": ["basicIndustry"], "discoveries": ["resourceMetal"]},
     "unlocks": {"buildings": ["mineMetal"], "recipes": []}
   },
   "mineralogy": {
     "image": "Mineralogy.png",
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
-    "requires": {"studies": [], "discoveries": ["resourceMineral"]},
+    "requires": {"studies": ["basicIndustry"], "discoveries": ["resourceMineral"]},
     "unlocks": {"buildings": ["mineMineral"], "recipes": []}
   },
   "chemistry": {
@@ -141,7 +148,7 @@
     "image": "Physics.png",
     "points": 12,
     "costPerPoint": {"researchSurface": 1},
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["basicResearch"], "discoveries": []},
     "unlocks": {"buildings": [], "recipes": []}
   },
   "quantumPhysics": {
@@ -179,7 +186,7 @@
     "image": "Hydroponics.png",
     "points": 4,
     "costPerPoint": {"researchSurface": 1},
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["lifeSupport"], "discoveries": []},
     "unlocks": {"buildings": ["agridomeAdv"], "recipes": []}
   },
   "aquaponics": {
@@ -207,7 +214,7 @@
     "image": "Medicine.png",
     "points": 4,
     "costPerPoint": {"researchAuto": 1},
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["lifeSupport"], "discoveries": []},
     "unlocks": {"buildings": ["medicalStructure"], "recipes": []}
   },
   "cryogenics": {
@@ -283,7 +290,7 @@
     "image": "ComputerScience.png",
     "points": 6,
     "costPerPoint": {"researchSurface": 2},
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["basicResearch"], "discoveries": []},
     "unlocks": {"buildings": [], "recipes": []}
   },
   "ai": {
@@ -358,7 +365,7 @@
     "image": "HumanScience.png",
     "points": 8,
     "costPerPoint": {"researchSurface": 1},
-    "requires": {"studies": [], "discoveries": []},
+    "requires": {"studies": ["education"], "discoveries": []},
     "unlocks": {"buildings": [], "recipes": []}
   },
   "psychology": {
