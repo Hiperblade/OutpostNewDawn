@@ -444,7 +444,15 @@ Oggetto prodotto dalla colonia e lanciato in orbita piazzandolo sulla mappa orbi
 _Evitare_: sonda
 
 **Orbita**:
-Gli spazi limitati in cui stanno i satelliti: l'orbita a microonde (satelliti a microonde) e l'orbita di osservazione (satelliti minerari e termici). I posti di ogni orbita sono celle della mappa orbitale, in numero fissato dalla partita.
+Gli spazi limitati in cui stanno i satelliti, ciascuna con il suo anello sulla mappa orbitale: l'orbita a microonde, per i satelliti a microonde, con un numero di posti che decide la partita; l'orbita di osservazione, con due posti fissi, il posto minerario e il posto termico.
+
+**Posto minerario**:
+Il posto fisso dell'orbita di osservazione per un satellite minerario: uno solo alla volta, il minerario o il minerario avanzato, quindi si sceglie se rilevare metallo e minerale o i giacimenti radioattivi.
+_Evitare_: slot minerario
+
+**Posto termico**:
+Il posto fisso dell'orbita di osservazione per il satellite termico avanzato, che rileva le fumarole.
+_Evitare_: slot termico
 
 **Mappa orbitale**:
 La seconda mappa della partita, con lo spazio intorno al pianeta: il pianeta al centro, le stelle intorno e i posti dove si piazzano satelliti e componenti della navicella. Si guarda e si usa come il sito, ma non ha strati, spianatura né caselle nascoste.
