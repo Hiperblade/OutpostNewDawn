@@ -176,7 +176,7 @@ Disposizione di OutpostTLH:
 
 ### Pannello dell'edificio
 
-- Immagine e nome.
+- Immagine e nome. Anche una casella ha l'immagine: la risorsa o il punto di interesse com'è sulla mappa, altrimenti il terreno con la sua spianatura; una casella nascosta no. Un clic sull'immagine centra la mappa sulla casella (`view.selected`, con lo strato).
 - Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
 - Controlli: precedenza (Alta / Normale / Bassa), interruttore (per Centro Criogenico, Impianto di clonazione e Asilo è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo), Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).

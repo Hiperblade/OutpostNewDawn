@@ -346,7 +346,7 @@ function visibleResources(game, data, layer)
  * Il pannello della casella selezionata: l'edificio che c'è, oppure la casella stessa.
  * Di una casella nascosta si dice solo che lo è; la risorsa si vede se è visibile anche sulla mappa.
  */
-function panelOf(game, data, tile, layer, resources)
+function panelOf(game, data, tile, layer, resources, planet)
 {
 	const building = game.getBuildingAt(tile, layer);
 	const debris = !building && game.getDebrisAt(tile, layer);
@@ -383,8 +383,10 @@ function panelOf(game, data, tile, layer, resources)
 	const { size, layers } = game.getState().site;
 	const leveling = layers[layer][tile.x + tile.y * size.x];
 	const resource = resources.find((each) => each.x === tile.x && each.y === tile.y);
+	// L'immagine: la risorsa o il punto di interesse com'è sulla mappa, altrimenti il terreno.
 	return {
 		kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null,
+		image: resource?.image ?? terrainImage(planet.type, layer, leveling),
 		...(resource?.type === "pointOfInterest" ? { explored: resource.explored } : {})
 	};
 }
@@ -608,7 +610,9 @@ export function buildGameView(game, data, pointer = {})
 		building: chosenBuilding,
 		pickerOpen: Boolean(pointer.pickerOpen),
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
-		panel: onOrbit ? onOrbit.panel : pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
+		panel: onOrbit ? onOrbit.panel : pointer.selected ? panelOf(game, data, pointer.selected, layer, resources, planet) : null,
+		// La casella del pannello, per centrarci la mappa con un clic sulla sua immagine.
+		selected: pointer.selected ? { x: pointer.selected.x, y: pointer.selected.y, layer } : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		page: pointer.page ?? null,
 		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,

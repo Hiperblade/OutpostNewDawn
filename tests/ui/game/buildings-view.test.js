@@ -78,17 +78,20 @@ test("un cantiere su più strati mostra in ogni strato l'immagine del cantiere d
 	assert.equal(buildGameView(game, data, { layer: "underground", selected: pipe }).panel.image, "images/buildings/site_underground.gif");
 });
 
-test("il pannello di una casella mostra morfologia, turni di Ruspa e risorsa conosciuta; di una nascosta solo che lo è", () =>
+test("il pannello di una casella mostra l'immagine del terreno o della risorsa, morfologia, turni di Ruspa e risorsa conosciuta; di una nascosta solo che lo è", () =>
 {
 	const { game, center } = landedGame({ mission, data });
 	const [tile] = clearRow(game, center, 1);
 	assert.deepEqual(buildGameView(game, data, { selected: tile }).panel,
-		{ kind: "tile", hidden: false, morphology: "clear", leveling: 1, resource: null });
+		{ kind: "tile", hidden: false, morphology: "clear", leveling: 1, resource: null, image: "images/planets/terrains/terrain_desert_surface_clear.png" });
+	assert.deepEqual(buildGameView(game, data, { selected: tile }).selected, { ...tile, layer: "surface" }, "la casella da centrare");
 
 	assert.deepEqual(buildGameView(game, data, { selected: tile, layer: "underground" }).panel, { kind: "tile", hidden: true });
 
 	// La missione di prova ha un satellite che rileva il metallo.
 	const detected = createGame({ mission, data, seed: 3 });
 	const metal = detected.getState().site.resources.find((r) => r.type === "metal");
-	assert.equal(buildGameView(detected, data, { selected: metal }).panel.resource, "metal");
+	const panel = buildGameView(detected, data, { selected: metal }).panel;
+	assert.equal(panel.resource, "metal");
+	assert.equal(panel.image, `images/resources/${data.resources.metal.image}`);
 });

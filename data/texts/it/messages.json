@@ -86,6 +86,7 @@
 	"panelResource": "Risorsa: {resource}",
 	"panelNoResource": "Nessuna risorsa",
 	"panelHidden": "Zona non ancora esplorata",
+	"panelCenter": "Centra la mappa qui",
 	"panelLifetime": "Vita residua: {turns} turni",
 	"panelSlot": "Posto libero: {slot}",
 	"panelSpace": "Spazio vuoto",

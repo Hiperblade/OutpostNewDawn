@@ -187,8 +187,13 @@ export function mount(element, context)
 			}
 			if(image)
 			{
+				// Un clic sull'immagine centra la mappa sulla casella.
 				const picture = document.createElement("img");
 				picture.src = image;
+				picture.className = "building-panel-image";
+				picture.title = context.getText("panelCenter");
+				const { selected } = view;
+				picture.addEventListener("click", () => selected && context.focusTile(selected, selected.layer));
 				children.unshift(picture);
 			}
 			if(panel.kind === "building" || panel.kind === "debris")
