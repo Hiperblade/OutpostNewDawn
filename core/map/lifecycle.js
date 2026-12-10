@@ -10,6 +10,7 @@ import { addDiscovery } from "../research/research.js";
 import { tileIndex } from "./tiles.js";
 import { addStock, removeStock } from "../colony/stock.js";
 import { openSlots } from "../orbit/orbit.js";
+import { leaveDebris } from "./debris.js";
 
 /** Un nuovo edificio, ancora cantiere, con l'integrità piena. */
 function addConstruction(state, data, item, tile, layer)
@@ -123,7 +124,7 @@ function revealAround(state, data, building, radius, addFact)
 }
 
 /**
- * Toglie integrità a un edificio; a 0 l'edificio è distrutto, tutte le parti insieme.
+ * Toglie integrità a un edificio; a 0 l'edificio è distrutto, tutte le parti insieme, e lascia le Macerie.
  * Un edificio indistruttibile non si danneggia.
  * @param {(fact: object) => void} addFact
  * @returns {boolean} se l'edificio è stato distrutto
@@ -140,6 +141,7 @@ export function damageBuilding(state, data, building, amount, addFact)
 		return false;
 	}
 	state.buildings.splice(state.buildings.indexOf(building), 1);
+	leaveDebris(state, data, building);
 	addFact({ type: "buildingDestroyed", building: building.id, item: building.building });
 	return true;
 }

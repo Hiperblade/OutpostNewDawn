@@ -18,6 +18,7 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
   I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `missingResource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). `missingResource` dice che sul punto di piazzamento manca la risorsa richiesta (`requires`), con il suo tipo in `resource`; il punto di piazzamento con la risorsa richiesta non ha il motivo `resource`. Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
   Non si piazza mai ciò che è `deployedOnly`; ciò che è `alwaysAvailable` si piazza sempre.
 - **Ciclo di vita dell'edificio**: piazzamento, completamento (`deploys`, `revealsNearTiles`), distruzione di tutte le parti insieme.
+- **Macerie** (`core/map/debris.js`): un edificio distrutto (integrità a 0, eventi) lascia le Macerie su ogni sua parte, in `state.site.debris` come `{ building, x, y, layer }`. Occupano la casella (motivo `occupied`), non lavorano e non si riparano; le toglie una Ruspa con il comando `demolish`, una casella alla volta, e la casella torna spianata (fatto `debrisCleared` `{ x, y, layer, item }`). Un `changeTerrain` cancella le Macerie della sua area: resta il cratere.
 - **Rivelazione**: al completamento, `revealsNearTiles: r` rivela il quadrato di raggio `r` intorno alla parte più bassa, nel suo strato (il Condotto verticale, con `r` = 1, il 3×3). I fatti sono `tilesRevealed { building, layer, tiles }` e, per ogni tipo di risorsa visto per la prima volta, `discovery { id }` con il `discovery` della risorsa.
 - **Giacimenti rilevati e conosciuti**: i rilevati sono quelli dei tipi che i satelliti in orbita rilevano, in tutti gli strati. Nel sottosuolo e in profondità le risorse sulle caselle rivelate sono conosciute; quelle di superficie vicine agli edifici arrivano con le miniere.
 - **Condotti**: un edificio per strato; il core conosce solo i collegamenti, la forma la sceglie l'interfaccia.
@@ -39,7 +40,7 @@ I robot di cantiere al lavoro: tipo, casella, strato, avanzamento. Non sono edif
 
 | Robot | Si mette su | Ogni turno | Finisce |
 |---|---|---|---|
-| Ruspa | casella non spianata, oppure un edificio (demolizione) | spianatura −1; un edificio sparisce | a spianatura 0, o demolito l'edificio; torna disponibile |
+| Ruspa | casella non spianata, oppure un edificio o le Macerie (demolizione) | spianatura −1; un edificio sparisce; le Macerie spariscono e la casella torna spianata | a spianatura 0, o demolito l'edificio, o tolte le Macerie; torna disponibile |
 | Scavatrice | casella rivelata e libera del sottosuolo o della profondità, con una vicina nascosta | rivela la prima vicina nascosta (N, NE, E, SE, S, SO, O, NO; nord x+1, est y+1) | quando non ne restano; torna disponibile |
 | RoboMiner | giacimento conosciuto, con la miniera sbloccata da uno studio | apre subito il cantiere della miniera | si consuma |
 | Robot Esploratore | punto di interesse non esplorato | parte dall'Headquarter collegato più vicino, viaggia in linea retta 2 caselle a turno (1 su terreno impervio o inaccessibile), esplora 3 turni, torna | al rientro, col contenuto del punto; torna disponibile |
@@ -101,7 +102,7 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 
 | Funzione | Restituisce |
 |---|---|
-| `robotsStep(state, context)` | passo del turno: il lavoro dei robot, in ordine di invio, finché ci sono unità di controllo. Il resoconto ha in `robots` `{ controlUnits: { available, used }, waiting }`. Fatti: `tileLevelled`, `buildingDemolished`, `tilesRevealed`, `discovery`, `pointExplored` `{ x, y, materials }`, `robotsWaiting` `{ count }` |
+| `robotsStep(state, context)` | passo del turno: il lavoro dei robot, in ordine di invio, finché ci sono unità di controllo. Il resoconto ha in `robots` `{ controlUnits: { available, used }, waiting }`. Fatti: `tileLevelled`, `buildingDemolished`, `debrisCleared`, `tilesRevealed`, `discovery`, `pointExplored` `{ x, y, materials }`, `robotsWaiting` `{ count }` |
 | `availableRobots(state, type)` | quanti robot di quel tipo sono liberi: le scorte meno quelli al lavoro |
 | `checkRobot(state, data, item, tile, layer, { controlUnits })` / `previewRobot` (stessi argomenti) / `placeRobot(state, data, item, tile, layer)` | il controllo e il comando per mettere al lavoro un robot, chiamati da `canPlace` e `place`; `controlUnits` sono le unità del turno previsto. Ogni robot è un modulo (`dozer.js`, `digger.js`, `miner.js`, `explorer.js`) con `check`, `place` e `work` |
 | `demolitionProblem(state, data, building)` / `removeBuilding(state, building)` | `core/buildings/demolition.js`: se l'edificio si può demolire (`indestructible`, `alreadyDemolishing`) e la sua rimozione |

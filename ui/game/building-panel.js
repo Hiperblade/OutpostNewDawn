@@ -2,7 +2,7 @@
  * Il pannello dell'edificio (docs/ui/ui.md, "Pannello dell'edificio"), in basso a sinistra sopra la barra
  * degli strumenti. Mostra la casella selezionata: l'edificio che c'è (immagine, nome, stato con i motivi, avanzamento
  * del cantiere, rendimento, produzione e consumo del turno, integrità, precedenza e interruttore) o la casella stessa
- * (morfologia, turni di Ruspa, risorsa); sulla mappa orbitale il satellite con la vita residua, o il posto. I valori
+ * (morfologia, turni di Ruspa, risorsa) o le Macerie, con il pulsante Demolisci; sulla mappa orbitale il satellite con la vita residua, o il posto. I valori
  * del turno sono quelli previsti: cambiano a ogni comando.
  */
 
@@ -53,6 +53,10 @@ function contentOf(panel, getText)
 				getText("panelIntegrity", { integrity: panel.integrity, max: panel.maxIntegrity })
 			]
 		};
+	}
+	if(panel.kind === "debris")
+	{
+		return { image: panel.image, title: getText("debris"), lines: [getText("panelDebrisOf", { item: getText(panel.item) })] };
 	}
 	if(panel.kind === "satellite")
 	{
@@ -120,17 +124,21 @@ function controlsOf(panel, { getText, send })
 	}
 	if(panel.demolish)
 	{
-		// Senza Ruspe libere o già in demolizione il pulsante è spento, col motivo nel suggerimento.
-		const { x, y, layer, problem } = panel.demolish;
-		const button = document.createElement("button");
-		button.className = "building-panel-demolish";
-		button.textContent = getText("demolish");
-		button.disabled = Boolean(problem);
-		button.title = problem ? getText(problem.reason, problem.data) : "";
-		button.addEventListener("click", () => send({ command: "demolish", args: [{ x, y }, layer] }));
-		controls.append(button);
+		controls.append(demolishButton(panel.demolish, { getText, send }));
 	}
 	return controls;
+}
+
+/** Il pulsante Demolisci: senza Ruspe libere o già in demolizione è spento, col motivo nel suggerimento. */
+function demolishButton({ x, y, layer, problem }, { getText, send })
+{
+	const button = document.createElement("button");
+	button.className = "building-panel-demolish";
+	button.textContent = getText("demolish");
+	button.disabled = Boolean(problem);
+	button.title = problem ? getText(problem.reason, problem.data) : "";
+	button.addEventListener("click", () => send({ command: "demolish", args: [{ x, y }, layer] }));
+	return button;
 }
 
 /**
@@ -174,6 +182,13 @@ export function mount(element, context)
 			if(panel.kind === "building")
 			{
 				children.push(controlsOf(panel, context));
+			}
+			if(panel.kind === "debris" && panel.demolish)
+			{
+				const controls = document.createElement("div");
+				controls.className = "building-panel-controls";
+				controls.append(demolishButton(panel.demolish, context));
+				children.push(controls);
 			}
 			box.replaceChildren(...children);
 		},

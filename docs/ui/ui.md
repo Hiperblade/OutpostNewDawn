@@ -181,6 +181,7 @@ Disposizione di OutpostTLH:
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
 - Controlli: precedenza (Alta / Normale / Bassa), interruttore (per Centro Criogenico, Impianto di clonazione e Asilo è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo), Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
 - Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità. Sulla mappa orbitale il pannello mostra il satellite con la vita residua (`kind: "satellite"`) o il posto libero (`kind: "space"`).
+- Le Macerie (`kind: "debris"`): l'immagine del loro strato (`ruin_surface.gif`, `ruin_underground.gif`, `ruin_deep.gif`, le stesse sulla mappa), di quale edificio erano e il pulsante Demolisci.
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
 - Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
 

@@ -46,6 +46,12 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
+/** L'immagine delle Macerie, per strato. */
+const DEBRIS_IMAGES = { surface: "ruin_surface.gif", underground: "ruin_underground.gif", deep: "ruin_deep.gif" };
+
+/** L'immagine delle Macerie in uno strato. */
+export const debrisImage = (layer) => buildingImage(DEBRIS_IMAGES[layer]);
+
 /** L'illustrazione di uno studio o di una ricetta, dal nome scritto nei dati; null se non ne ha. */
 export const illustrationImage = (image) => (image ? `images/illustrations/${image}` : null);
 
@@ -78,7 +84,7 @@ const INTERFACE_IMAGES = [
  */
 export function imageList(data)
 {
-	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN]);
+	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN, ...LAYERS.map(debrisImage)]);
 	const add = (folder, image) =>
 	{
 		imageFiles(image).forEach((file) => paths.add(`images/${folder}/${file}`));

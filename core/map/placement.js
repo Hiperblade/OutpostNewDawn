@@ -60,7 +60,7 @@ export function landingProblem(state, data, item)
 /** Le caselle del sito su cui stanno edifici e robot al lavoro, per strato. */
 export function occupiedTiles(state, data)
 {
-	const occupied = new Set(state.robots.map((robot) => tileKey(robot.layer, robot.x, robot.y)));
+	const occupied = new Set([...state.robots, ...state.site.debris].map((each) => tileKey(each.layer, each.x, each.y)));
 	for(const building of state.buildings)
 	{
 		for(const part of partsOf(data, building.building, building, building.layer))

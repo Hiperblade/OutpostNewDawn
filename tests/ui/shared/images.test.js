@@ -6,7 +6,7 @@ import { imageList, terrainImage, buildingImage } from "../../../ui/shared/image
 import { loadData } from "../../../core/data/load.js";
 import { readData, ROOT } from "../../helpers/files.js";
 
-test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi", () =>
+test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi, più le Macerie", () =>
 {
 	const data = {
 		buildings: {
@@ -25,6 +25,10 @@ test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi", (
 		"images/buildings/park.gif",
 		"images/buildings/pipe.gif",
 		"images/buildings/pipe_ns.gif",
+		// Le Macerie, una per strato, ci sono sempre.
+		"images/buildings/ruin_deep.gif",
+		"images/buildings/ruin_surface.gif",
+		"images/buildings/ruin_underground.gif",
 		"images/buildings/site.gif",
 		"images/illustrations/Physics.png",
 		"images/planets/planet_volcanic.png",

@@ -44,7 +44,7 @@ Un evento cambia un modificatore per la sua durata (`value` lo sostituisce, `cha
 | `damageBuildings` | `layers`, `damage`, `destroyChance` | a ogni turno, su tutti gli edifici e i cantieri degli strati: danno × intensità, distruzione con probabilità × intensità; gli indistruttibili no |
 | `stopBuildings` | `target` (selettore, per esempio `{ "layer": "deep" }`, `{ "staffed": true }`), `share` | alla partenza si sceglie a caso la quota degli edifici del selettore, fermi per tutta la durata con il motivo `event` |
 | `destroyInRadius` | `target` (selettore di edifici o `{ "resource": tipo }`), `radius` | alla partenza il bersaglio, a caso (gli edifici in proporzione al rischio); poi distrugge gli edifici dello stesso strato con una parte nel quadrato di raggio `radius` |
-| `changeTerrain` | `terrain` | la stessa area prende la morfologia; vuole prima un `destroyInRadius` |
+| `changeTerrain` | `terrain` | la stessa area prende la morfologia e perde le Macerie; vuole prima un `destroyInRadius` |
 | `discover` | `discovery` | alla partenza la colonia fa la scoperta, se non l'ha già, con il fatto `discovery` (la Tempesta elettromagnetica dà Scariche Elettrostatiche) |
 | `kill` | `people` (numero o intervallo) | persone a caso fra coloni e cloni |
 | `disease` | `contagion`, `alien` | a ogni turno ogni colono sano si ammala con probabilità `contagion`, dimezzata da ogni edificio attivo con `slowsEpidemic`; i cloni sono immuni; con `alien` lo studio del Vaccino ferma il contagio. Alla fine, per altrettanti turni, la guarigione spontanea è doppia |

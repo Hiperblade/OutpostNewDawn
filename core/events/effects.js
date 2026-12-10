@@ -15,6 +15,7 @@ import { damageBuilding } from "../map/lifecycle.js";
 import { partsOf } from "../map/placement.js";
 import { LEVELING } from "../map/site-generator.js";
 import { tileIndex } from "../map/tiles.js";
+import { clearDebris } from "../map/debris.js";
 import { infect } from "../population/health.js";
 import { addDiscovery } from "../research/research.js";
 import { removeAnyone } from "../population/people.js";
@@ -205,7 +206,7 @@ export const EFFECTS = {
 		}
 	},
 
-	/** La stessa area di destroyInRadius prende la morfologia `terrain`. */
+	/** La stessa area di destroyInRadius prende la morfologia `terrain`: le Macerie dell'area spariscono. */
 	changeTerrain: {
 		needsArea: true,
 		apply(state, { addFact }, entry, { terrain })
@@ -216,6 +217,8 @@ export const EFFECTS = {
 			}
 			const cells = state.site.layers[entry.area.layer];
 			tilesOf(state, entry.area).forEach(({ x, y }) => cells[tileIndex(state.site.size, x, y)] = LEVELING[terrain]);
+			const { layer, x, y, radius } = entry.area;
+			clearDebris(state, (debris) => debris.layer === layer && Math.abs(debris.x - x) <= radius && Math.abs(debris.y - y) <= radius);
 			addFact({ type: "terrainChanged", event: entry.id, layer: entry.area.layer, area: entry.area });
 		}
 	},

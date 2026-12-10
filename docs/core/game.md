@@ -14,7 +14,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
   | Comando | Cosa fa |
   |---|---|
   | `place(item, tile, layer)` | edifici, condotti, robot (il Robot Esploratore su un punto di interesse) sul sito, nello strato indicato. Per gli oggetti della mappa orbitale (`placement.map: "orbit"`) è `place(item, tile)`, senza strato: la mappa la sceglie l'oggetto. Con `launch` consuma un lancio e il propellente ([orbit.md](orbit.md)) |
-  | `demolish(tile, layer)` / `canDemolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi. Motivi: `noBuilding`, `indestructible`, `alreadyDemolishing` e quelli della Ruspa ([map.md](map.md)) |
+  | `demolish(tile, layer)` / `canDemolish(tile, layer)` | su un edificio o sulle Macerie usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi. Motivi: `noBuilding`, `indestructible`, `alreadyDemolishing` e quelli della Ruspa ([map.md](map.md)) |
   | `enqueue(study)` / `dequeue(study)` / `reorder("research", order)` | coda di ricerca: in fondo uno studio disponibile, toglierlo (i punti restano), riordinarla con gli stessi studi. Motivi: `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`, `unknownQueue`, `invalidOrder` |
   | `setQuantity(recipe, n)` / `reorder("production", order)` | lista di produzione: quanti pezzi produrre di una ricetta sbloccata (intero da 0 in su; 0 la ferma e la lascia nella lista), riordinarla con le stesse ricette. Motivi: `unknownRecipe`, `recipeLocked`, `invalidQuantity`, `unknownQueue`, `invalidOrder` |
   | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
@@ -92,6 +92,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getAvailableRobots(type)` | quanti robot di quel tipo sono liberi |
 | `getBuildableItems(layer)` | gli edifici del selettore per lo strato, `[{ item, problem }]` ([map.md](map.md)) |
 | `getBuildingAt(tile, layer)` | l'edificio che ha una parte nella casella dello strato, com'è nello stato, o `undefined` |
+| `getDebrisAt(tile, layer)` | le Macerie della casella, `{ building, x, y, layer }`, o undefined ([map.md](map.md)) |
 | `isRevealed(tile, layer)` | se la casella dello strato è rivelata; in superficie lo sono tutte |
 | `getBuildingStatus(id)` | lo stato dell'edificio nel turno previsto: `construction`, `active`, `stopped`, `idle`, `off` o `disconnected` |
 | `getParts(item, tile, layer)` | le caselle di `item` messo in `tile`, `[{ x, y, layer, top }]` |

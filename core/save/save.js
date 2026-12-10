@@ -35,8 +35,14 @@ export const MIGRATIONS = [
 		...save,
 		state: withMissionStudies(save.state.orbit.slots ? save.state : withOrbit(structuredClone(save.state), data, save.mission), data, save.mission)
 	}),
-	// 3 → 4: l'orbita di osservazione ha due posti fissi, il posto minerario e il posto termico (docs/core/orbit.md).
-	(save, data) => withFixedSlots(structuredClone(save), data)
+	// 3 → 4: l'orbita di osservazione ha due posti fissi, il posto minerario e il posto termico (docs/core/orbit.md);
+	// le Macerie degli edifici distrutti, nessuna nei salvataggi vecchi.
+	(save, data) =>
+	{
+		const migrated = withFixedSlots(structuredClone(save), data);
+		migrated.state.site.debris ??= [];
+		return migrated;
+	}
 ];
 
 /**

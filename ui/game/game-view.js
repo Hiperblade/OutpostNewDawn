@@ -5,7 +5,7 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
-import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
+import { buildingImage, debrisImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
@@ -348,6 +348,11 @@ function visibleResources(game, data, layer)
 function panelOf(game, data, tile, layer, resources)
 {
 	const building = game.getBuildingAt(tile, layer);
+	const debris = !building && game.getDebrisAt(tile, layer);
+	if(debris)
+	{
+		return { kind: "debris", item: debris.building, image: debrisImage(layer), demolish: demolishOf(game, tile, layer) };
+	}
 	if(building)
 	{
 		const { placement, construction } = data.buildings[building.building];
@@ -369,7 +374,7 @@ function panelOf(game, data, tile, layer, resources)
 			on: building.construction || colonySwitch ? null : building.on,
 			colonySwitch,
 			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id]),
-			demolish: demolishOf(game, building, tile, layer)
+			demolish: demolishOf(game, tile, layer)
 		};
 	}
 	if(!game.isRevealed(tile, layer))
@@ -385,8 +390,8 @@ function panelOf(game, data, tile, layer, resources)
 	};
 }
 
-/** La demolizione dal pannello: la casella e il problema, o null; null per chi non si demolisce mai. */
-function demolishOf(game, building, tile, layer)
+/** La demolizione dal pannello (di un edificio o delle Macerie): la casella e il problema, o null; null per chi non si demolisce mai. */
+function demolishOf(game, tile, layer)
 {
 	const result = game.canDemolish(tile, layer);
 	if(result !== OK && result.reason === "indestructible")
@@ -591,7 +596,8 @@ export function buildGameView(game, data, pointer = {})
 					disconnected: link ? !link.connected : false,
 					...passageOf(data, building, layer)
 				}));
-		}),
+		}).concat(state.site.debris.filter((debris) => debris.layer === layer)
+			.map(({ x, y }) => ({ x, y, image: debrisImage(layer) }))),
 		robots: robots.working
 			.filter((robot) => robot.layer === layer)
 			.map((robot) => ({ x: robot.at.x, y: robot.at.y, image: robotImage(robot.type) })),

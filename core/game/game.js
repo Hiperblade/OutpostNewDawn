@@ -18,6 +18,7 @@ import { networkOf } from "../map/network.js";
 import { detectedResources, revealedResources, isRevealed } from "../map/reveal.js";
 import { knownResources, mapResources } from "../map/deposits.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots, robotsSummary } from "../robots/robots.js";
+import { debrisAt, clearingProblem } from "../map/debris.js";
 import { demolitionProblem, removeBuilding } from "../buildings/demolition.js";
 import { pointsOfInterest } from "../map/points-of-interest.js";
 import { census } from "../population/census.js";
@@ -96,7 +97,9 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 			revealed: { underground: [], deep: [] },
 			// I giacimenti di superficie conosciuti e i punti di interesse esplorati, come indici delle caselle.
 			known: [],
-			explored: []
+			explored: [],
+			// Le Macerie degli edifici distrutti, una per parte (core/map/debris.js).
+			debris: []
 		},
 		// La mappa orbitale: posti, satelliti, lanci (docs/core/orbit.md).
 		orbit: createOrbit(data, mission, site.seed),
@@ -488,7 +491,12 @@ class Game
 		const building = buildingAt(this.#state, this.#data, tile, layer);
 		if(!building)
 		{
-			return { reason: "noBuilding", data: { x: tile.x, y: tile.y, layer } };
+			// Le Macerie le toglie una Ruspa, come un edificio: prima se ce n'è già una.
+			if(!debrisAt(this.#state, tile, layer))
+			{
+				return { reason: "noBuilding", data: { x: tile.x, y: tile.y, layer } };
+			}
+			return clearingProblem(this.#state, tile, layer) ?? this.canPlace("dozer", tile, layer);
 		}
 		// Prima ciò che non dipende dalle Ruspe: un indistruttibile non si demolisce mai.
 		const problem = demolitionProblem(this.#state, this.#data, building);
@@ -532,6 +540,12 @@ class Game
 	getBuildableItems(layer)
 	{
 		return buildableItems(this.#state, this.#data, layer);
+	}
+
+	/** Le Macerie nella casella dello strato, `{ building, x, y, layer }`, o undefined. */
+	getDebrisAt(tile, layer)
+	{
+		return debrisAt(this.#state, tile, layer);
 	}
 
 	/** L'edificio che ha una parte nella casella dello strato, com'è nello stato, o undefined. */
