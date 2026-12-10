@@ -8,13 +8,14 @@
  * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla.
  * Senza niente da piazzare, un clic seleziona la casella per il pannello; su un condotto verticale porta anche
  * allo strato dove conduce. Quando la vista chiede di centrare una casella (`focus`, per esempio da un clic nel
- * Report) la telecamera va lì. Il sito e la mappa orbitale hanno ciascuno la sua telecamera: cambiando strato fra i
+ * Report) la telecamera va lì. In alto a destra la minimappa: un clic sposta lì la vista. Il sito e la mappa orbitale hanno ciascuno la sua telecamera: cambiando strato fra i
  * tre del sito resta dov'è; la prima volta sulla mappa orbitale è centrata sul pianeta.
  */
 
 import { toTile, zoomAt, centerOn, maxZoom } from "./coordinates.js";
 import { ORBIT } from "../shared/layers.js";
 import { createDrawing } from "./map-drawing.js";
+import { mountMinimap } from "./minimap.js";
 
 const ZOOM_MIN = 0.25;
 const ZOOM_STEP = 1.15;
@@ -49,6 +50,13 @@ export function mount(element, context)
 	let focusSerial = 0;
 
 	const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
+	// Un clic sulla minimappa mette al centro il punto scelto.
+	const minimap = mountMinimap(element, (world) =>
+	{
+		const { width, height } = viewport();
+		camera = { x: world.x - width / 2 / camera.zoom, y: world.y - height / 2 / camera.zoom, zoom: camera.zoom };
+		redraw();
+	});
 
 	function redraw()
 	{
@@ -58,6 +66,10 @@ export function mount(element, context)
 			{
 				frame = 0;
 				draw(view, camera, hovered);
+				if(view && camera)
+				{
+					minimap.draw(view.minimap, camera, viewport());
+				}
 			});
 		}
 	}
@@ -222,6 +234,7 @@ export function mount(element, context)
 		{
 			cancelAnimationFrame(frame);
 			window.removeEventListener("resize", redraw);
+			minimap.unmount();
 			canvas.remove();
 		}
 	};

@@ -110,7 +110,7 @@ Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle s
 
 - Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
 - Le scelte diventano una missione nel core, con `freeGameMission(data, choices)`, una funzione pura in `core/mission`.
-- `ui/start/free-game.js`; la minimappa (`ui/start/minimap.js`) disegna la superficie dall'alto, più scura quanto più è difficile da spianare, con le risorse di superficie nel loro colore. L'anteprima del sito (`sitePreview`) si genera solo per il sito scelto. Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
+- `ui/start/free-game.js`; la minimappa (`ui/shared/minimap.js`) disegna la superficie dall'alto, più scura quanto più è difficile da spianare, con le risorse di superficie nel loro colore. L'anteprima del sito (`sitePreview`) si genera solo per il sito scelto. Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
 - Il passo degli obiettivi permette anche nessun obiettivo: la partita non si vince mai.
 
 ### Carico
@@ -152,11 +152,11 @@ Disposizione di OutpostTLH:
 
 ### Strati e mappa orbitale
 
-- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
-- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei.
+- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Sotto la minimappa, a sinistra, ci sono i pulsanti con icona di Orbita (un pianeta con l'anello), Superficie (un trattino), Sottosuolo (una freccia giù) e Profondità (due frecce giù), in quest'ordine, con il nome e il tasto (1-4) nel suggerimento; le icone sono SVG a un colore in `ui/isometric/layer-bar.js`. Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
+- **Minimappa** (`ui/isometric/minimap.js`), in alto a destra: lo strato che si guarda visto dall'alto e girato come la mappa (un rombo), più scuro quanto più è difficile da spianare, con le caselle nascoste nere e le risorse visibili nel loro colore (`view.minimap`: `{ size, leveling, revealed, markers }`); sulla mappa orbitale lo spazio con i posti e gli oggetti. Il riquadro verde è la parte che si vede; un clic sposta lì la vista. L'immagine dall'alto è la stessa della partita libera (`ui/shared/minimap.js`, `paintSite`).
 - Per l'interfaccia la mappa orbitale è uno strato, `orbit`, sopra la superficie (`ui/shared/layers.js`: `LAYER_BUTTONS`, `stepLayer`, `canView`; dove si piazza un oggetto lo dice `placementLayer` del core). La vista `orbit` `{ open }` dice se si può guardare.
 - La mappa orbitale ha il terreno stellato (`terrain_orbit.png`), il pianeta al centro con l'immagine del suo tipo, come una semisfera appoggiata sul piano (l'immagine resta rotonda; sotto il centro la taglia l'impronta ellittica delle sue caselle, senza schiacciarla), i posti liberi con le immagini `slot_*`, i satelliti e, aperto lo Scalo orbitale, i suoi posti e i componenti della navicella. Il selettore mostra i satelliti, e i componenti con lo Scalo aperto; l'anteprima di un lancio è la casella e l'immagine dell'oggetto. Il pannello di un componente ne dice il nome (`kind: "component"`). Sito e mappa orbitale hanno ciascuno la sua telecamera: la prima volta l'orbita è centrata sul pianeta.
-- Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie, finché non c'è la minimappa, si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
+- Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
 - Gli strumenti lavorano nello strato che si guarda: il Condotto piazza il condotto di quello strato, il Condotto verticale quello che scende dallo strato (in profondità è spento), la Ruspa spiana lì.
 - Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
 - La mappa orbitale si apre con il primo Silos di Lancio completato. Prima il pulsante Orbita è spento e Su dalla superficie non fa niente.

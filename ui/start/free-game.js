@@ -7,7 +7,7 @@
 import { element, bar, group, button } from "../shared/dom.js";
 import { freeGameMission, sitePreview } from "../../core/game/game.js";
 import { freeGameView, initialChoices, randomSite, FREE_GAME_STEPS } from "./start-views.js";
-import { minimap } from "./minimap.js";
+import { minimap } from "../shared/minimap.js";
 
 /** Il passo Pianeta e sito. */
 function siteStep(view, data, getText, choose)

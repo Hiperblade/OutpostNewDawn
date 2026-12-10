@@ -15,6 +15,9 @@ const siteImage = (data, building, layer) => (layer === building.layer
 	? data.buildings[building.building].construction.image
 	: lowerSiteImage(layer));
 
+/** Il colore dei segnalatori della minimappa senza un colore loro: il verde dell'interfaccia. */
+const MARKER_COLOR = "rgb(119, 207, 60)";
+
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
  * @param {{ building: string, x: number, y: number, layer: string, construction?: object | null }} placed
@@ -439,6 +442,13 @@ function orbitMapOf(orbit, data, planet, selected)
 			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
 		},
 		resources: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
+		// Sulla minimappa dell'orbita i posti e gli oggetti, sul fondo del pianeta e dello spazio.
+		minimap: {
+			size: orbit.size,
+			leveling: new Array(orbit.size.x * orbit.size.y).fill(LEVELING.inaccessible),
+			revealed: null,
+			markers: [...orbit.slots, ...objects].map(({ x, y }) => ({ x, y, color: MARKER_COLOR }))
+		},
 		buildings: objects,
 		panel
 	};
@@ -586,6 +596,12 @@ export function buildGameView(game, data, pointer = {})
 			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer],
 			// I bordi lungo i due lati inferiori del sito; la mappa orbitale non li ha.
 			borders: MAP_BORDERS
+		},
+		minimap: onOrbit?.minimap ?? {
+			size: state.site.size,
+			leveling: state.site.layers[layer],
+			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer],
+			markers: resources.map(({ type, x, y }) => ({ x, y, color: data.resources[type].color ?? MARKER_COLOR }))
 		},
 		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
 		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>

@@ -4,7 +4,7 @@
  */
 
 import { element, button } from "../../ui/shared/dom.js";
-import { minimap } from "../../ui/start/minimap.js";
+import { minimap } from "../../ui/shared/minimap.js";
 import { textField, numberField, selectField, checkField, section } from "./fields.js";
 import { newObjective, newStage, newEvent, withPlanet } from "../core/missions.js";
 

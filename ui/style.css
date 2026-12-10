@@ -120,35 +120,51 @@ html, body, #app
 	cursor: default;
 }
 
-.layer-bar
+.game-minimap
 {
 	position: absolute;
 	top: 34px;
 	right: 0;
-	display: flex;
-	flex-direction: column;
-	gap: 2px;
-	padding: 6px;
-	background: rgba(0, 0, 0, 0.75);
+	width: 220px;
+	background: black;
 	border-left: 1px solid rgb(119, 207, 60);
 	border-bottom: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+
+/* Sotto la minimappa, a sinistra: la minimappa è larga 220px e alta 220 × 46 / 106 ≈ 96px. */
+.layer-bar
+{
+	position: absolute;
+	top: 132px;
+	right: 94px;
+	display: flex;
+	gap: 2px;
 }
 
 .layer-button
 {
-	padding: 3px 10px;
+	width: 30px;
+	height: 30px;
+	padding: 6px;
 	border: 1px solid rgb(119, 207, 60);
 	background: black;
 	color: rgb(119, 207, 60);
-	font-size: 14px;
-	text-align: left;
 	cursor: pointer;
 }
+
+.layer-button svg { display: block; width: 100%; height: 100%; }
 
 .layer-button.pressed
 {
 	background: rgb(119, 207, 60);
 	color: black;
+}
+
+.layer-button:disabled
+{
+	opacity: 0.4;
+	cursor: default;
 }
 
 .layer-steps
