@@ -455,7 +455,7 @@ function orbitMapOf(orbit, data, planet, selected)
 			size: orbit.size,
 			background: null,
 			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) },
-			markers: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, type, color: MARKER_COLOR })),
+			markers: orbit.slots.filter((each) => each.object === null).map(({ x, y }) => ({ x, y, color: MARKER_COLOR })),
 			buildings: objects.map(({ x, y }) => ({ x, y }))
 		},
 		buildings: objects,
@@ -628,11 +628,10 @@ export function buildGameView(game, data, pointer = {})
 		minimap: onOrbit?.minimap ?? {
 			size: state.site.size,
 			background: sitePhoto(data.sites[state.site.id].photo),
-			markers: resources.map(({ type, x, y }) => ({ x, y, type, color: data.resources[type].color ?? MARKER_COLOR })),
+			markers: resources.map(({ type, x, y }) => ({ x, y, shape: data.resources[type].marker, color: data.resources[type].color ?? MARKER_COLOR })),
 			buildings: state.buildings.flatMap((building) => game.getParts(building.building, building, building.layer))
 				.filter((part) => part.layer === layer).map(({ x, y }) => ({ x, y }))
 		},
-
 		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
 		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>
 		{

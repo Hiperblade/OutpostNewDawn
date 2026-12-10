@@ -111,6 +111,20 @@ test("le regole del Carico si controllano con la missione; una missione vecchia 
 		"cargoRules.robots.miner: -1 non è una quantità",
 		"cargoRules.robots.miner: available è vero o falso"
 	]);
+	assert.deepEqual(validateMission({
+		...trial,
+		cargo: { miningSatellite: 1, dozer: 2 },
+		cargoRules: {
+			satellites: { choosable: true, items: { miningSatellite: { available: false } } },
+			robots: { choosable: true, items: { roboWorker: { min: 7, amount: 30 }, dozer: { available: false } } }
+		}
+	}, data), [
+		"cargoRules.satellites.miningSatellite: la voce è nel carico fisso",
+		"cargoRules.robots.roboWorker: 7 non è a passi di 5",
+		"cargoRules.robots.roboWorker: la proposta 30 non sta fra minimo e massimo",
+		"cargoRules.robots.dozer: la voce è nel carico fisso"
+	], "una voce del carico fisso non può mancare dal Carico; la proposta e i limiti seguono i passi");
+
 	const old = { id: "old", choosableCargo: ["robots"], cargo: { dozer: 1 } };
 	assert.deepEqual(withCargoRules(old), { id: "old", cargo: { dozer: 1 }, cargoRules: { robots: { choosable: true } } });
 	assert.equal(withCargoRules(trial), trial, "una missione nuova resta com'è");

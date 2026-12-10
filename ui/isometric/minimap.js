@@ -5,7 +5,7 @@
  */
 
 import { worldToTile } from "./coordinates.js";
-import { siteMapLayout, tileToSiteMap, siteMapToTile, drawSiteMap } from "../shared/site-map.js";
+import { siteMapLayout, tileToSiteMap, fitCanvas, tileAtClick, drawSiteMap } from "../shared/site-map.js";
 import { INTERFACE_GREEN } from "../shared/icons.js";
 
 /**
@@ -35,8 +35,7 @@ export function mountMinimap(element, { images }, onCenter)
 	{
 		if(layout)
 		{
-			const rect = canvas.getBoundingClientRect();
-			onCenter(siteMapToTile(layout, { x: event.clientX - rect.left, y: event.clientY - rect.top }));
+			onCenter(tileAtClick(canvas, layout, event));
 		}
 	});
 
@@ -47,12 +46,8 @@ export function mountMinimap(element, { images }, onCenter)
 		 */
 		draw(minimap, camera, viewport)
 		{
-			const ratio = window.devicePixelRatio || 1;
 			layout = siteMapLayout(minimap.size, canvas.clientWidth, canvas.clientHeight);
-			canvas.width = Math.round(layout.width * ratio);
-			canvas.height = Math.round(layout.height * ratio);
-			const ctx = canvas.getContext("2d");
-			ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+			const ctx = fitCanvas(canvas, layout);
 			const image = (path) => (path && images.get(path)) || null;
 			const planet = minimap.planet && image(minimap.planet.image) ? { ...minimap.planet, image: image(minimap.planet.image) } : null;
 			drawSiteMap(ctx, layout, { ...minimap, background: image(minimap.background), planet });

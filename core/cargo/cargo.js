@@ -19,10 +19,13 @@ function rulesOf(data, mission, category, item)
 	return { ...data.cargo[category].items[item], ...own, available };
 }
 
+/** La categoria di una voce del carico, o undefined se non è nel carico dei dati. */
+const categoryOf = (data, item) => Object.keys(data.cargo).find((each) => item in data.cargo[each].items);
+
 /** La categoria e le regole di una voce del carico per la missione, o null se non è nel carico dei dati. */
 function entryOf(data, mission, item)
 {
-	const category = Object.keys(data.cargo).find((each) => item in data.cargo[each].items);
+	const category = categoryOf(data, item);
 	return category ? { category, ...rulesOf(data, mission, category, item) } : null;
 }
 
@@ -52,6 +55,25 @@ export function cargoOptions(data, mission)
 		items: Object.keys(items).map((item) => ({ item, ...rulesOf(data, mission, category, item) }))
 			.filter(({ available }) => available)
 			.map(({ item, weight, step, min, max, amount }) => ({ item, weight, step, min: minimumOf(mission, item, min), max, amount }))
+	}));
+}
+
+/**
+ * Le regole del Carico come le scrive la missione, per l'editor: per categoria se si sceglie e, per ogni voce dei dati,
+ * le regole proprie della missione (`own`, solo i campi che dà) e quelle dei dati (`base`).
+ * @returns {{ category: string, choosable: boolean, items: { item: string, own: { available?, min?, max?, amount? },
+ *   base: { min: number, max: number, amount: number } }[] }[]}
+ */
+export function cargoRulesOf(data, mission)
+{
+	return Object.entries(data.cargo).map(([category, { items }]) => ({
+		category,
+		choosable: choosable(mission, category),
+		items: Object.entries(items).map(([item, { min, max, amount }]) => ({
+			item,
+			own: { ...mission.cargoRules?.[category]?.items?.[item] },
+			base: { min, max, amount }
+		}))
 	}));
 }
 
@@ -107,8 +129,7 @@ export function checkCargo(data, mission, cargo)
 /** Il carico con una voce cambiata di un passo: `direction` 1 aggiunge, −1 toglie. */
 export function stepCargo(data, cargo, item, direction)
 {
-	const category = Object.keys(data.cargo).find((each) => item in data.cargo[each].items);
-	const { step } = data.cargo[category].items[item];
+	const { step } = data.cargo[categoryOf(data, item)].items[item];
 	return { ...cargo, [item]: Math.max(0, (cargo[item] ?? 0) + direction * step) };
 }
 
@@ -125,7 +146,7 @@ export function canStepCargo(data, mission, cargo, item, direction)
 	return inRange({ ...entry, min: minimumOf(mission, item, entry.min) }, next[item]) && (direction < 0 || weight.used <= weight.max);
 }
 
-/** I campi delle regole di una voce: quantità intere, e la disponibilità. */
+/** I campi delle regole di una voce che sono quantità intere. */
 const AMOUNTS = ["min", "max", "amount"];
 
 /**
@@ -153,16 +174,30 @@ export function checkCargoRules(mission, data, report)
 				report(at, "la voce non è della categoria");
 				continue;
 			}
-			AMOUNTS.filter((field) => own[field] !== undefined && !(Number.isInteger(own[field]) && own[field] >= 0))
-				.forEach((field) => report(at, `${own[field]} non è una quantità`));
-			const { min, max } = rulesOf(data, mission, category, item);
-			if(Number.isInteger(min) && Number.isInteger(max) && min > max)
-			{
-				report(at, "il minimo supera il massimo");
-			}
+			const wrong = AMOUNTS.filter((field) => own[field] !== undefined && !(Number.isInteger(own[field]) && own[field] >= 0));
+			wrong.forEach((field) => report(at, `${own[field]} non è una quantità`));
 			if(own.available !== undefined && typeof own.available !== "boolean")
 			{
 				report(at, "available è vero o falso");
+			}
+			else if(own.available === false && (mission.cargo?.[item] ?? 0) > 0)
+			{
+				report(at, "la voce è nel carico fisso");
+			}
+			if(wrong.length > 0)
+			{
+				continue;
+			}
+			const { min, max, amount, step } = rulesOf(data, mission, category, item);
+			["min", "max"].filter((field) => own[field] !== undefined && own[field] % step !== 0)
+				.forEach((field) => report(at, `${own[field]} non è a passi di ${step}`));
+			if(min > max)
+			{
+				report(at, "il minimo supera il massimo");
+			}
+			else if(!inRange({ step, min, max }, amount))
+			{
+				report(at, `la proposta ${amount} non sta fra minimo e massimo`);
 			}
 		}
 	}

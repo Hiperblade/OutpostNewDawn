@@ -4,7 +4,7 @@
  */
 
 import { element, button, group } from "../../ui/shared/dom.js";
-import { siteMapLayout, siteMapToTile, tileToSiteMap, drawSiteMap } from "../../ui/shared/site-map.js";
+import { siteMapLayout, fitCanvas, tileAtClick, drawSiteMap } from "../../ui/shared/site-map.js";
 import { textField, numberField, selectField, checkField, section } from "./fields.js";
 import { newObjective, newStage, newEvent, withPlanet } from "../core/missions.js";
 
@@ -203,34 +203,16 @@ function siteMap(content, select)
 {
 	const canvas = element("canvas", "site-map");
 	const layout = siteMapLayout(content.size, SITE_MAP_WIDTH);
-	const ratio = window.devicePixelRatio || 1;
 	canvas.style.width = `${layout.width}px`;
 	canvas.style.height = `${layout.height}px`;
-	canvas.width = Math.round(layout.width * ratio);
-	canvas.height = Math.round(layout.height * ratio);
-	const draw = (background) =>
-	{
-		const ctx = canvas.getContext("2d");
-		ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
-		const missionMarkers = content.missionTiles.map((tile) => ({ ...tile, color: MISSION_COLOR }));
-		drawSiteMap(ctx, layout, { background, markers: [...content.markers, ...missionMarkers], buildings: [] });
-		if(content.selected)
-		{
-			const { x, y } = tileToSiteMap(layout, content.selected);
-			ctx.strokeStyle = "white";
-			ctx.lineWidth = 2;
-			ctx.strokeRect(x - 7, y - 7, 14, 14);
-		}
-	};
+	const ctx = fitCanvas(canvas, layout);
+	const markers = [...content.markers, ...content.missionTiles.map((tile) => ({ ...tile, color: MISSION_COLOR }))];
+	const draw = (background) => drawSiteMap(ctx, layout, { background, markers, buildings: [], selected: content.selected });
 	const photo = new Image();
 	photo.addEventListener("load", () => draw(photo));
 	photo.src = `../${content.photo}`;
 	draw(null);
-	canvas.addEventListener("click", (event) =>
-	{
-		const rect = canvas.getBoundingClientRect();
-		select(siteMapToTile(layout, { x: event.clientX - rect.left, y: event.clientY - rect.top }));
-	});
+	canvas.addEventListener("click", (event) => select(tileAtClick(canvas, layout, event)));
 	return canvas;
 }
 
@@ -323,8 +305,9 @@ function cargo(content, { getText, change })
 		["editorCargoItem", "editorCargoFixed", "editorCargoAvailable", "editorCargoMin", "editorCargoMax", "editorCargoAmount"]
 			.forEach((id) => head.append(element("th", "", getText(id))));
 		table.append(head);
-		for(const { item, fixed, available, min, max: most, amount, base } of items)
+		for(const rules of items)
 		{
+			const { item, available, base } = rules;
 			const row = element("tr", available ? "" : "muted");
 			const check = Object.assign(element("input"), { type: "checkbox", checked: available });
 			check.addEventListener("change", () => rule(item, "available")(check.checked ? null : false));
@@ -332,11 +315,9 @@ function cargo(content, { getText, change })
 			checkCell.append(check);
 			row.append(
 				element("td", "", getText(item)),
-				amountCell(fixed || null, 0, (next) => change({ path: ["cargo", item], value: next ? next : undefined })),
+				amountCell(rules.fixed || null, 0, (next) => change({ path: ["cargo", item], value: next ? next : undefined })),
 				checkCell,
-				amountCell(min, base.min, rule(item, "min")),
-				amountCell(most, base.max, rule(item, "max")),
-				amountCell(amount, base.amount, rule(item, "amount"))
+				...["min", "max", "amount"].map((field) => amountCell(rules[field], base[field], rule(item, field)))
 			);
 			table.append(row);
 		}

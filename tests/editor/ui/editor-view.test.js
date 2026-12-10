@@ -83,10 +83,10 @@ test("Mappa: la casella scelta con la sua risorsa o il suo punto della missione;
 		siteResources: [{ type: "alienNest", x: 10, y: 20, known: true }],
 		pointsOfInterest: [{ x: 30, y: 40, aspect: "alienCity", name: "Città", content: { materials: { goods: 5 } } }]
 	};
-	const view = (selected) => missionEditorView(createDraft(mission), "map", data, { writable: true, selected }).content;
+	const view = (selected) => missionEditorView(createDraft(mission), "map", data, { writable: true, mapTile: selected }).content;
 	const map = view(null);
 	assert.equal(map.selected, null);
-	assert.deepEqual(map.missionTiles, [{ x: 10, y: 20, type: "alienNest" }, { x: 30, y: 40, type: "pointOfInterest" }]);
+	assert.deepEqual(map.missionTiles, [{ x: 10, y: 20, shape: "cross" }, { x: 30, y: 40, shape: "star" }], "con la forma del loro tipo");
 	assert.ok(!map.markers.some((each) => (each.x === 10 && each.y === 20) || (each.x === 30 && each.y === 40)), "le generate lì se ne vanno");
 	assert.deepEqual(map.resourceTypes, ["metal", "mineral", "radioactive", "fumarole", "alienNest"]);
 	assert.deepEqual(map.aspects.slice(0, 2), ["meteorite", "crashedProbe"]);

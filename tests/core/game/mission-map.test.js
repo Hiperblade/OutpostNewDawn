@@ -97,4 +97,20 @@ test("la mappa della missione si controlla: tipi e aspetti esistenti, caselle ne
 		"pointsOfInterest.2: lo studio \"alchemy\" non esiste"
 	]);
 	assert.deepEqual(validateMission({ ...plain, siteResources: [{ type: "metal", x: 4, y: 4, known: true }], pointsOfInterest: [{ x: 6, y: 6 }] }, data), []);
+	assert.deepEqual(validateMission({ ...plain, pointsOfInterest: [{ x: 6, y: 6, content: { materials: [1], studies: "physics" } }] }, data), [
+		"pointsOfInterest.0: i materiali del contenuto sono { materiale: quantità }",
+		"pointsOfInterest.0: gli studi del contenuto sono un elenco"
+	], "un contenuto scritto male nell'editor è un errore, non un'eccezione");
+});
+
+test("una risorsa della missione già conosciuta non si scopre di nuovo avvicinandosi", () =>
+{
+	const { landing } = createGame({ mission: plain, data, seed: 9 }).getState().site;
+	const near = { x: landing.x + 4, y: landing.y + 1 };
+	const mission = { ...plain, siteResources: [{ type: "metal", ...near, known: true }] };
+	const { game } = landedGame({ mission, data });
+	game.advanceTurn();
+	const { size, known } = game.getState().site;
+	assert.ok(!known.includes(near.x + near.y * size.x), "non entra fra quelle imparate");
+	assert.equal(game.getKnownResources().filter((each) => each.x === near.x && each.y === near.y).length, 1, "una volta sola");
 });

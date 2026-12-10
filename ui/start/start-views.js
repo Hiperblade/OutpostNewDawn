@@ -32,7 +32,7 @@ export function freeGameView(data, choices, preview = sitePreview)
 		step: choices.step,
 		planets,
 		sites: planet ? planet.sites.map((id) => ({ id, photo: data.sites[id].photo, selected: id === choices.site })) : [],
-		stats: choices.site ? siteSummary(preview(data, choices.site)) : null,
+		siteSummary: choices.site ? summaryOf(preview(data, choices.site)) : null,
 		objectives: Object.keys(data.objectives).map((id) => ({ id, selected: choices.objectives.includes(id) })),
 		events: choices.events,
 		summary: { planet: choices.planet, site: choices.site, objectives: choices.objectives, events: choices.events },
@@ -44,7 +44,7 @@ export function freeGameView(data, choices, preview = sitePreview)
  * Il riepilogo di un sito nella partita libera: il terreno della superficie in percentuale, arrotondata all'intero, e
  * quante vene di metallo ci sono in superficie.
  */
-function siteSummary({ terrain, resourceCounts })
+function summaryOf({ terrain, resourceCounts })
 {
 	const total = Object.values(terrain).reduce((sum, count) => sum + count, 0);
 	return {

@@ -137,13 +137,14 @@ Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso,
 "cargoRules": { "robots": { "choosable": true, "items": { "roboWorker": { "max": 15, "amount": 15 }, "digger": { "available": false } } } }
 ```
 
-Una voce non disponibile non c'è nel Carico. Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla. Le regole si controllano con la missione (`checkCargoRules`); `withCargoRules` converte le missioni scritte prima, con `choosableCargo` (l'elenco delle categorie da scegliere).
+Una voce non disponibile non c'è nel Carico. Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla. Le regole si controllano con la missione (`checkCargoRules`): categorie e voci esistenti, quantità intere, minimo e massimo a passi e in ordine, la proposta fra i due, nessuna voce del carico fisso non disponibile; `withCargoRules` converte le missioni scritte prima, con `choosableCargo` (l'elenco delle categorie da scegliere).
 
 | Funzione | Restituisce |
 |---|---|
 | `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max, amount }] }]`, solo le voci disponibili, con le regole della missione |
 | `defaultCargo(data, mission)` | le quantità proposte nelle categorie da scegliere, con sopra il carico fisso |
 | `cargoWeights(data, cargo)` | `[{ category, used, max }]` |
+| `cargoRulesOf(data, mission)` | per l'editor: `[{ category, choosable, items: [{ item, own, base }] }]`, le regole proprie della missione e quelle dei dati |
 | `stepCargo(data, cargo, item, direction)` | il carico con la voce cambiata di un passo (1 aggiunge, −1 toglie) |
 | `choosesCargo(mission)` | se la missione lascia scegliere almeno una categoria (allora si passa dal Carico) |
 | `canStepCargo(data, mission, cargo, item, direction)` | se il passo si può fare: voce disponibile di una categoria da scegliere, dentro minimo, massimo e peso massimo |

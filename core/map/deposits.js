@@ -28,7 +28,7 @@ export function knownResources(state)
 
 /**
  * I giacimenti di superficie, e le risorse speciali, entro `rules.knownDepositDistance` caselle da un edificio o un cantiere diventano
- * conosciuti, e restano tali; ogni tipo mai visto è una scoperta. Si chiama alla chiusura del turno.
+ * conosciuti, e restano tali; ogni tipo mai visto è una scoperta. Quelli che la missione dà per conosciuti lo sono già. Si chiama alla chiusura del turno.
  * @param {(fact: object) => void} addFact
  */
 export function learnSurfaceDeposits(state, data, addFact)
@@ -38,7 +38,7 @@ export function learnSurfaceDeposits(state, data, addFact)
 		Math.max(Math.abs(building.x - resource.x), Math.abs(building.y - resource.y)) <= data.rules.knownDepositDistance);
 	const tiles = state.site.resources
 		.filter((resource) => resource.layer === LAYERS[0] && LEARNED.includes(data.resources[resource.type].category))
-		.filter((resource) => !known.includes(tileIndex(size, resource.x, resource.y)) && near(resource));
+		.filter((resource) => !resource.known && !known.includes(tileIndex(size, resource.x, resource.y)) && near(resource));
 	tiles.forEach((resource) => known.push(tileIndex(size, resource.x, resource.y)));
 	discoverResources(state, data, tiles, LAYERS[0], addFact);
 }

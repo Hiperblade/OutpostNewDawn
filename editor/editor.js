@@ -313,7 +313,7 @@ function missionEditor()
 		return main;
 	}
 	const taken = Object.keys(state.library.missions).filter((id) => id !== state.previous);
-	const view = missionEditorView(state.draft, state.tab, data, { writable: writable(), taken, selected: state.mapTile });
+	const view = missionEditorView(state.draft, state.tab, data, { writable: writable(), taken, mapTile: state.mapTile });
 	const tabs = element("nav", "tabs");
 	for(const tab of view.tabs)
 	{

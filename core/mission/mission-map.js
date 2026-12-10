@@ -67,7 +67,16 @@ export function checkMissionMap(mission, data, report)
 				report(where, `${field} è un testo`);
 			}
 		}
-		for(const [material, amount] of Object.entries(point.content?.materials ?? {}))
+		const { materials = {}, studies = [] } = point.content ?? {};
+		if(typeof materials !== "object" || Array.isArray(materials))
+		{
+			report(where, "i materiali del contenuto sono { materiale: quantità }");
+		}
+		if(!Array.isArray(studies))
+		{
+			report(where, "gli studi del contenuto sono un elenco");
+		}
+		for(const [material, amount] of Object.entries(typeof materials === "object" && !Array.isArray(materials) ? materials : {}))
 		{
 			if(!(material in data.materials))
 			{
@@ -78,7 +87,7 @@ export function checkMissionMap(mission, data, report)
 				report(where, `${amount} non è una quantità`);
 			}
 		}
-		(point.content?.studies ?? []).filter((study) => !(study in data.studies))
+		(Array.isArray(studies) ? studies : []).filter((study) => !(study in data.studies))
 			.forEach((study) => report(where, `lo studio "${study}" non esiste`));
 	});
 }

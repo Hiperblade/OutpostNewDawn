@@ -8,6 +8,7 @@
  * dall'Headquarter al punto, `position` l'indice della casella dove si trova, `phase` "going", "exploring" o "returning".
  */
 
+import { completeStudy } from "../research/research.js";
 import { LAYERS, morphology } from "../map/site-generator.js";
 import { networkOf } from "../map/network.js";
 import { tileIndex } from "../map/tiles.js";
@@ -115,6 +116,7 @@ export function work(state, data, robot, { addFact, deliver })
 	}
 	const { materials, ...found } = explore(state, data, robot);
 	deliver(materials);
+	found.studies.forEach((study) => completeStudy(state, study));
 	addFact({ type: "pointExplored", x: robot.x, y: robot.y, ...found, materials });
 	return true;
 }

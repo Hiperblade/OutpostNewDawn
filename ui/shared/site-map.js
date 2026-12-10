@@ -1,14 +1,14 @@
 /**
  * Il sito visto dall'alto come nella minimappa di OutpostTLH (docs/ui/ui.md, "Minimappa"): la foto del sito, con la
  * casella (x, y) nel punto (y, size.x − x), cioè con le x che salgono verso l'alto e le y che vanno a destra; sopra, i
- * segnalatori delle risorse, con una forma per tipo, e gli edifici come punti. La usano la minimappa della partita e la
- * scheda Mappa dell'editor. La geometria è pura e testata.
+ * segnalatori delle risorse, con la forma del loro tipo, e gli edifici come punti. La usano la minimappa della partita e
+ * la scheda Mappa dell'editor. La geometria è pura e testata.
  */
 
-/** La forma dei segnalatori per tipo di risorsa: la forma aiuta chi distingue male i colori. */
-const MARKER_SHAPES = { metal: "circle", mineral: "diamond", radioactive: "triangle", fumarole: "square", alienNest: "cross", pointOfInterest: "star" };
 const MARKER_SIZE = 4;
 const BUILDING_COLOR = "#00FFFF";
+/** Il lato del riquadro bianco della casella scelta, in pixel. */
+const SELECTION_SIZE = 14;
 
 /**
  * La forma della mappa per un sito di `size` caselle in un riquadro di `width` × `height` pixel: la più grande che ci
@@ -31,24 +31,44 @@ export const tileToSiteMap = ({ size, scale, left, top }, tile) =>
 export const siteMapToTile = ({ size, scale, left, top }, point) =>
 	({ x: Math.floor(size.x - (point.y - top) / scale), y: Math.floor((point.x - left) / scale) });
 
-/** Il tracciato di un segnalatore. */
-function markerPath(ctx, shape, { x, y })
+/**
+ * Prepara il canvas per la mappa: grande quanto `layout` in pixel CSS, nitido sugli schermi ad alta densità.
+ * @returns {CanvasRenderingContext2D} il contesto, scalato ai pixel CSS
+ */
+export function fitCanvas(canvas, layout)
 {
-	const r = MARKER_SIZE;
-	ctx.beginPath();
-	if(shape === "diamond")
+	const ratio = window.devicePixelRatio || 1;
+	canvas.width = Math.round(layout.width * ratio);
+	canvas.height = Math.round(layout.height * ratio);
+	const ctx = canvas.getContext("2d");
+	ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+	return ctx;
+}
+
+/** La casella sotto un clic sul canvas della mappa. */
+export function tileAtClick(canvas, layout, event)
+{
+	const rect = canvas.getBoundingClientRect();
+	return siteMapToTile(layout, { x: event.clientX - rect.left, y: event.clientY - rect.top });
+}
+
+/**
+ * I tracciati dei segnalatori, per forma (`marker` della risorsa in resources.json; senza, un cerchio): la forma aiuta
+ * chi distingue male i colori.
+ */
+const r = MARKER_SIZE;
+const SHAPES = {
+	circle: (ctx, x, y) => ctx.arc(x, y, r, 0, Math.PI * 2),
+	diamond: (ctx, x, y) =>
 	{
 		ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r + 1, y); ctx.lineTo(x, y + r + 1); ctx.lineTo(x - r - 1, y);
-	}
-	else if(shape === "triangle")
+	},
+	triangle: (ctx, x, y) =>
 	{
 		ctx.moveTo(x, y - r - 1); ctx.lineTo(x + r + 1, y + r); ctx.lineTo(x - r - 1, y + r);
-	}
-	else if(shape === "square")
-	{
-		ctx.rect(x - r, y - r, r * 2, r * 2);
-	}
-	else if(shape === "star")
+	},
+	square: (ctx, x, y) => ctx.rect(x - r, y - r, r * 2, r * 2),
+	star: (ctx, x, y) =>
 	{
 		for(let k = 0; k < 10; k++)
 		{
@@ -56,26 +76,22 @@ function markerPath(ctx, shape, { x, y })
 			const angle = -Math.PI / 2 + k * Math.PI / 5;
 			ctx[k === 0 ? "moveTo" : "lineTo"](x + radius * Math.cos(angle), y + radius * Math.sin(angle));
 		}
-	}
-	else if(shape === "cross")
+	},
+	cross: (ctx, x, y) =>
 	{
 		ctx.moveTo(x - r, y - r - 1); ctx.lineTo(x + r + 1, y + r); ctx.lineTo(x + r, y + r + 1); ctx.lineTo(x - r - 1, y - r);
 		ctx.moveTo(x + r, y - r - 1); ctx.lineTo(x + r + 1, y - r); ctx.lineTo(x - r, y + r + 1); ctx.lineTo(x - r - 1, y + r);
 	}
-	else
-	{
-		ctx.arc(x, y, r, 0, Math.PI * 2);
-	}
-	ctx.closePath();
-}
+};
 
 /**
  * Disegna la mappa sul contesto, già scalato ai pixel CSS.
  * @param {{ background: CanvasImageSource | null, planet?: { x, y, radius, image: CanvasImageSource } | null,
- *   markers: { x, y, type, color }[], buildings: { x, y }[] }} content `background`: la foto del sito, o null (fondo
- *   nero); `planet`: sulla mappa orbitale il pianeta, un disco di `radius` caselle
+ *   markers: { x, y, shape?, color }[], buildings: { x, y }[], selected?: { x, y } | null }} content `background`: la
+ *   foto del sito, o null (fondo nero); `planet`: sulla mappa orbitale il pianeta, un disco di `radius` caselle;
+ *   `selected`: la casella scelta, con un riquadro bianco
  */
-export function drawSiteMap(ctx, layout, { background, planet = null, markers, buildings })
+export function drawSiteMap(ctx, layout, { background, planet = null, markers, buildings, selected = null })
 {
 	ctx.fillStyle = "black";
 	ctx.fillRect(0, 0, layout.width, layout.height);
@@ -97,13 +113,23 @@ export function drawSiteMap(ctx, layout, { background, planet = null, markers, b
 	}
 	for(const marker of markers)
 	{
-		const shape = MARKER_SHAPES[marker.type] ?? "circle";
-		markerPath(ctx, shape, tileToSiteMap(layout, marker));
+		const shape = marker.shape in SHAPES ? marker.shape : "circle";
+		const { x, y } = tileToSiteMap(layout, marker);
+		ctx.beginPath();
+		SHAPES[shape](ctx, x, y);
+		ctx.closePath();
 		ctx.fillStyle = marker.color;
 		ctx.fill();
 		// La stella è sottile: un contorno largo la coprirebbe.
 		ctx.lineWidth = shape === "star" ? 1 : 2;
 		ctx.strokeStyle = "#000";
 		ctx.stroke();
+	}
+	if(selected)
+	{
+		const { x, y } = tileToSiteMap(layout, selected);
+		ctx.strokeStyle = "white";
+		ctx.lineWidth = 2;
+		ctx.strokeRect(x - SELECTION_SIZE / 2, y - SELECTION_SIZE / 2, SELECTION_SIZE, SELECTION_SIZE);
 	}
 }

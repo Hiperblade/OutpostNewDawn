@@ -34,16 +34,16 @@ function siteStep(view, data, getText, choose)
 		card.addEventListener("click", () => choose({ site: site.id }));
 		return card;
 	});
-	const stats = view.stats ? group("site-stats", [
+	const summary = view.siteSummary ? group("site-stats", [
 		element("div", "card-title", getText("freeGameTerrain")),
-		...view.stats.terrain.map(({ leveling, percent }) => element("div", "site-stat", getText("freeGamePercent", { name: leveling, percent }))),
-		element("div", "card-title", getText("freeGameMetalVeins", { count: view.stats.metalVeins }))
+		...view.siteSummary.terrain.map(({ leveling, percent }) => element("div", "site-stat", getText("freeGamePercent", { name: leveling, percent }))),
+		element("div", "", getText("freeGameMetalVeins", { count: view.siteSummary.metalVeins }))
 	]) : element("div", "start-hint", getText(view.sites.length ? "freeGameChooseSite" : "freeGameChoosePlanet"));
 	return [
 		group("start-row", [button("start-button", getText("freeGameRandom"), () => choose(randomSite(data, Math.random)))]),
 		group("planet-list", planets),
 		group("site-list", sites),
-		stats
+		summary
 	];
 }
 
@@ -107,7 +107,7 @@ export function mount(parent, { data, getText, choices: startingChoices = null, 
 				group("start-main", view.step === "site" ? siteStep(view, data, getText, choose) : objectivesStep(view, getText, choose, choices)),
 				group("start-side", [
 					element("div", "card-title", getText("freeGameSummary")),
-					element("div", "", summary.planet ? getText("planetTitle", { planet: summary.planet, type: view.planets.find((each) => each.id === summary.planet).type }) : getText("freeGameNone")),
+					element("div", "", summary.planet ? getText(summary.planet) : getText("freeGameNone")),
 					element("div", "", summary.site ? getText(summary.site) : getText("freeGameNone")),
 					element("div", "", summary.objectives.length ? summary.objectives.map((id) => getText(id)).join(", ") : getText("freeGameNoObjectives")),
 					element("div", "", getText(summary.events ? "freeGameEventsOn" : "freeGameEventsOff"))

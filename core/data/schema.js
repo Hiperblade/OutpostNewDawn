@@ -37,7 +37,7 @@ export const SCHEMAS = {
 		unlocks: { buildings: ANY, recipes: ANY }
 	},
 	recipes: { image: ANY, points: ANY, costPerPoint: AMOUNTS, result: AMOUNTS },
-	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY },
+	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY, marker: ANY },
 	materials: { category: ANY, space: ANY, flow: ANY },
 	sites: { id: ANY, photo: ANY, size: { x: ANY, y: ANY }, seed: ANY, environment: ANY, terrain: { surface: TERRAIN, underground: TERRAIN, deep: TERRAIN } },
 	events: {

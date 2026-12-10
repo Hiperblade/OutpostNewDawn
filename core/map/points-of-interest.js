@@ -6,7 +6,6 @@
  */
 
 import { tileIndex } from "./tiles.js";
-import { completeStudy } from "../research/research.js";
 
 /** Il punto di interesse nella casella di superficie, o undefined. */
 export const pointOfInterestAt = (state, tile) => state.site.resources.find((resource) => resource.type === "pointOfInterest"
@@ -28,15 +27,13 @@ function contentOf(state, data, tile)
 }
 
 /**
- * Segna esplorato il punto di interesse della casella; gli studi del contenuto diventano completati.
+ * Segna esplorato il punto di interesse della casella.
  * @returns {{ name?: string, text?: string, materials: Record<string, number>, studies: string[] }} il nome e il
- *   testo del punto, se li ha, e il contenuto: i materiali vanno consegnati
+ *   testo del punto, se li ha, e il contenuto: chi esplora consegna i materiali e completa gli studi
  */
 export function explore(state, data, tile)
 {
 	state.site.explored.push(tileIndex(state.site.size, tile.x, tile.y));
 	const { name, text } = pointOfInterestAt(state, tile);
-	const content = contentOf(state, data, tile);
-	content.studies.forEach((study) => completeStudy(state, study));
-	return { ...(name ? { name } : {}), ...(text ? { text } : {}), ...content };
+	return { ...(name ? { name } : {}), ...(text ? { text } : {}), ...contentOf(state, data, tile) };
 }
