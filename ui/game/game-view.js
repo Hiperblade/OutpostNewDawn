@@ -5,13 +5,15 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
-import { buildingImage, debrisImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
+import { buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
 
-/** L'immagine del cantiere per le parti sotto lo strato più alto, per strato. */
-const LOWER_SITE_IMAGES = { underground: "site_underground.gif", deep: "site_deep.gif" };
+/** L'immagine del cantiere di un edificio in uno strato: quella dei dati nel suo strato, quella dello strato sotto. */
+const siteImage = (data, building, layer) => (layer === building.layer
+	? data.buildings[building.building].construction.image
+	: lowerSiteImage(layer));
 
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
@@ -22,10 +24,9 @@ const LOWER_SITE_IMAGES = { underground: "site_underground.gif", deep: "site_dee
  */
 function spritesOf(game, data, placed, shown, sides = "")
 {
-	const { placement, construction } = data.buildings[placed.building];
-	const siteImage = (part) => (part.top ? construction.image : LOWER_SITE_IMAGES[part.layer]);
+	const { placement } = data.buildings[placed.building];
 	return game.getParts(placed.building, placed, placed.layer)
-		.map((part, index) => ({ part, image: placed.construction ? siteImage(part) : placement.parts[index].image }))
+		.map((part, index) => ({ part, image: placed.construction ? siteImage(data, placed, part.layer) : placement.parts[index].image }))
 		.filter(({ part }) => part.layer === shown)
 		.map(({ part, image }) => ({ x: part.x, y: part.y, image: buildingImage(image, sides) }));
 }
@@ -362,9 +363,7 @@ function panelOf(game, data, tile, layer, resources)
 			id: building.id,
 			item: building.building,
 			// Un cantiere ha l'immagine del cantiere dello strato guardato; un edificio quella della sua prima parte.
-			image: buildingImage(building.construction
-				? (layer === building.layer ? construction.image : LOWER_SITE_IMAGES[layer])
-				: placement.parts[0].image),
+			image: buildingImage(building.construction ? siteImage(data, building, layer) : placement.parts[0].image),
 			status: game.getBuildingStatus(building.id),
 			progress: building.construction ? { points: building.construction.points, work: construction.work } : null,
 			integrity: building.integrity,
@@ -596,8 +595,7 @@ export function buildGameView(game, data, pointer = {})
 					disconnected: link ? !link.connected : false,
 					...passageOf(data, building, layer)
 				}));
-		}).concat(state.site.debris.filter((debris) => debris.layer === layer)
-			.map(({ x, y }) => ({ x, y, image: debrisImage(layer) }))),
+		}).concat(game.getDebris(layer).map(({ x, y }) => ({ x, y, image: debrisImage(layer) }))),
 		robots: robots.working
 			.filter((robot) => robot.layer === layer)
 			.map((robot) => ({ x: robot.at.x, y: robot.at.y, image: robotImage(robot.type) })),

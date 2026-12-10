@@ -18,7 +18,7 @@ import { networkOf } from "../map/network.js";
 import { detectedResources, revealedResources, isRevealed } from "../map/reveal.js";
 import { knownResources, mapResources } from "../map/deposits.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots, robotsSummary } from "../robots/robots.js";
-import { debrisAt, clearingProblem } from "../map/debris.js";
+import { debrisAt, debrisOn, clearingProblem } from "../map/debris.js";
 import { demolitionProblem, removeBuilding } from "../buildings/demolition.js";
 import { pointsOfInterest } from "../map/points-of-interest.js";
 import { census } from "../population/census.js";
@@ -491,7 +491,8 @@ class Game
 		const building = buildingAt(this.#state, this.#data, tile, layer);
 		if(!building)
 		{
-			// Le Macerie le toglie una Ruspa, come un edificio: prima se ce n'è già una.
+			// Le Macerie le toglie una Ruspa, come un edificio. Prima se ce n'è già una: il controllo della Ruspa
+			// direbbe che non ce ne sono libere.
 			if(!debrisAt(this.#state, tile, layer))
 			{
 				return { reason: "noBuilding", data: { x: tile.x, y: tile.y, layer } };
@@ -540,6 +541,12 @@ class Game
 	getBuildableItems(layer)
 	{
 		return buildableItems(this.#state, this.#data, layer);
+	}
+
+	/** Le Macerie di uno strato: `{ building, x, y, layer }` per casella. */
+	getDebris(layer)
+	{
+		return debrisOn(this.#state, layer);
 	}
 
 	/** Le Macerie nella casella dello strato, `{ building, x, y, layer }`, o undefined. */

@@ -6,7 +6,7 @@ import { imageList, terrainImage, buildingImage } from "../../../ui/shared/image
 import { loadData } from "../../../core/data/load.js";
 import { readData, ROOT } from "../../helpers/files.js";
 
-test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi, più le Macerie", () =>
+test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi, più le Macerie e i cantieri delle parti di sotto", () =>
 {
 	const data = {
 		buildings: {
@@ -30,6 +30,9 @@ test("l'elenco delle immagini si ricava da edifici, risorse, pianeti e studi, pi
 		"images/buildings/ruin_surface.gif",
 		"images/buildings/ruin_underground.gif",
 		"images/buildings/site.gif",
+		// Il cantiere delle parti di sotto, per strato.
+		"images/buildings/site_deep.gif",
+		"images/buildings/site_underground.gif",
 		"images/illustrations/Physics.png",
 		"images/planets/planet_volcanic.png",
 		"images/planets/sites/site_volcanic_1.png",

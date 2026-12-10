@@ -50,7 +50,7 @@ test("un edificio distrutto lascia le Macerie su ogni parte: non ci si costruisc
 	assert.equal(site.layers.surface[tile.x + tile.y * site.size.x], 0);
 });
 
-test("un cratere cancella le Macerie della sua area; un salvataggio vecchio si carica senza Macerie", () =>
+test("un cratere cancella le Macerie della sua area; un salvataggio vecchio si carica senza Macerie; Macerie sconosciute no", () =>
 {
 	const { game } = ruinedGame(sureEvent(2, [
 		{ effect: "destroyInRadius", target: { building: "tokamak" }, radius: 0 },
@@ -66,4 +66,9 @@ test("un cratere cancella le Macerie della sua area; un salvataggio vecchio si c
 	old.version = 3;
 	delete old.state.site.debris;
 	assert.deepEqual(loadGameText(JSON.stringify(old), { data: workData(data, { tokamak: {} }) }).getState().site.debris, []);
+
+	const unknown = JSON.parse(game.saveText());
+	unknown.state.site.debris[0].building = "teleporter";
+	assert.deepEqual(loadGameText(JSON.stringify(unknown), { data }), { reason: "missingData", data: { kind: "buildings", ids: ["teleporter"] } },
+		"Macerie di un edificio che i dati non hanno");
 });

@@ -46,6 +46,12 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
+/** L'immagine del cantiere delle parti sotto lo strato più alto di un edificio, per strato. */
+const LOWER_SITE_IMAGES = { underground: "site_underground.gif", deep: "site_deep.gif" };
+
+/** L'immagine del cantiere di una parte sotto lo strato più alto, come nome di file. */
+export const lowerSiteImage = (layer) => LOWER_SITE_IMAGES[layer];
+
 /** L'immagine delle Macerie, per strato. */
 const DEBRIS_IMAGES = { surface: "ruin_surface.gif", underground: "ruin_underground.gif", deep: "ruin_deep.gif" };
 
@@ -84,7 +90,8 @@ const INTERFACE_IMAGES = [
  */
 export function imageList(data)
 {
-	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN, ...LAYERS.map(debrisImage)]);
+	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN, ...LAYERS.map(debrisImage),
+		...Object.values(LOWER_SITE_IMAGES).map((image) => buildingImage(image))]);
 	const add = (folder, image) =>
 	{
 		imageFiles(image).forEach((file) => paths.add(`images/${folder}/${file}`));

@@ -15,7 +15,7 @@ import { createOrbit, putInOrbit, opensOrbit, groupsOpenedBy, refitFixedSlots, h
 import { initialStudies } from "../research/research.js";
 
 /** La versione del formato che questo codice scrive. */
-export const FORMAT_VERSION = 4;
+export const FORMAT_VERSION = 5;
 
 /**
  * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`; riceve il
@@ -35,11 +35,12 @@ export const MIGRATIONS = [
 		...save,
 		state: withMissionStudies(save.state.orbit.slots ? save.state : withOrbit(structuredClone(save.state), data, save.mission), data, save.mission)
 	}),
-	// 3 → 4: l'orbita di osservazione ha due posti fissi, il posto minerario e il posto termico (docs/core/orbit.md);
-	// le Macerie degli edifici distrutti, nessuna nei salvataggi vecchi.
-	(save, data) =>
+	// 3 → 4: l'orbita di osservazione ha due posti fissi, il posto minerario e il posto termico (docs/core/orbit.md).
+	(save, data) => withFixedSlots(structuredClone(save), data),
+	// 4 → 5: le Macerie degli edifici distrutti (docs/core/map.md), nessuna nei salvataggi vecchi.
+	(save) =>
 	{
-		const migrated = withFixedSlots(structuredClone(save), data);
+		const migrated = structuredClone(save);
 		migrated.state.site.debris ??= [];
 		return migrated;
 	}
@@ -159,7 +160,7 @@ function missingData({ state, cargo, mission }, data)
 	const cited = {
 		sites: [state.site.id],
 		planets: [state.site.planet],
-		buildings: [...state.buildings.map((each) => each.building), ...state.orbit.satellites.map((each) => each.building)],
+		buildings: [...[...state.buildings, ...state.orbit.satellites, ...state.site.debris].map((each) => each.building)],
 		studies: [...state.studies.completed, ...state.studies.queue],
 		recipes: state.production.order,
 		materials: [...Object.keys(state.stock), ...state.robots.map((each) => each.type)],

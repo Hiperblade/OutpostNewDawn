@@ -9,6 +9,9 @@ import { partsOf } from "./placement.js";
 /** Le Macerie nella casella dello strato, o undefined. */
 export const debrisAt = (state, tile, layer) => state.site.debris.find((each) => each.x === tile.x && each.y === tile.y && each.layer === layer);
 
+/** Le Macerie di uno strato. */
+export const debrisOn = (state, layer) => state.site.debris.filter((each) => each.layer === layer);
+
 /** Se una Ruspa sta già togliendo le Macerie della casella: il motivo `alreadyDemolishing`, altrimenti null. */
 export function clearingProblem(state, tile, layer)
 {

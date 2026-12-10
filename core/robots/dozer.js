@@ -18,11 +18,11 @@ export function check(state, data, tile, layer)
 	{
 		return demolitionProblem(state, data, building);
 	}
-	const where = { x: tile.x, y: tile.y, layer };
 	if(debrisAt(state, tile, layer))
 	{
 		return clearingProblem(state, tile, layer);
 	}
+	const where = { x: tile.x, y: tile.y, layer };
 	const problem = freeTileProblem(state, occupiedTiles(state, data), where);
 	if(problem)
 	{
@@ -72,10 +72,14 @@ export function work(state, data, robot, { addFact })
 	const index = tileIndex(size, robot.x, robot.y);
 	if(robot.clearsDebris)
 	{
+		// Le Macerie possono essere sparite nel frattempo (un cratere): allora la Ruspa non tocca la casella.
 		const debris = debrisAt(state, robot, robot.layer);
-		clearDebris(state, (each) => each === debris);
-		layers[robot.layer][index] = LEVELING.levelled;
-		addFact({ type: "debrisCleared", x: robot.x, y: robot.y, layer: robot.layer, item: debris?.building });
+		if(debris)
+		{
+			clearDebris(state, (each) => each === debris);
+			layers[robot.layer][index] = LEVELING.levelled;
+			addFact({ type: "debrisCleared", x: robot.x, y: robot.y, layer: robot.layer, item: debris.building });
+		}
 		return true;
 	}
 	layers[robot.layer][index] = Math.max(LEVELING.levelled, layers[robot.layer][index] - 1);

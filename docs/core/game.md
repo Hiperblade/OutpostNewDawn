@@ -120,7 +120,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `serialize({ state, mission, cargo, lastReport, savedAt })` | testo | con `FORMAT_VERSION` e il riepilogo per l'elenco |
 | `deserialize(text, data)` | `{ mission, cargo, lastReport, state }` oppure `{ reason, data }` | applica le migrazioni mancanti (ognuna riceve il salvataggio e i dati), poi controlla che gli id citati esistano nei dati |
 | `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
-| `FORMAT_VERSION` | numero | 3: la versione 1 non aveva ambiente ed eventi nello stato, la 2 aveva l'orbita con il solo elenco dei satelliti |
+| `FORMAT_VERSION` | numero | 5: la versione 1 non aveva ambiente ed eventi nello stato, la 2 aveva l'orbita con il solo elenco dei satelliti, la 3 l'orbita di osservazione senza posti fissi ([orbit.md](orbit.md)), la 4 non aveva le Macerie ([map.md](map.md)) |
 | `SAVE_SLOTS`, `AUTOSAVE`, `isManualSlot(slot)` | gli slot | |
 | `writeSave(storage, slot, text)`, `readSave(storage, slot)`, `removeSave(storage, slot)` | | il testo di uno slot nello storage |
 | `listSaves(storage)` | `[{ slot, summary }]` | la Partita lo riesporta |

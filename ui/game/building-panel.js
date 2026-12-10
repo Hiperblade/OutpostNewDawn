@@ -86,13 +86,17 @@ function contentOf(panel, getText)
 
 /**
  * I controlli di un edificio: i pulsanti della precedenza, se non è un cantiere l'interruttore, e se si può
- * demolire il pulsante Demolisci.
+ * demolire il pulsante Demolisci. Delle Macerie solo Demolisci.
  * Mandano i comandi della Partita.
  */
 function controlsOf(panel, { getText, send })
 {
-	const controls = document.createElement("div");
-	controls.className = "building-panel-controls";
+	const controls = controlsBox();
+	if(panel.kind === "debris")
+	{
+		controls.append(...(panel.demolish ? [demolishButton(panel.demolish, { getText, send })] : []));
+		return controls;
+	}
 	const label = document.createElement("span");
 	label.textContent = getText("panelPrecedence");
 	controls.append(label);
@@ -126,6 +130,14 @@ function controlsOf(panel, { getText, send })
 	{
 		controls.append(demolishButton(panel.demolish, { getText, send }));
 	}
+	return controls;
+}
+
+/** Il riquadro dei controlli del pannello. */
+function controlsBox()
+{
+	const controls = document.createElement("div");
+	controls.className = "building-panel-controls";
 	return controls;
 }
 
@@ -179,16 +191,9 @@ export function mount(element, context)
 				picture.src = image;
 				children.unshift(picture);
 			}
-			if(panel.kind === "building")
+			if(panel.kind === "building" || panel.kind === "debris")
 			{
 				children.push(controlsOf(panel, context));
-			}
-			if(panel.kind === "debris" && panel.demolish)
-			{
-				const controls = document.createElement("div");
-				controls.className = "building-panel-controls";
-				controls.append(demolishButton(panel.demolish, context));
-				children.push(controls);
 			}
 			box.replaceChildren(...children);
 		},

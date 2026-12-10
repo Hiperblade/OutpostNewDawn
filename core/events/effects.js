@@ -150,7 +150,6 @@ export const EFFECTS = {
 		}
 	},
 
-	/** Muoiono `people` persone (un numero o un intervallo) scelte a caso fra coloni e cloni. */
 	/** Alla partenza la colonia fa la scoperta `discovery`, se non l'ha già: con il fatto `discovery`. */
 	discover: {
 		start(state, { addFact }, entry, { discovery })
@@ -162,6 +161,7 @@ export const EFFECTS = {
 		}
 	},
 
+	/** Muoiono `people` persone (un numero o un intervallo) scelte a caso fra coloni e cloni. */
 	kill: {
 		apply(state, { random, addFact }, entry, { people })
 		{
@@ -216,9 +216,10 @@ export const EFFECTS = {
 				return;
 			}
 			const cells = state.site.layers[entry.area.layer];
-			tilesOf(state, entry.area).forEach(({ x, y }) => cells[tileIndex(state.site.size, x, y)] = LEVELING[terrain]);
-			const { layer, x, y, radius } = entry.area;
-			clearDebris(state, (debris) => debris.layer === layer && Math.abs(debris.x - x) <= radius && Math.abs(debris.y - y) <= radius);
+			const tiles = tilesOf(state, entry.area);
+			tiles.forEach(({ x, y }) => cells[tileIndex(state.site.size, x, y)] = LEVELING[terrain]);
+			const crater = new Set(tiles.map(({ x, y }) => tileIndex(state.site.size, x, y)));
+			clearDebris(state, (debris) => debris.layer === entry.area.layer && crater.has(tileIndex(state.site.size, debris.x, debris.y)));
 			addFact({ type: "terrainChanged", event: entry.id, layer: entry.area.layer, area: entry.area });
 		}
 	},
