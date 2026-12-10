@@ -334,6 +334,7 @@
 	"space.garage": "Rimesse",
 	"space.radioactive": "Aree di Stoccaggio",
 	"toolSaves": "Salvataggi (F4)",
+	"toolEndTurn": "Fine turno (Invio)",
 	"savesTitle": "Salvataggi",
 	"saveAuto": "Salvataggio automatico",
 	"saveSlot": "Slot {slot}",

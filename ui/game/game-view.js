@@ -580,6 +580,7 @@ export function buildGameView(game, data, pointer = {})
 	const resources = onOrbit ? [] : visibleResources(game, data, layer);
 	const robots = game.getRobots();
 	const objectives = game.getObjectives();
+	const outcome = windowOf(objectives, state.turn, pointer);
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
@@ -633,9 +634,11 @@ export function buildGameView(game, data, pointer = {})
 		page: pointer.page ?? null,
 		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,
 		objectives: objectivesOf(objectives),
-		window: windowOf(objectives, state.turn, pointer),
+		window: outcome,
 		saves: pointer.savesOpen ? { ...game.getSaves(), inGame: true } : null,
 		dialog: pointer.dialog ?? null,
+		// Il pulsante Fine turno è spento mentre c'è una finestra aperta, come la tastiera.
+		canEndTurn: !outcome && !pointer.savesOpen && !pointer.dialog,
 		notices: noticesView(game),
 		report: pointer.page === "report" ? reportOf(game) : null,
 		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,

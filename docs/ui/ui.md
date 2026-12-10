@@ -147,7 +147,7 @@ Disposizione di OutpostTLH:
 ### Barra degli strumenti
 
 - **A sinistra:** Ruspa (R), Scavatrice (S), RoboMiner (M), Esploratore (X), ciascuno con il numero dei robot liberi; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici. La Scavatrice lavora solo sotto, l'Esploratore solo in superficie. La Ruspa su un edificio lo demolisce.
-- **A destra:** Turno successivo; Studi, Produzione, Report; Aiuto, Salvataggi, Musica.
+- **A destra:** Fine turno (Invio), con le immagini `button_time*` normale, spenta e premuta: è spento mentre c'è una finestra aperta (la tappa o la fine della partita, i Salvataggi, una domanda), come la tastiera (`view.canEndTurn`); Studi, Produzione, Report; Aiuto, Salvataggi (`button_save.gif`), Musica (`button_music.gif`, `button_music_off.gif` con la musica ferma o senza brani). Il nome e il tasto di ogni pulsante stanno nel suggerimento.
 - Il pulsante Cura non c'è più: curano le Strutture Mediche accese.
 
 ### Strati e mappa orbitale

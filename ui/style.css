@@ -290,6 +290,10 @@ html, body, #app
 }
 
 /* La barra degli strumenti di destra: il pulsante Report. */
+/* Fine turno ha le sue immagini per ogni stato: spento non si sbiadisce, premuto cambia immagine. */
+.toolbar-turn:disabled { opacity: 1; }
+.toolbar-turn:active:not(:disabled) { background-image: var(--pressed) !important; }
+
 .toolbar-right
 {
 	left: auto;
@@ -723,7 +727,6 @@ html, body, #app
 .saves-button:disabled { opacity: 0.4; cursor: default; }
 .dialog-top { z-index: 20; }
 .dialog-window.error { border-color: rgb(220, 50, 40); }
-.toolbar-text { width: auto; padding: 0 8px; color: rgb(220, 240, 200); background: rgb(30, 50, 20); font-size: 12px; }
 
 /* Le schermate d'inizio (docs/ui/ui.md, "Menù iniziale", "Partita libera", "Carico"). */
 .start-screen { position: relative; height: 100%; overflow: auto; padding: 20px 28px; box-sizing: border-box; }

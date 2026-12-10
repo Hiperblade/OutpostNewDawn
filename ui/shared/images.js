@@ -7,7 +7,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, MUSIC_ICONS, END_TURN_BUTTON, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -83,6 +83,9 @@ const INTERFACE_IMAGES = [
 	...Object.values(TOOLS).map((tool) => tool.icon),
 	BUILDINGS_BUTTON.icon,
 	...Object.values(PAGES).map((page) => page.icon),
+	SAVES_BUTTON.icon,
+	...Object.values(MUSIC_ICONS),
+	...Object.values(END_TURN_BUTTON.images),
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 

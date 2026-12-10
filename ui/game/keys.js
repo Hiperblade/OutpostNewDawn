@@ -3,11 +3,11 @@
  * stanno con gli strumenti (ui/shared/tools.js), quelli degli strati con gli strati (ui/shared/layers.js).
  */
 
-import { TOOLS, BUILDINGS_BUTTON, PAGES } from "../shared/tools.js";
+import { TOOLS, BUILDINGS_BUTTON, PAGES, END_TURN_BUTTON } from "../shared/tools.js";
 import { LAYER_BUTTONS, STEP_BUTTONS, stepLayer, canView } from "../shared/layers.js";
 
 export const KEYS = {
-	advanceTurn: "Enter"
+	advanceTurn: END_TURN_BUTTON.key
 };
 
 /** Esc annulla lo strumento. */
