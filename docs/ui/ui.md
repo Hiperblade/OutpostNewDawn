@@ -238,6 +238,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
 | `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
 | `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
+| `ui/isometric` | `maxZoom(ratio)` | lo zoom massimo, `1 / devicePixelRatio`: le immagini non si ingrandiscono oltre le loro dimensioni reali |
 | `ui/reports` | `report-page.js`: la vista della pagina Report, `mount(element, context)` | riceve `view.report`: `{ energy, stopped, maintenance, materials, spaces }`, oppure `null` a Report chiuso |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |

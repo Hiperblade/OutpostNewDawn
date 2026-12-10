@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { TILE, toScreen, toTile, toWorld, visibleTiles, zoomAt } from "../../../ui/isometric/coordinates.js";
+import { TILE, toScreen, toTile, toWorld, visibleTiles, zoomAt, maxZoom } from "../../../ui/isometric/coordinates.js";
 
 const origin = { x: 0, y: 0, zoom: 1 };
 
@@ -58,4 +58,10 @@ test("lo zoom intorno a un punto lascia fermo il punto del sito sotto il puntato
 	const before = toWorld(pointer, camera);
 	const after = toWorld(pointer, zoomed);
 	assert.ok(Math.abs(after.x - before.x) < 1e-9 && Math.abs(after.y - before.y) < 1e-9);
+});
+
+test("lo zoom massimo lascia le immagini alle dimensioni reali: un pixel dell'immagine per pixel dello schermo", () =>
+{
+	assert.equal(maxZoom(1), 1);
+	assert.equal(maxZoom(2), 0.5, "su uno schermo ad alta densità si ferma prima");
 });

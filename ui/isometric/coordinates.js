@@ -66,6 +66,12 @@ export function visibleTiles(camera, viewport, size)
 	};
 }
 
+/**
+ * Lo zoom massimo: un pixel delle immagini diventa al più un pixel dello schermo, così non si sgranano.
+ * @param {number} ratio i pixel dello schermo per pixel della pagina (`devicePixelRatio`)
+ */
+export const maxZoom = (ratio) => 1 / ratio;
+
 /** La telecamera con un nuovo zoom, che lascia fermo il punto del mondo sotto `pointer`. */
 export function zoomAt(camera, pointer, zoom)
 {

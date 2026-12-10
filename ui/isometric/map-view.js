@@ -3,7 +3,7 @@
  * map-drawing.js, le coordinate in coordinates.js.
  *
  * Si trascina per scorrere (col tasto centrale sempre, col sinistro se non si sta tracciando una linea),
- * la rotellina cambia lo zoom intorno al puntatore. Passando sopra il sito la mappa dice alla schermata
+ * la rotellina cambia lo zoom intorno al puntatore, fino alle dimensioni reali delle immagini. Passando sopra il sito la mappa dice alla schermata
  * quale casella è sotto il puntatore; un clic senza trascinare piazza ciò che è in anteprima. Con il Condotto
  * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla.
  * Senza niente da piazzare, un clic seleziona la casella per il pannello; su un condotto verticale porta anche
@@ -12,12 +12,11 @@
  * tre del sito resta dov'è; la prima volta sulla mappa orbitale è centrata sul pianeta.
  */
 
-import { toTile, zoomAt, centerOn } from "./coordinates.js";
+import { toTile, zoomAt, centerOn, maxZoom } from "./coordinates.js";
 import { ORBIT } from "../shared/layers.js";
 import { createDrawing } from "./map-drawing.js";
 
 const ZOOM_MIN = 0.25;
-const ZOOM_MAX = 2;
 const ZOOM_STEP = 1.15;
 const LEFT_BUTTON = 0;
 const MIDDLE_BUTTON = 1;
@@ -170,7 +169,7 @@ export function mount(element, context)
 			return;
 		}
 		event.preventDefault();
-		const zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, camera.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP)));
+		const zoom = Math.min(maxZoom(window.devicePixelRatio || 1), Math.max(ZOOM_MIN, camera.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP)));
 		const rect = canvas.getBoundingClientRect();
 		camera = zoomAt(camera, { x: event.clientX - rect.left, y: event.clientY - rect.top }, zoom);
 		redraw();
