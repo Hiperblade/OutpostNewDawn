@@ -309,10 +309,9 @@ html, body, #app
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 4px;
-	margin-top: 6px;
+	margin-bottom: 6px;
 }
 
-.building-panel-controls button,
 .report-building,
 .report-close
 {
@@ -324,15 +323,33 @@ html, body, #app
 	cursor: pointer;
 }
 
-.building-panel-controls button.pressed
+/* I controlli a icona: Demolisci, uno spazio, la precedenza, l'interruttore. */
+.building-panel-icon
 {
-	background: rgb(60, 110, 30);
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	cursor: pointer;
 }
 
-.building-panel-switch
+.building-panel-svg
 {
-	margin-left: auto;
+	padding: 6px;
+	border: 1px solid rgb(119, 207, 60);
+	background: black;
+	color: rgb(119, 207, 60);
 }
+
+.building-panel-svg svg { display: block; width: 100%; height: 100%; }
+
+.building-panel-icon.pressed { outline: 2px solid rgb(119, 207, 60); }
+.building-panel-svg.pressed { background: rgb(119, 207, 60); color: black; }
+.building-panel-icon:disabled { opacity: 0.4; cursor: default; }
+
+.building-panel-gap { width: 12px; }
 
 /* La pagina Report, sopra la mappa (docs/ui/reports.md). */
 .report-page
