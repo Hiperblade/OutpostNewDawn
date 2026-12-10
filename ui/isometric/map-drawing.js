@@ -169,8 +169,9 @@ export function createDrawing(canvas, context)
 	}
 
 	/**
-	 * Il pianeta al centro della mappa orbitale: la sua immagine schiacciata come il cerchio delle sue caselle, visto
-	 * in prospettiva isometrica.
+	 * Il pianeta al centro della mappa orbitale, come una semisfera appoggiata sul piano: l'immagine resta rotonda,
+	 * larga quanto il cerchio delle sue caselle visto in prospettiva; sopra il centro si vede la cupola intera, sotto la
+	 * si taglia con l'impronta sul piano (un'ellisse), senza schiacciarla.
 	 */
 	function drawPlanet()
 	{
@@ -182,12 +183,14 @@ export function createDrawing(canvas, context)
 		}
 		const center = tileToWorld(planet);
 		const half = { x: planet.radius * TILE.width / Math.SQRT2, y: planet.radius * TILE.height / Math.SQRT2 };
-		// Le immagini dei pianeti hanno il fondo nero: si ritaglia il disco.
 		ctx.save();
 		ctx.beginPath();
-		ctx.ellipse(center.x, center.y, half.x, half.y, 0, 0, Math.PI * 2);
+		// La cupola, da sinistra a destra passando in alto; poi l'impronta, da destra a sinistra passando in basso.
+		ctx.arc(center.x, center.y, half.x, Math.PI, 0);
+		ctx.ellipse(center.x, center.y, half.x, half.y, 0, 0, Math.PI);
+		ctx.closePath();
 		ctx.clip();
-		ctx.drawImage(image, center.x - half.x, center.y - half.y, half.x * 2, half.y * 2);
+		ctx.drawImage(image, center.x - half.x, center.y - half.x, half.x * 2, half.x * 2);
 		ctx.restore();
 	}
 
