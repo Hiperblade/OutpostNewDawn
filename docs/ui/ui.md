@@ -34,7 +34,7 @@ Un canvas, in tre parti:
 - **disegno** (`map-drawing.js`): riceve la vista e la telecamera e disegna, senza decidere niente. Anche le immagini del terreno arrivano pronte nella vista.
 - **input** (`map-view.js`): trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
 
-La stessa mappa disegna il sito e la mappa orbitale.
+La stessa mappa disegna il sito e la mappa orbitale. Il sito ha i bordi verdi di OutpostTLH lungo i due lati inferiori (`map.borders`: `tileBorder_left.gif` sulle caselle x = -1, `tileBorder_right.gif` su y = size.y), in tutti gli strati; la mappa orbitale no. Lo zoom arriva al massimo alle dimensioni reali delle immagini (`maxZoom`).
 
 ## Testi
 

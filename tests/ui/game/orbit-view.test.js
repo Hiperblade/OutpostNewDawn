@@ -47,6 +47,9 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 	const view = buildGameView(game, gameData, pointer);
 	assert.equal(view.orbit.open, true);
 	assert.deepEqual(view.map.terrainImages, ["images/planets/terrains/terrain_orbit.png"]);
+	assert.equal(view.map.borders, undefined, "la mappa orbitale non ha i bordi del sito");
+	assert.deepEqual(buildGameView(game, gameData, createPointer()).map.borders,
+		{ left: "images/interface/tileBorder_left.gif", right: "images/interface/tileBorder_right.gif" });
 	assert.deepEqual(view.map.planet, { x: 12, y: 12, radius: 4, image: "images/planets/planet_desert.png" });
 	const orbit = game.getOrbit();
 	assert.equal(view.resources.length, orbit.slots.filter((slot) => slot.object === null).length);

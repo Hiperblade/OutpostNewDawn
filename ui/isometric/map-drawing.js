@@ -78,6 +78,7 @@ export function createDrawing(canvas, context)
 		const scale = ratio * camera.zoom;
 		ctx.setTransform(scale, 0, 0, scale, -camera.x * scale, -camera.y * scale);
 		drawTerrain();
+		drawBorders();
 		drawPlanet();
 		drawPreviewTiles();
 		drawSprites();
@@ -138,6 +139,32 @@ export function createDrawing(canvas, context)
 			ctx.strokeStyle = GRID_COLOR;
 			ctx.lineWidth = 0.6;
 			ctx.stroke(grid);
+		}
+	}
+
+	/** I bordi lungo i due lati inferiori del sito, appena fuori: a sinistra le caselle x = -1, a destra y = size.y. */
+	function drawBorders()
+	{
+		const borders = view.map.borders;
+		const left = borders && context.images.get(borders.left);
+		const right = borders && context.images.get(borders.right);
+		if(!left || !right)
+		{
+			return;
+		}
+		const { size } = view.map;
+		const place = (image, tile) =>
+		{
+			const center = tileToWorld(tile);
+			ctx.drawImage(image, center.x - image.width / 2, center.y - image.height / 2);
+		};
+		for(let y = 0; y < size.y; y++)
+		{
+			place(left, { x: -1, y });
+		}
+		for(let x = 0; x < size.x; x++)
+		{
+			place(right, { x, y: size.y });
 		}
 	}
 

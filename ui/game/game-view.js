@@ -5,7 +5,7 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
-import { buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
+import { MAP_BORDERS, buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
@@ -581,7 +581,9 @@ export function buildGameView(game, data, pointer = {})
 			// L'immagine del terreno per ogni valore di spianatura delle caselle.
 			terrainImages: Array.from({ length: LEVELING.inaccessible + 1 }, (_, leveling) => terrainImage(planet.type, layer, leveling)),
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
-			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
+			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer],
+			// I bordi lungo i due lati inferiori del sito; la mappa orbitale non li ha.
+			borders: MAP_BORDERS
 		},
 		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
 		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>

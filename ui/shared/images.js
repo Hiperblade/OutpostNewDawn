@@ -74,6 +74,9 @@ export function robotImage(type)
 }
 
 /** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti, Su e Giù. */
+/** I bordi verdi lungo i due lati inferiori del sito, come in OutpostTLH. */
+export const MAP_BORDERS = { left: interfaceImage("tileBorder_left.gif"), right: interfaceImage("tileBorder_right.gif") };
+
 const INTERFACE_IMAGES = [
 	...Object.values(ROBOT_IMAGES),
 	...BUTTON_BASES,
@@ -90,7 +93,7 @@ const INTERFACE_IMAGES = [
  */
 export function imageList(data)
 {
-	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN, ...LAYERS.map(debrisImage),
+	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ...Object.values(MAP_BORDERS), ORBIT_TERRAIN, ...LAYERS.map(debrisImage),
 		...Object.values(LOWER_SITE_IMAGES).map((image) => buildingImage(image))]);
 	const add = (folder, image) =>
 	{
