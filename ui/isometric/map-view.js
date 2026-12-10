@@ -3,21 +3,21 @@
  * map-drawing.js, le coordinate in coordinates.js.
  *
  * Si trascina per scorrere (col tasto centrale sempre, col sinistro se non si sta tracciando una linea),
- * la rotellina cambia lo zoom intorno al puntatore. Passando sopra il sito la mappa dice alla schermata
+ * la rotellina cambia lo zoom intorno al puntatore, fino alle dimensioni reali delle immagini. Passando sopra il sito la mappa dice alla schermata
  * quale casella è sotto il puntatore; un clic senza trascinare piazza ciò che è in anteprima. Con il Condotto
  * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla.
  * Senza niente da piazzare, un clic seleziona la casella per il pannello; su un condotto verticale porta anche
  * allo strato dove conduce. Quando la vista chiede di centrare una casella (`focus`, per esempio da un clic nel
- * Report) la telecamera va lì. Il sito e la mappa orbitale hanno ciascuno la sua telecamera: cambiando strato fra i
+ * Report) la telecamera va lì. In alto a destra la minimappa: un clic sposta lì la vista. Il sito e la mappa orbitale hanno ciascuno la sua telecamera: cambiando strato fra i
  * tre del sito resta dov'è; la prima volta sulla mappa orbitale è centrata sul pianeta.
  */
 
-import { toTile, zoomAt, centerOn } from "./coordinates.js";
+import { toTile, zoomAt, centerOn, maxZoom } from "./coordinates.js";
 import { ORBIT } from "../shared/layers.js";
 import { createDrawing } from "./map-drawing.js";
+import { mountMinimap } from "./minimap.js";
 
 const ZOOM_MIN = 0.25;
-const ZOOM_MAX = 2;
 const ZOOM_STEP = 1.15;
 const LEFT_BUTTON = 0;
 const MIDDLE_BUTTON = 1;
@@ -50,6 +50,12 @@ export function mount(element, context)
 	let focusSerial = 0;
 
 	const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
+	// Un clic sulla minimappa mette al centro il punto scelto.
+	const minimap = mountMinimap(element, context, (tile) =>
+	{
+		camera = centerOn(tile, viewport(), camera.zoom);
+		redraw();
+	});
 
 	function redraw()
 	{
@@ -59,6 +65,10 @@ export function mount(element, context)
 			{
 				frame = 0;
 				draw(view, camera, hovered);
+				if(view && camera)
+				{
+					minimap.draw(view.minimap, camera, viewport());
+				}
 			});
 		}
 	}
@@ -170,7 +180,7 @@ export function mount(element, context)
 			return;
 		}
 		event.preventDefault();
-		const zoom = Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, camera.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP)));
+		const zoom = Math.min(maxZoom(window.devicePixelRatio || 1), Math.max(ZOOM_MIN, camera.zoom * (event.deltaY < 0 ? ZOOM_STEP : 1 / ZOOM_STEP)));
 		const rect = canvas.getBoundingClientRect();
 		camera = zoomAt(camera, { x: event.clientX - rect.left, y: event.clientY - rect.top }, zoom);
 		redraw();
@@ -210,7 +220,8 @@ export function mount(element, context)
 			{
 				// La prima volta: al centro della zona migliore, altrimenti al centro della mappa (sull'orbita, il pianeta).
 				const target = view.landingZones[0] ?? { x: view.map.size.x / 2, y: view.map.size.y / 2 };
-				camera = centerOn(target, viewport(), 0.5);
+				// Lo zoom di partenza non supera quello massimo dello schermo.
+				camera = centerOn(target, viewport(), Math.min(0.5, maxZoom(window.devicePixelRatio || 1)));
 			}
 			if(view.focus && view.focus.serial !== focusSerial)
 			{
@@ -223,6 +234,7 @@ export function mount(element, context)
 		{
 			cancelAnimationFrame(frame);
 			window.removeEventListener("resize", redraw);
+			minimap.unmount();
 			canvas.remove();
 		}
 	};

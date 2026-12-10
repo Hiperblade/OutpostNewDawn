@@ -52,7 +52,7 @@ export function createMusic(tracks, random = Math.random)
 }
 
 /** Il pulsante Musica: acceso se la musica suona, spento se non ci sono brani. @returns {{ element: HTMLElement, remove: () => void }} */
-export function musicButton(music, getText, className)
+export function musicButton(music, getText, className, icons = null)
 {
 	const button = document.createElement("button");
 	button.className = className;
@@ -60,7 +60,15 @@ export function musicButton(music, getText, className)
 	{
 		button.disabled = !music.available;
 		button.classList.toggle("pressed", music.isPlaying());
-		button.textContent = getText("music");
+		// Con le icone (la barra della partita) il nome resta nel suggerimento.
+		if(icons)
+		{
+			button.style.backgroundImage = `url("${music.isPlaying() ? icons.on : icons.off}")`;
+		}
+		else
+		{
+			button.textContent = getText("music");
+		}
 		button.title = getText(music.available ? (music.isPlaying() ? "musicPause" : "musicPlay") : "musicNone");
 	};
 	button.addEventListener("click", () => music.toggle());

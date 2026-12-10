@@ -16,8 +16,7 @@ function launchGame()
 {
 	const gameData = workData(data, { launchSilo: { staff: 0, consumption: {}, production: { launch: 1 } }, miningSatellite: {} });
 	gameData.buildings.launchSilo.placement.parts = gameData.buildings.launchSilo.placement.parts.slice(0, 1);
-	const mission = { ...trial, orbitSlots: { orbitObservation: 2 } };
-	const { game } = workGame({ mission, data: gameData, items: ["launchSilo"], cargo: { miningSatellite: 3, propellant: 20 } });
+	const { game } = workGame({ mission: trial, data: gameData, items: ["launchSilo"], cargo: { miningSatellite: 3, propellant: 20 } });
 	return { game, gameData };
 }
 
@@ -29,7 +28,10 @@ test("prima del Silos l'Orbita è chiusa; la sezione Orbite e lanci c'è già se
 	const view = buildGameView(game, data, createPointer());
 	assert.equal(view.orbit.open, false);
 	const { orbit } = reportOf(game, data);
-	assert.deepEqual(orbit.orbits, [{ orbit: "orbitMicrowave", used: 0, total: 3 }, { orbit: "orbitObservation", used: 1, total: 3 }]);
+	assert.deepEqual(orbit.orbits, [
+		{ orbit: "orbitMicrowave", used: 0, total: 3, fixedSlots: null },
+		{ orbit: "orbitObservation", used: 1, total: 2, fixedSlots: [{ type: "miningSlot", item: "miningSatellite", turnsLeft: 80 }, { type: "thermalSlot", item: null, turnsLeft: null }] }
+	]);
 	assert.deepEqual(orbit.satellites.map(({ item, turnsLeft, expiring }) => ({ item, turnsLeft, expiring })), [{ item: "miningSatellite", turnsLeft: 80, expiring: false }]);
 	assert.equal(orbit.launches, 0);
 
@@ -45,7 +47,16 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 	const view = buildGameView(game, gameData, pointer);
 	assert.equal(view.orbit.open, true);
 	assert.deepEqual(view.map.terrainImages, ["images/planets/terrains/terrain_orbit.png"]);
+	assert.equal(view.map.borders, undefined, "la mappa orbitale non ha i bordi del sito");
+	assert.deepEqual(buildGameView(game, gameData, createPointer()).map.borders,
+		{ left: "images/interface/tileBorder_left.gif", right: "images/interface/tileBorder_right.gif" });
 	assert.deepEqual(view.map.planet, { x: 12, y: 12, radius: 4, image: "images/planets/planet_desert.png" });
+	assert.deepEqual(view.minimap.planet, view.map.planet, "sulla minimappa il pianeta sullo spazio nero");
+	assert.equal(view.minimap.background, null);
+	assert.deepEqual(view.minimap.buildings, game.getOrbit().satellites.map(({ x, y }) => ({ x, y })));
+	const site = buildGameView(game, gameData, createPointer()).minimap;
+	assert.equal(site.background, `images/planets/sites/${gameData.sites[trial.site].photo}`, "sul sito la sua foto, come in OutpostTLH");
+	assert.ok(site.buildings.length > 0, "gli edifici della superficie");
 	const orbit = game.getOrbit();
 	assert.equal(view.resources.length, orbit.slots.filter((slot) => slot.object === null).length);
 	assert.deepEqual(view.buildings.map(({ x, y, image }) => ({ x, y, image })),
@@ -66,7 +77,7 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 
 	const report = reportOf(game, gameData).orbit;
 	assert.equal(report.launches, 1);
-	assert.deepEqual(report.orbits.find((row) => row.orbit === "orbitObservation"), { orbit: "orbitObservation", used: 2, total: 2 });
+	assert.equal(report.orbits.find((row) => row.orbit === "orbitObservation").fixedSlots[0].item, "miningSatellite");
 });
 
 test("lo Scalo orbitale: i suoi posti sulla mappa, i componenti, il pannello; nel Report i posti e il motivo per cui la navicella non parte", () =>

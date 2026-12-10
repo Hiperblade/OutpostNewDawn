@@ -144,6 +144,17 @@ test("le persone: un'epidemia contagia i coloni sani; un evento istantaneo uccid
 	assert.deepEqual(factsOf(report, "peopleKilled"), [{ type: "peopleKilled", event: "leak", count: 2 }]);
 });
 
+test("la Tempesta elettromagnetica fa la scoperta Scariche Elettrostatiche, una volta sola", () =>
+{
+	const storm = { ...data.events.electromagneticStorm, trigger: { probability: 1, conditions: [{ measure: "turn", compare: "atLeast", value: 0 }] }, duration: 1 };
+	const game = createGame({ mission: withEvents({ electromagneticStorm: storm }), data, seed: 1 });
+	assert.ok(!game.getState().discoveries.includes("electrostaticDischarge"));
+	const facts = [game.advanceTurn(), game.advanceTurn(), game.advanceTurn()].flatMap((report) => factsOf(report, "discovery"))
+		.filter((fact) => fact.id === "electrostaticDischarge");
+	assert.equal(facts.length, 1, "il fatto solo la prima volta");
+	assert.ok(game.getState().discoveries.includes("electrostaticDischarge"));
+});
+
 test("eventi standard spenti dalla missione, sostituiti dai suoi; i conti alla rovescia visibili", () =>
 {
 	const standard = createGame({ mission: trial, data, seed: 1 }).getEvents();
@@ -178,6 +189,9 @@ test("i dati degli eventi si controllano: effetti, campi, selettori, modificator
 	await assert.rejects(broken((events) => ({ ...events, bad: { ...events.strike, effects: [{ effect: "stopBuildings", target: { colour: "red" }, share: 1 }] } })), /colour/);
 	await assert.rejects(broken((events) => ({ ...events, bad: { ...events.thaw, trigger: { ...events.thaw.trigger, scaledBy: "humour" } } })), /humour/);
 	await assert.rejects(broken((events) => ({ ...events, bad: { ...events.deepEruption, effects: [{ effect: "changeTerrain", terrain: "rough" }] } })), /destroyInRadius/);
+	await assert.rejects(broken((events) => ({ ...events, bad: { ...events.thaw, effects: [{ effect: "discover", discovery: "telepathy" }] } })), /telepathy/);
+	await assert.rejects(broken((events) => ({ ...events, electromagneticStorm: { ...events.electromagneticStorm, effects: [] } })),
+		/discoveries\.electrostaticDischarge: nessuna risorsa, voce del carico o evento/, "una scoperta che non arriva da nessuna parte");
 	assert.throws(() => createGame({ mission: withEvents({ bad: { duration: 1, trigger: { probability: 2 }, effects: [{ effect: "kill", people: 1 }] } }), data, seed: 1 }), /probabilità/);
 });
 

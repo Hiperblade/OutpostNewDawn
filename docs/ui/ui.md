@@ -34,7 +34,7 @@ Un canvas, in tre parti:
 - **disegno** (`map-drawing.js`): riceve la vista e la telecamera e disegna, senza decidere niente. Anche le immagini del terreno arrivano pronte nella vista.
 - **input** (`map-view.js`): trasforma clic e trascinamenti in intenzioni (seleziona casella, piazza, cambia strato).
 
-La stessa mappa disegna il sito e la mappa orbitale.
+La stessa mappa disegna il sito e la mappa orbitale. Il sito ha i bordi verdi di OutpostTLH lungo i due lati inferiori (`map.borders`: `tileBorder_left.gif` sulle caselle x = -1, `tileBorder_right.gif` su y = size.y), in tutti gli strati; la mappa orbitale no. Lo zoom arriva al massimo alle dimensioni reali delle immagini (`maxZoom`).
 
 ## Testi
 
@@ -63,19 +63,21 @@ La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il si
 
 ### Pannello degli studi
 
-- **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Sotto ogni studio, le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
+- **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Ogni riquadro ha a sinistra l'illustrazione dello studio, alta quanto il riquadro (una provetta SVG se non ne ha), e accanto al nome le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
+- **Studi che non possono avanzare**: uno studio disponibile o in coda a cui manca un laboratorio (un'unità del costo che nessun laboratorio completato produce; uno fermo o a riposo conta) ha il contorno rosso, nell'albero e nella coda, e il suggerimento dice che cosa manca (`missing` della Partita).
+- **Comprimere**: uno studio con altri studi dopo di sé ha un pulsante −/+ che nasconde quelli che dipendono solo da studi compressi o nascosti (`collapseStudies` in `ui/shared/study-tree.js`); l'albero si ridispone senza di loro. Il pulsante diventa "+ (!)", giallo, se fra i nascosti c'è uno studio disponibile. Gli studi compressi stanno nel puntatore (`collapsedStudies`), non nel salvataggio.
 - Nel gioco si vedono solo gli studi completati, in coda e disponibili. Completato uno studio, compaiono i successivi diventati disponibili, collegati a lui. Uno studio bloccato (requisiti mancanti) non si vede; uno rimosso non si vede mai.
-- **A sinistra: la coda**, che si riordina trascinando le righe. Ogni riga mostra la barra di avanzamento e i turni stimati dalla previsione.
-- **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. I requisiti si cliccano per passare a loro; gli edifici sbloccati sono miniature col nome.
-- **Sopra le informazioni: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca: unità prodotte e usate nel turno, e laboratori attivi, fermi o a riposo.
+- **Al centro: la coda**, che si riordina trascinando le righe. Ogni riga mostra l'illustrazione, il nome, la barra di avanzamento larga quanto la riga e i turni stimati dalla previsione.
+- **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati e cosa sblocca; i requisiti solo per uno studio bloccato (per gli altri sono già fatti), e si cliccano per passare a loro. Gli edifici sbloccati hanno l'immagine grande (64 px) con il nome centrato sotto.
+- **A sinistra: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca una barra delle unità usate su quelle prodotte nel turno; sotto, per tipo di laboratorio, l'immagine, il nome e quanti sono attivi, fermi o a riposo (`facilitiesBox` di `ui/reports/page-parts.js`).
 - L'albero sta in `ui/shared/` (`studyTree(studies, visible)`: colonne per profondità, poi colonne e righe vuote compattate; ogni studio sta sotto il suo primo requisito visibile: gli studi senza figli prendono una riga ciascuno e ogni padre sta a metà altezza fra il primo e l'ultimo dei suoi figli), perché lo usa anche l'editor (vedi sotto). Il pannello è `ui/reports/studies-page.js`, la sua vista `studies` di `buildGameView`.
 
 ### Pannello della produzione
 
 - **A sinistra: una sola lista ordinabile** con tutti gli elementi producibili, cioè le ricette sbloccate. L'ordine della lista è l'ordine della coda; si cambia trascinando le righe. Ogni riga mostra immagine, nome, quantità posseduta, barra di avanzamento e quantità in coda, con i tasti + e −. Un elemento a 0 in coda resta nella lista, fermo.
 - **A destra: le informazioni dell'elemento selezionato**, come per gli studi.
-- **Sopra le informazioni: il riepilogo delle industrie**, per tipo di unità (standard, chimica, scalo).
-- I tasti − e + cambiano la quantità di uno, di dieci con Maiusc, senza scendere sotto zero. Una riga a 0 è sbiadita; una riga con il pezzo finito che non trova posto è bordata di rosso e dice quale spazio manca. Le ricette senza illustrazione lasciano il posto vuoto.
+- **Sopra le informazioni: il riepilogo delle industrie**, come quello dei laboratori: una barra per tipo di unità (standard, chimica, scalo) e le industrie per tipo di edificio.
+- I tasti − e + cambiano la quantità di uno, di dieci con Maiusc, senza scendere sotto zero. Una riga a 0 è sbiadita; una riga con il pezzo finito che non trova posto è bordata di rosso e dice quale spazio manca; una ricetta che non si può fare (un'unità che nessuna industria completata produce, o un materiale che in magazzino non basta per un punto) è bordata di rosso, con ciò che manca nel suggerimento. La barra di avanzamento è larga quanto la riga. Le ricette senza illustrazione lasciano il posto vuoto.
 - Il pannello è `ui/reports/production-page.js`, la sua vista `production` di `buildGameView`; il trascinamento delle righe è `sortable` di `ui/shared/dom.js`, lo stesso della coda di ricerca. Intestazione, turni stimati, quantità e riepilogo di laboratori e industrie sono comuni alle pagine, in `ui/reports/page-parts.js`.
 
 ### Report
@@ -104,13 +106,13 @@ Una sola pagina con una sezione per argomento, una sotto l'altra. Ogni sezione �
 
 Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle scelte a lato:
 
-1. **Pianeta e sito**: con un pulsante "a caso"; per ogni pianeta si vedono i modificatori ambientali, ciascuno con una piccola barra. Per il sito, oltre alla foto, c'è la minimappa generata dal seme con le statistiche (quote del terreno, risorse visibili in superficie).
+1. **Pianeta e sito**: con un pulsante "a caso"; ogni pianeta ha il nome e sotto, più piccolo, il tipo, poi i modificatori ambientali, ciascuno con una piccola barra. Per il sito c'è la foto e, scelto il sito, il riepilogo generato dal seme: il terreno della superficie in percentuale, una riga rientrata per tipo, e quante vene di metallo ci sono in superficie.
 2. **Obiettivi ed eventi imprevisti**: uno o più dei 4 obiettivi finali; un solo interruttore che accende o spegne tutti gli eventi standard.
 3. **Carico**.
 
 - Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
 - Le scelte diventano una missione nel core, con `freeGameMission(data, choices)`, una funzione pura in `core/mission`.
-- `ui/start/free-game.js`; la minimappa (`ui/start/minimap.js`) disegna la superficie dall'alto, più scura quanto più è difficile da spianare, con le risorse di superficie nel loro colore. L'anteprima del sito (`sitePreview`) si genera solo per il sito scelto. Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
+- `ui/start/free-game.js`; il riepilogo viene dall'anteprima del sito (`sitePreview`), che si genera solo per il sito scelto (`summaryOf` di `ui/start/start-views.js`). Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
 - Il passo degli obiettivi permette anche nessun obiettivo: la partita non si vince mai.
 
 ### Carico
@@ -147,16 +149,16 @@ Disposizione di OutpostTLH:
 ### Barra degli strumenti
 
 - **A sinistra:** Ruspa (R), Scavatrice (S), RoboMiner (M), Esploratore (X), ciascuno con il numero dei robot liberi; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici. La Scavatrice lavora solo sotto, l'Esploratore solo in superficie. La Ruspa su un edificio lo demolisce.
-- **A destra:** Turno successivo; Studi, Produzione, Report; Aiuto, Salvataggi, Musica.
+- **A destra:** Fine turno (Invio), con le immagini `button_time*` normale, spenta e premuta: è spento mentre c'è una finestra aperta (la tappa o la fine della partita, i Salvataggi, una domanda), le stesse finestre che fermano la tastiera (`view.canEndTurn`); Studi, Produzione, Report; Aiuto, Salvataggi (`button_save.gif`), Musica (`button_music.gif`, `button_music_off.gif` con la musica ferma o senza brani). Il nome e il tasto di ogni pulsante stanno nel suggerimento.
 - Il pulsante Cura non c'è più: curano le Strutture Mediche accese.
 
 ### Strati e mappa orbitale
 
-- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
-- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei.
+- A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Sotto la minimappa, a sinistra, ci sono i pulsanti con icona di Orbita (un pianeta con l'anello), Superficie (un trattino), Sottosuolo (una freccia giù) e Profondità (due frecce giù), in quest'ordine, con il nome e il tasto (1-4) nel suggerimento; le icone sono SVG a un colore in `ui/isometric/layer-bar.js`. Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
+- **Minimappa** (`ui/isometric/minimap.js`), in alto a destra, in un riquadro di 220 × 110 pixel: come in OutpostTLH, la foto del sito vista dall'alto (`ui/shared/site-map.js`), con sopra i segnalatori delle risorse visibili dello strato, uno per tipo con forma e colore propri (cerchio il metallo, rombo i minerali, triangolo il radioattivo, quadrato le fumarole, croce i nidi, stella i punti di interesse), e le caselle degli edifici dello strato come punti azzurri (`view.minimap`: `{ size, background, planet?, markers, buildings }`; la forma di un segnalatore è il `marker` della risorsa in `data/resources.json`). Sulla mappa orbitale, quadrata e al centro del riquadro, il pianeta sullo spazio nero (`planet`), i posti liberi come segnalatori e i satelliti come punti. Il rombo verde è la parte che la mappa isometrica mostra; un clic porta lì la vista.
 - Per l'interfaccia la mappa orbitale è uno strato, `orbit`, sopra la superficie (`ui/shared/layers.js`: `LAYER_BUTTONS`, `stepLayer`, `canView`; dove si piazza un oggetto lo dice `placementLayer` del core). La vista `orbit` `{ open }` dice se si può guardare.
-- La mappa orbitale ha il terreno stellato (`terrain_orbit.png`), il pianeta al centro con l'immagine del suo tipo, ritagliata a disco e schiacciata come le caselle, i posti liberi con le immagini `slot_*`, i satelliti e, aperto lo Scalo orbitale, i suoi posti e i componenti della navicella. Il selettore mostra i satelliti, e i componenti con lo Scalo aperto; l'anteprima di un lancio è la casella e l'immagine dell'oggetto. Il pannello di un componente ne dice il nome (`kind: "component"`). Sito e mappa orbitale hanno ciascuno la sua telecamera: la prima volta l'orbita è centrata sul pianeta.
-- Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie, finché non c'è la minimappa, si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
+- La mappa orbitale ha il terreno stellato (`terrain_orbit.png`), il pianeta al centro con l'immagine del suo tipo, come una semisfera appoggiata sul piano (l'immagine resta rotonda; sotto il centro la taglia l'impronta ellittica delle sue caselle, senza schiacciarla), i posti liberi con le immagini `slot_*`, i satelliti e, aperto lo Scalo orbitale, i suoi posti e i componenti della navicella. Il selettore mostra i satelliti, e i componenti con lo Scalo aperto; l'anteprima di un lancio è la casella e l'immagine dell'oggetto. Il pannello di un componente ne dice il nome (`kind: "component"`). Sito e mappa orbitale hanno ciascuno la sua telecamera: la prima volta l'orbita è centrata sul pianeta.
+- Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
 - Gli strumenti lavorano nello strato che si guarda: il Condotto piazza il condotto di quello strato, il Condotto verticale quello che scende dallo strato (in profondità è spento), la Ruspa spiana lì.
 - Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
 - La mappa orbitale si apre con il primo Silos di Lancio completato. Prima il pulsante Orbita è spento e Su dalla superficie non fa niente.
@@ -176,26 +178,27 @@ Disposizione di OutpostTLH:
 
 ### Pannello dell'edificio
 
-- Immagine e nome.
+- Immagine e nome. Anche una casella ha l'immagine: la risorsa o il punto di interesse com'è sulla mappa, altrimenti il terreno con la sua spianatura; una casella nascosta no. Un clic sull'immagine centra la mappa sulla casella (`view.selected`, con lo strato).
 - Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
-- Controlli: precedenza (Alta / Normale / Bassa), interruttore (per Centro Criogenico, Impianto di clonazione e Asilo è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo), Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
+- Controlli, in cima al pannello, a icona con il nome nel suggerimento: Demolisci (l'icona della Ruspa), uno spazio, la precedenza (Alta `button_up.gif`, Normale un trattino SVG, Bassa `button_down.gif`) e l'interruttore (una Z SVG, premuta quando è spento). Per Centro Criogenico, Impianto di clonazione e Asilo l'interruttore è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo. Demolisci non c'è per gli indistruttibili; è spento, con il motivo nel suggerimento, se non ci sono Ruspe libere o è già in demolizione.
 - Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità. Sulla mappa orbitale il pannello mostra il satellite con la vita residua (`kind: "satellite"`) o il posto libero (`kind: "space"`).
+- Le Macerie (`kind: "debris"`): l'immagine del loro strato (`ruin_surface.gif`, `ruin_underground.gif`, `ruin_deep.gif`, le stesse sulla mappa), di quale edificio erano e il pulsante Demolisci.
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
 - Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
 
 ### Barra della colonia e obiettivi
 
-- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, Qualità dell'aria, benessere, felicità.
+- A colonne come in OutpostTLH (`ui/shared/colony-bar.js`): per ogni valore un'icona SVG a un colore e sotto il valore, nel colore del suo livello; il nome e il dettaglio stanno nel suggerimento. In gruppi: turno; coloni, lavoratori attivi, cloni, malati; robot; sussistenza, Qualità dell'aria, benessere, felicità; cibo (le scorte); energia (il margine del turno previsto, rosso se la produzione non basta; `colony.energy`); riparazioni (la copertura della manutenzione). Prima dell'atterraggio c'è solo il turno.
 - Soglie: il cibo è rosso se le scorte durano meno di `rules.warnings.foodTurns` turni; sussistenza e Qualità dell'aria sono rosse sotto il pieno. L'andamento confronta il turno previsto con adesso.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
 
 ### Riquadro degli obiettivi
 
-- `ui/game/objectives-box.js`, vista `objectives`: la tappa, gli obiettivi con i requisiti e i turni rimasti; non c'è se la missione non ha niente da mostrare o la colonia prosegue dopo la vittoria. Finché non c'è la minimappa sta sotto i pulsanti degli strati.
+- `ui/game/objectives-box.js`, vista `objectives`: la tappa, gli obiettivi con i requisiti e i turni rimasti; non c'è se la missione non ha niente da mostrare o la colonia prosegue dopo la vittoria. Sta sotto la minimappa e i pulsanti degli strati.
 - Un clic apre il Report sulla sezione Obiettivi, già espansa (`reportSection` del puntatore).
 - Le frasi di obiettivi, requisiti, tappa e turni rimasti sono in `ui/reports/objective-text.js`, un testo per misura; riquadro e Report le condividono. Quali requisiti sono fatti lo dice la Partita (`progress`), non la vista.
-- Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Benessere rosso sotto il pieno, felicità gialla sotto `happyThreshold` (è un bonus). Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; l'energia arriva con il suo ticket. Il clic che apre il Report non c'è ancora.
+- Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Benessere rosso sotto il pieno, felicità gialla sotto `happyThreshold` (è un bonus). Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; l'energia è il margine del turno, rossa se la produzione non basta. Il clic che apre il Report non c'è ancora.
 
 ### Fatti del turno
 
@@ -237,6 +240,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |
 | `ui/isometric` | `toScreen(tile, camera)` / `toTile(point, camera)` | da casella a punto dello schermo e ritorno; `camera` è `{ x, y, zoom }` |
 | `ui/isometric` | `visibleTiles(camera, viewport, size)` / `zoomAt(camera, pointer, zoom)` / `centerOn(tile, viewport, zoom)` | caselle da disegnare, zoom intorno al puntatore, telecamera centrata; più `TILE`, `tileToWorld`, `toWorld` |
+| `ui/isometric` | `maxZoom(ratio)` | lo zoom massimo, `1 / devicePixelRatio`: le immagini non si ingrandiscono oltre le loro dimensioni reali |
 | `ui/reports` | `report-page.js`: la vista della pagina Report, `mount(element, context)` | riceve `view.report`: `{ energy, stopped, maintenance, materials, spaces }`, oppure `null` a Report chiuso |
 | `ui/reports` | `describeFact(fact)` | il testo di un fatto del resoconto, con `getText` |
 | `ui/shared` | `useTexts(texts)` / `getText(id, values)` | |
@@ -244,6 +248,6 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `ui/shared` | `terrainImage(planetType, layer, leveling)` / `buildingImage(image, sides)` / `robotImage(type)` / `resourceImage(image)` | l'immagine di una casella / di un edificio o cantiere, con la variante dei lati collegati / di un robot al lavoro / di un giacimento |
 | `ui/game` | `COMMANDS` | i comandi della Partita che le viste possono chiedere |
 
-Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), selectBuilding(item), togglePicker(), setLineStart(tile), selectLayer(layer), select(tile), cancel(), toggleReport(), focusBuilding(id) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre cambiano solo lo stato del puntatore nella schermata (`ui/game/pointer.js`, transizioni pure e provate), che la vista della partita usa: la casella sotto il puntatore (o `null`), lo strumento della barra o l'edificio scelto nel selettore (o `null`, mai tutti e due), la casella dove comincia la linea di condotti (o `null`), lo strato che si guarda, se il selettore è aperto, la casella selezionata per il pannello (o `null`), se il Report è aperto e la casella su cui centrare la mappa (`{ x, y, serial }` o `null`; `serial` cresce a ogni richiesta, così la mappa si ricentra anche sullo stesso edificio). `focusBuilding(id)` chiude il Report, va nello strato dell'edificio, lo seleziona e lo centra. Dopo un piazzamento riuscito l'edificio scelto torna `null`; cambiando strato pure, se l'edificio non va in quello strato. Il pannello di un cantiere ha l'immagine del cantiere in ogni strato.
+Il `context` di una vista è `{ data, images, getText, send(intent), hover(tile), selectTool(tool), selectBuilding(item), togglePicker(), setLineStart(tile), selectLayer(layer), select(tile), cancel(), toggleReport(), focusBuilding(id) }`; un'intenzione è `{ command, args }` con il nome di uno dei `COMMANDS`. Le altre cambiano solo lo stato del puntatore nella schermata (`ui/game/pointer.js`, transizioni pure e provate), che la vista della partita usa: la casella sotto il puntatore (o `null`), lo strumento della barra o l'edificio scelto nel selettore (o `null`, mai tutti e due), la casella dove comincia la linea di condotti (o `null`), lo strato che si guarda, se il selettore è aperto, la casella selezionata per il pannello (o `null`), se il Report è aperto e la casella su cui centrare la mappa (`{ x, y, serial }` o `null`; `serial` cresce a ogni richiesta, così la mappa si ricentra anche sullo stesso edificio). `focusBuilding(id)` chiude il Report, va nello strato dell'edificio, lo seleziona e lo centra. Dopo un piazzamento riuscito l'edificio scelto torna `null`; cambiando strato pure, se l'edificio non va in quello strato. Un cantiere su più strati mostra su ogni parte l'immagine del cantiere: quella dei dati sulla parte di sopra, quella del suo strato (`site_underground.gif`, `site_deep.gif`) sulle altre; il pannello ha quella dello strato che si guarda.
 
 Prima dell'atterraggio la mappa è in modalità di piazzamento del Modulo d'Atterraggio: sotto il puntatore l'anteprima del Modulo e delle parti che dispiega, ogni casella verde o rossa, con il motivo; un clic senza trascinare lo piazza, trascinare scorre la mappa.

@@ -34,8 +34,11 @@ export function noticesOf(facts)
 		.sort((first, second) => ORDER.indexOf(first.level) - ORDER.indexOf(second.level));
 }
 
+/** I fatti con un testo diverso secondo i campi: un punto di interesse della missione si nomina. */
+const VARIANTS = { pointExplored: (fact) => (fact.name ? (fact.text ? "pointExploredStory" : "pointExploredNamed") : "pointExplored") };
+
 /** Il testo di un fatto: il testo del suo tipo con i suoi campi (i nomi degli id li traduce getText). */
-export const noticeText = (fact, getText) => getText(fact.type, fact);
+export const noticeText = (fact, getText) => getText(VARIANTS[fact.type]?.(fact) ?? fact.type, fact);
 
 /** Gli avvisi brevi di un turno: solo i pericoli. */
 export const toastsOf = (facts) => noticesOf(facts).filter((notice) => notice.level === "danger");

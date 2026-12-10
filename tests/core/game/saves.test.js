@@ -119,6 +119,21 @@ test("migrazione 0 → 1: un salvataggio senza versione né resoconto dell'ultim
 	assert.equal(loaded.getLastReport(), null);
 });
 
+test("migrazione 5 → 6: le categorie da scegliere della missione diventano regole del Carico", () =>
+{
+	const { game } = landed();
+	const old = changed(game.saveText(), (save) =>
+	{
+		save.version = 5;
+		delete save.mission.cargoRules;
+		save.mission.choosableCargo = ["robots", "materials"];
+	});
+	const loaded = loadGameText(old, { data });
+	assert.deepEqual(loaded.getMission().cargoRules, { robots: { choosable: true }, materials: { choosable: true } });
+	assert.equal("choosableCargo" in loaded.getMission(), false);
+	assert.deepEqual(loaded.getState(), game.getState());
+});
+
 test("se lo storage non scrive, il turno è giocato lo stesso e il resoconto lo dice", () =>
 {
 	const game = createGame({ mission: trial, data, seed: 9, storage: memoryStorage({ failing: true }), clock });

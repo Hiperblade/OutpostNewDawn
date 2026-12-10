@@ -16,7 +16,7 @@ export const SCHEMAS = {
 		category: ANY, priority: ANY, indestructible: ANY, verticalPassage: ANY,
 		deployedOnly: ANY, alwaysAvailable: ANY, risk: ANY,
 		placement: {
-			layer: ANY, requires: ANY, robot: ANY, hiddenBelow: ANY, levelGround: ANY, limit: ANY, cost: AMOUNTS, launch: ANY, map: ANY,
+			layer: ANY, requires: ANY, robot: ANY, levelGround: ANY, limit: ANY, cost: AMOUNTS, launch: ANY, map: ANY,
 			parts: { [ITEMS]: { dx: ANY, dy: ANY, layer: ANY, image: ANY } }
 		},
 		construction: { work: ANY, costPerTurn: AMOUNTS, image: ANY },
@@ -37,7 +37,7 @@ export const SCHEMAS = {
 		unlocks: { buildings: ANY, recipes: ANY }
 	},
 	recipes: { image: ANY, points: ANY, costPerPoint: AMOUNTS, result: AMOUNTS },
-	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY },
+	resources: { category: ANY, layer: ANY, image: ANY, color: ANY, discovery: ANY, aspects: ANY, map: ANY, marker: ANY },
 	materials: { category: ANY, space: ANY, flow: ANY },
 	sites: { id: ANY, photo: ANY, size: { x: ANY, y: ANY }, seed: ANY, environment: ANY, terrain: { surface: TERRAIN, underground: TERRAIN, deep: TERRAIN } },
 	events: {
@@ -46,7 +46,7 @@ export const SCHEMAS = {
 		effects: {
 			[ITEMS]: {
 				effect: ANY, target: ANY, share: ANY, layers: ANY, damage: ANY, destroyChance: ANY, modifier: ANY, value: ANY, change: ANY,
-				contagion: ANY, alien: ANY, people: ANY, radius: ANY, terrain: ANY, event: ANY
+				contagion: ANY, alien: ANY, people: ANY, radius: ANY, terrain: ANY, event: ANY, discovery: ANY
 			}
 		}
 	}

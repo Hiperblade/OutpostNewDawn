@@ -14,7 +14,7 @@ Il solo punto d'ingresso al core per l'interfaccia e per i test. L'interfaccia i
   | Comando | Cosa fa |
   |---|---|
   | `place(item, tile, layer)` | edifici, condotti, robot (il Robot Esploratore su un punto di interesse) sul sito, nello strato indicato. Per gli oggetti della mappa orbitale (`placement.map: "orbit"`) è `place(item, tile)`, senza strato: la mappa la sceglie l'oggetto. Con `launch` consuma un lancio e il propellente ([orbit.md](orbit.md)) |
-  | `demolish(tile, layer)` / `canDemolish(tile, layer)` | su un edificio usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi. Motivi: `noBuilding`, `indestructible`, `alreadyDemolishing` e quelli della Ruspa ([map.md](map.md)) |
+  | `demolish(tile, layer)` / `canDemolish(tile, layer)` | su un edificio o sulle Macerie usa una Ruspa; su un cantiere lo annulla subito, senza Ruspa, e i materiali già pagati vanno persi. Motivi: `noBuilding`, `indestructible`, `alreadyDemolishing` e quelli della Ruspa ([map.md](map.md)) |
   | `enqueue(study)` / `dequeue(study)` / `reorder("research", order)` | coda di ricerca: in fondo uno studio disponibile, toglierlo (i punti restano), riordinarla con gli stessi studi. Motivi: `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`, `unknownQueue`, `invalidOrder` |
   | `setQuantity(recipe, n)` / `reorder("production", order)` | lista di produzione: quanti pezzi produrre di una ricetta sbloccata (intero da 0 in su; 0 la ferma e la lascia nella lista), riordinarla con le stesse ricette. Motivi: `unknownRecipe`, `recipeLocked`, `invalidQuantity`, `unknownQueue`, `invalidOrder` |
   | `setPrecedence(target, value)` | la precedenza (`high`, `normal`, `low`) di un edificio, un cantiere o una coda; per ora `target` è l'id di un edificio o di un cantiere. Motivi: `invalidPrecedence`, `unknownBuilding` |
@@ -73,10 +73,10 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getFullNeeds(id)` | ciò che l'edificio consuma e produce a pieno rendimento, `{ consumption, production }`: la produzione comprende gli scarti, il consumo ciò che smaltisce, come nel resoconto |
 | `getMaterialBalance()` | il bilancio dei materiali del turno previsto, una riga per materiale ([colony.md](colony.md)) |
 | `getPopulation()` | la popolazione: il censimento alla fine del turno previsto, con in `start` quello di adesso; `airQuality`, `habitat` `{ needed, available }`, `subsistence`, `wellness`, `happiness`, `happy` (felicità almeno `happyThreshold`), `needs`, `cured`, `illness` `{ recovered, died, newlySick }` e `deaths` `{ starvation, suffocation, retirees, clones }` del turno previsto; `switches` gli interruttori di colonia; `preparing` `[{ id, item, points, work }]` gli arrivi in preparazione ([population.md](population.md)) |
-| `getStudies()` | gli studi nell'ordine dei dati, `{ id, status, progress, points, costPerPoint, advance, turnsLeft }`: `status` è completed, queued, available, locked o removed; `advance` i punti del turno previsto, `turnsLeft` i turni stimati a quel ritmo (null se non avanza) |
+| `getStudies()` | gli studi nell'ordine dei dati, `{ id, status, progress, points, costPerPoint, advance, turnsLeft, missing }`: `status` è completed, queued, available, locked o removed; `advance` i punti del turno previsto, `turnsLeft` i turni stimati a quel ritmo (null se non avanza); `missing` ciò che manca per un punto come per le ricette (con i costi di oggi solo unità che nessun laboratorio completato produce, `facility`), solo per gli studi disponibili o in coda |
 | `getResearchQueue()` | gli studi della coda di ricerca, in ordine, come `getStudies` |
-| `getLabs()` | i laboratori del turno previsto per unità di ricerca, `{ unit, produced, used, active, stopped, idle }` |
-| `getProduction()` | la lista di produzione in ordine, `{ recipe, quantity, progress, points, owned, advance, turnsLeft, blocked, costPerPoint, result }`: `owned` quanti se ne hanno del primo risultato; `advance`, `turnsLeft` (null se non avanza) e `blocked` (lo spazio che manca) dal turno previsto |
+| `getLabs()` | i laboratori del turno previsto, `{ units, buildings }`: per unità di ricerca `{ unit, produced, used }`, per tipo di edificio `{ building, active, stopped, idle }` |
+| `getProduction()` | la lista di produzione in ordine, `{ recipe, quantity, progress, points, owned, advance, turnsLeft, blocked, costPerPoint, result }`: `owned` quanti se ne hanno del primo risultato; `advance`, `turnsLeft` (null se non avanza) e `blocked` (lo spazio che manca) dal turno previsto; `missing` ciò che manca per un punto: unità che nessuna industria completata produce (`facility`) e materiali che non bastano in magazzino (`stock`) |
 | `getIndustries()` | le industrie del turno previsto per unità di produzione, come `getLabs()` |
 | `getLivingConditions()` | le condizioni di vita del turno previsto: un bisogno per riga (habitat, alloggi, cure, istruzione, università, svago, beni), `{ need, material, needed, available, met, producers }` |
 | `getColonySwitch(id)` | l'interruttore di colonia di un edificio completato che fa arrivare persone, `{ target, on }` (il tipo di arrivo per `turnOn`/`turnOff`); `null` per gli altri |
@@ -92,6 +92,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getAvailableRobots(type)` | quanti robot di quel tipo sono liberi |
 | `getBuildableItems(layer)` | gli edifici del selettore per lo strato, `[{ item, problem }]` ([map.md](map.md)) |
 | `getBuildingAt(tile, layer)` | l'edificio che ha una parte nella casella dello strato, com'è nello stato, o `undefined` |
+| `getDebrisAt(tile, layer)` | le Macerie della casella, `{ building, x, y, layer }`, o undefined ([map.md](map.md)) |
 | `isRevealed(tile, layer)` | se la casella dello strato è rivelata; in superficie lo sono tutte |
 | `getBuildingStatus(id)` | lo stato dell'edificio nel turno previsto: `construction`, `active`, `stopped`, `idle`, `off` o `disconnected` |
 | `getParts(item, tile, layer)` | le caselle di `item` messo in `tile`, `[{ x, y, layer, top }]` |
@@ -105,7 +106,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `getLandingZones()` | le zone di atterraggio consigliate |
 | `save(slot)` | `ok` oppure `{ reason, data }`: `noStorage`, `badSlot` (non è 1-5), `gameOver` (partita persa), `storageFailed` |
 | `getMission()` | la missione della partita |
-| `getOrbit()` | `{ open, size, center, planetRadius, launches: { available, used }, orbits: [{ orbit, used, total }], slots: [{ type, x, y, orbit | group, object }], satellites: [{ id, building, x, y, turnsLeft, orbit, expiring }], components: [{ id, building, x, y }], dock }`: la mappa orbitale (`expiring` dall'avviso della fine); i posti aperti con l'id del satellite o del componente che c'è (o null); `dock` è null con lo Scalo orbitale chiuso, altrimenti `{ group, slots: [{ type, item }], used, total }`; i lanci disponibili sono quelli del turno previsto meno quelli usati ([orbit.md](orbit.md)) |
+| `getOrbit()` | `{ open, size, center, planetRadius, launches: { available, used }, orbits: [{ orbit, used, total, fixedSlots }], slots: [{ type, x, y, orbit | group, object }], satellites: [{ id, building, x, y, turnsLeft, orbit, expiring }], components: [{ id, building, x, y }], dock }`: la mappa orbitale (`expiring` dall'avviso della fine); i posti aperti con l'id del satellite o del componente che c'è (o null); `fixedSlots` è null per un'orbita senza posti fissi, altrimenti `[{ type, item, turnsLeft }]` (oggetto e vita null se il posto è vuoto); `dock` è null con lo Scalo orbitale chiuso, altrimenti `{ group, slots: [{ type, item }], used, total }`; i lanci disponibili sono quelli del turno previsto meno quelli usati ([orbit.md](orbit.md)) |
 | `getEvents()` | `{ active: [{ event, turnsLeft }], countdowns: [{ event, turns }], environment }`: gli eventi duraturi in corso (0 turni: finisce al prossimo turno), i conti alla rovescia visibili e i modificatori ambientali adesso ([events.md](events.md)) |
 | `saveText()` | il testo del salvataggio, lo stesso degli slot: per il salvataggio su file |
 | `getSaves()` | `{ slots, canSave }`: gli slot del suo storage come `listSaves`, e se ora si può salvare |
@@ -119,7 +120,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `serialize({ state, mission, cargo, lastReport, savedAt })` | testo | con `FORMAT_VERSION` e il riepilogo per l'elenco |
 | `deserialize(text, data)` | `{ mission, cargo, lastReport, state }` oppure `{ reason, data }` | applica le migrazioni mancanti (ognuna riceve il salvataggio e i dati), poi controlla che gli id citati esistano nei dati |
 | `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
-| `FORMAT_VERSION` | numero | 3: la versione 1 non aveva ambiente ed eventi nello stato, la 2 aveva l'orbita con il solo elenco dei satelliti |
+| `FORMAT_VERSION` | numero | 6: la versione 1 non aveva ambiente ed eventi nello stato, la 2 aveva l'orbita con il solo elenco dei satelliti, la 3 l'orbita di osservazione senza posti fissi ([orbit.md](orbit.md)), la 4 non aveva le Macerie ([map.md](map.md)), la 5 aveva nella missione le categorie da scegliere al posto delle regole del Carico |
 | `SAVE_SLOTS`, `AUTOSAVE`, `isManualSlot(slot)` | gli slot | |
 | `writeSave(storage, slot, text)`, `readSave(storage, slot)`, `removeSave(storage, slot)` | | il testo di uno slot nello storage |
 | `listSaves(storage)` | `[{ slot, summary }]` | la Partita lo riesporta |
@@ -130,17 +131,24 @@ L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`
 
 ### core/cargo
 
-Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le categorie che il giocatore sceglie (`choosableCargo`). Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla.
+Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le regole del Carico (`cargoRules`, per categoria): se il giocatore la sceglie (`choosable`) e, per voce, `available`, `min`, `max` e `amount` al posto di quelli dei dati; ciò che manca vale come nei dati.
+
+```json
+"cargoRules": { "robots": { "choosable": true, "items": { "roboWorker": { "max": 15, "amount": 15 }, "digger": { "available": false } } } }
+```
+
+Una voce non disponibile non c'è nel Carico. Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla. Le regole si controllano con la missione (`checkCargoRules`): categorie e voci esistenti, quantità intere, minimo e massimo a passi e in ordine, la proposta fra i due, nessuna voce del carico fisso non disponibile; `withCargoRules` converte le missioni scritte prima, con `choosableCargo` (l'elenco delle categorie da scegliere).
 
 | Funzione | Restituisce |
 |---|---|
-| `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max }] }]` |
-| `defaultCargo(data, mission)` | le quantità dei dati nelle categorie da scegliere, con sopra il carico fisso |
+| `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max, amount }] }]`, solo le voci disponibili, con le regole della missione |
+| `defaultCargo(data, mission)` | le quantità proposte nelle categorie da scegliere, con sopra il carico fisso |
 | `cargoWeights(data, cargo)` | `[{ category, used, max }]` |
+| `cargoRulesOf(data, mission)` | per l'editor: `[{ category, choosable, items: [{ item, own, base }] }]`, le regole proprie della missione e quelle dei dati |
 | `stepCargo(data, cargo, item, direction)` | il carico con la voce cambiata di un passo (1 aggiunge, −1 toglie) |
 | `choosesCargo(mission)` | se la missione lascia scegliere almeno una categoria (allora si passa dal Carico) |
-| `canStepCargo(data, mission, cargo, item, direction)` | se il passo si può fare: categoria da scegliere, dentro minimo, massimo e peso massimo |
-| `checkCargo(data, mission, cargo)` | `ok` oppure `notChoosable` `{ item }`, `outOfRange` `{ item }` (fuori da minimo e massimo o non a passi), `tooHeavy` `{ category }` |
+| `canStepCargo(data, mission, cargo, item, direction)` | se il passo si può fare: voce disponibile di una categoria da scegliere, dentro minimo, massimo e peso massimo |
+| `checkCargo(data, mission, cargo)` | `ok` oppure `notChoosable` `{ item }` (anche una voce non disponibile), `outOfRange` `{ item }` (fuori da minimo e massimo o non a passi), `tooHeavy` `{ category }` |
 
 `createGame` non controlla il carico: lo controllano la schermata del Carico e chi avvia una missione; i test e gli scenari passano carichi qualsiasi.
 

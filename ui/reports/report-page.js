@@ -350,15 +350,24 @@ function spacesDetails({ spaces }, { getText })
 	]);
 }
 
-/** Per orbita una barra dei posti occupati, i lanci disponibili e il satellite che scade per primo. */
+/** Le righe di un'orbita: con posti fissi, il satellite di ogni posto o "vuoto"; altrimenti la barra dei posti occupati. */
+function orbitRows(row, getText)
+{
+	if(row.fixedSlots)
+	{
+		return row.fixedSlots.map(({ type, item, turnsLeft }) => element("span", "", item
+			? getText("reportFixedSlot", { slot: getText(type), item: getText(item), turns: turnsLeft })
+			: getText("reportFixedSlotEmpty", { slot: getText(type) })));
+	}
+	return [fillBar(row.used, row.total), element("span", "", getText("reportOrbitRow", { ...row, orbit: getText(row.orbit) }))];
+}
+
+/** Le righe di ogni orbita, i lanci disponibili e il satellite che scade per primo. */
 function orbitSummary({ orbit }, { getText })
 {
 	const [first] = orbit.satellites;
 	return [
-		...orbit.orbits.flatMap((row) => [
-			fillBar(row.used, row.total),
-			element("span", "", getText("reportOrbitRow", { ...row, orbit: getText(row.orbit) }))
-		]),
+		...orbit.orbits.flatMap((row) => orbitRows(row, getText)),
 		element("span", "", getText("reportLaunches", { launches: orbit.launches })),
 		...(orbit.dock ? [element("span", "", getText("reportDock", orbit.dock))] : []),
 		...(first ? [element("span", "", getText("reportFirstExpiry", { item: getText(first.item), turns: first.turnsLeft }))] : [])

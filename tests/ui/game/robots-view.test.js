@@ -4,6 +4,7 @@ import { loadData } from "../../../core/data/load.js";
 import { buildGameView } from "../../../ui/game/game-view.js";
 import { COMMANDS } from "../../../ui/game/game-screen.js";
 import { TOOLS } from "../../../ui/shared/tools.js";
+import { noticeText } from "../../../ui/shared/notices.js";
 import { readData } from "../../helpers/files.js";
 import { landedGame, clearRow } from "../../helpers/game.js";
 
@@ -74,4 +75,22 @@ test("il Report ha manodopera e robot: manodopera, unità di controllo, robot pe
 	assert.equal(workforce.labor.available, 40);
 	assert.deepEqual(workforce.types.find((each) => each.type === "dozer"), { type: "dozer", total: 3, working: 1, free: 2 });
 	assert.deepEqual(workforce.working.map((robot) => [robot.type, robot.task, robot.waiting]), [["dozer", "level", false]]);
+});
+
+test("un punto di interesse della missione: il suo aspetto sulla mappa, nome e testo nel pannello e nella notifica", () =>
+{
+	const { landing } = landedGame({ mission, data }).game.getState().site;
+	const point = { x: landing.x + 1, y: landing.y + 6 };
+	const own = { ...mission, pointsOfInterest: [{ ...point, aspect: "alienTemple", name: "Tempio", text: "Pietre che cantano." }] };
+	const { game } = landedGame({ mission: own, data });
+	const view = buildGameView(game, data, { selected: point });
+	assert.ok(view.resources.some((each) => each.x === point.x && each.y === point.y && each.image === "images/resources/alien_ruin_temple.gif"));
+	assert.deepEqual([view.panel.name, view.panel.text, view.panel.image], ["Tempio", "Pietre che cantano.", "images/resources/alien_ruin_temple.gif"]);
+	const other = game.getPointsOfInterest().find((each) => each.name === undefined);
+	assert.equal(buildGameView(game, data, { selected: other }).panel.name, undefined, "quelli generati non hanno nome");
+
+	const getText = (id, values) => `${id}:${values.name ?? ""}`;
+	assert.equal(noticeText({ type: "pointExplored", name: "Tempio", text: "Pietre che cantano.", materials: {} }, getText), "pointExploredStory:Tempio");
+	assert.equal(noticeText({ type: "pointExplored", name: "Tempio", materials: {} }, getText), "pointExploredNamed:Tempio");
+	assert.equal(noticeText({ type: "pointExplored", materials: {} }, getText), "pointExplored:");
 });

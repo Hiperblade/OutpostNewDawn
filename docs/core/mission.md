@@ -4,17 +4,31 @@ Decisioni di progettazione su missioni, campagne, tappe e obiettivi; i termini s
 
 ## Una sola strada per creare una partita
 
-- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(data, choices)`, senza presentazione né limite di turni. Gli obiettivi finali scelti (preimpostazioni di `data/objectives.json`) stanno fra gli obiettivi `always`, senza tappe: ne basta uno per vincere; senza obiettivi la partita non si vince mai. Il carico si sceglie tutto (`choosableCargo` con tutte le categorie). L'id della missione è `free`.
+- Ogni partita nasce da una missione. La partita libera è una missione costruita dalle scelte del giocatore (pianeta e sito, obiettivi, eventi standard tutti accesi o tutti spenti, carico), con `freeGameMission(data, choices)`, senza presentazione né limite di turni. Gli obiettivi finali scelti (preimpostazioni di `data/objectives.json`) stanno fra gli obiettivi `always`, senza tappe: ne basta uno per vincere; senza obiettivi la partita non si vince mai. Il carico si sceglie tutto (`cargoRules` con tutte le categorie da scegliere). L'id della missione è `free`.
 - Il carico scelto fa parte della partita: "Ricomincia la partita" riparte con lo stesso carico, come con la stessa missione.
 
 ## File della missione
 
 - JSON in `data/missions/`, scritto dall'editor e controllato dal core al caricamento (le stesse regole valgono nell'editor). `data/missions/index.json` elenca le missioni da offrire, nell'ordine; `data/campaigns.json` le campagne, `[{ id, title, presentation, image, missions: [id] }]` (`image` è l'id di un pianeta; presentazione e immagine facoltative), controllate da `validateCampaigns`: id unico, titolo, missioni dell'elenco senza ripetizioni.
-- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `choosableCargo` (le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire; se manca, nessuna), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti), `missionEvents` (eventi propri o che sostituiscono quelli standard, [events.md](events.md)), `environment` (i modificatori ambientali che cambia), `orbitSlots` (i posti per orbita, [orbit.md](orbit.md)), `studies` ed `excluded` (lo stato iniziale degli studi e gli edifici e le ricette rimossi, [research.md](research.md)). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
+- Campi: `id`, `title`, `presentation` (il testo della scheda), `planet`, `site`, `cargo` (il carico fisso), `cargoRules` (le regole del Carico: le categorie di `data/cargo.json` che il giocatore sceglie, con il Carico prima di partire, e per voce disponibilità, minimo, massimo e proposta, [game.md](game.md), "Carico"; se manca, nessuna categoria si sceglie), `turnLimit`, `stages`, `always`, `events` (gli eventi standard accesi o spenti), `missionEvents` (eventi propri o che sostituiscono quelli standard, [events.md](events.md)), `environment` (i modificatori ambientali che cambia), `orbitSlots` (i posti per orbita, [orbit.md](orbit.md)), `siteResources` e `pointsOfInterest` (la mappa della missione, sotto), `studies` ed `excluded` (lo stato iniziale degli studi e gli edifici e le ricette rimossi, [research.md](research.md)). Una partita avviata da una campagna ha anche `campaign`, l'id della campagna: resta nel salvataggio e ricominciando.
 - Il tutorial è una missione come le altre, `data/missions/tutorial.json`.
 - I testi propri della missione (presentazione, titoli e testi delle tappe, nomi e testi dei punti di interesse) stanno nel file della missione; `data/texts` resta per il vocabolario fisso del gioco.
 - Gli edifici a inclusione non esistono più: li sblocca uno studio rimosso di base (`"startState": "removed"`), che la missione rende disponibile o completato.
 - Studi: la missione può dare a ogni studio lo stato iniziale completato, disponibile o rimosso, e rimuovere singoli edifici e ricette (vedi [research.md](research.md)).
+
+## Mappa della missione
+
+`core/mission/mission-map.js`: le risorse e i punti di interesse che l'autore piazza sul sito, sopra quelli generati dal seme.
+
+```json
+"siteResources": [{ "type": "alienNest", "x": 40, "y": 120, "known": true }],
+"pointsOfInterest": [{ "x": 70, "y": 150, "aspect": "crashedProbe", "name": "Sonda Ares", "text": "Una sonda caduta anni fa.",
+  "content": { "materials": { "goods": 20 }, "studies": ["physics"] } }]
+```
+
+- Una risorsa della missione è di una categoria che sta sul sito: `deposit`, `fumarole`, `nest` o `special` (le risorse speciali, che un edificio può chiedere; oggi nessuna). Lo strato è quello del tipo. `known`: conosciuta fin dall'inizio, in qualunque strato, senza rivelare la casella; altrimenti si scopre come le altre (in superficie avvicinandosi, le speciali come i giacimenti).
+- Un punto di interesse sta in superficie; `aspect` è uno degli aspetti di `resources.json`, altrimenti vale quello del tipo di pianeta; `name` e `text` si vedono nel pannello della casella e nella notifica dell'esplorazione; `content` sostituisce quello del tipo di pianeta. Esplorato, i materiali arrivano in magazzino e gli studi diventano completati (`completeStudy` di `core/research/research.js`).
+- Su ogni casella sta una sola risorsa, in tutti gli strati: quella della missione toglie quella generata (`placeMissionMap`). Il controllo (`checkMissionMap`, dentro `validateMission`) vuole tipi e aspetti esistenti, caselle nel sito, una sola cosa della missione per casella, materiali e studi del contenuto esistenti.
 
 ## Regole della missione
 

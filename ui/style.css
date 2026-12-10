@@ -30,23 +30,40 @@ html, body, #app
 	cursor: grabbing;
 }
 
+.colony-bar-group
+{
+	display: flex;
+	gap: 10px;
+	padding: 0 10px;
+	border-left: 1px solid rgb(40, 70, 25);
+}
+
+.colony-bar-group:first-child { border-left: none; padding-left: 0; }
+
+/* Una colonna: l'icona sopra, il valore sotto. */
 .colony-bar-value
 {
-	margin-left: 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 28px;
 	pointer-events: auto;
 }
 
-.colony-bar-value.ok
+.colony-bar-value svg { width: 16px; height: 16px; }
+.colony-bar-number { font-size: 12px; white-space: nowrap; }
+
+.colony-bar-number.ok
 {
 	color: rgb(119, 207, 60);
 }
 
-.colony-bar-value.warning
+.colony-bar-number.warning
 {
 	color: rgb(230, 200, 40);
 }
 
-.colony-bar-value.danger
+.colony-bar-number.danger
 {
 	color: rgb(220, 50, 40);
 }
@@ -57,10 +74,11 @@ html, body, #app
 	top: 0;
 	left: 0;
 	right: 0;
-	padding: 6px 12px;
+	display: flex;
+	align-items: center;
+	padding: 3px 12px;
 	background: rgba(0, 0, 0, 0.75);
 	border-bottom: 1px solid rgb(119, 207, 60);
-	font-size: 16px;
 	pointer-events: none;
 }
 
@@ -120,35 +138,53 @@ html, body, #app
 	cursor: default;
 }
 
+.game-minimap
+{
+	position: absolute;
+	top: 38px;
+	right: 0;
+	/* Il riquadro di un sito 150 × 300; la mappa orbitale, quadrata, ci sta al centro. */
+	width: 220px;
+	height: 110px;
+	background: black;
+	border-left: 1px solid rgb(119, 207, 60);
+	border-bottom: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+
+/* Sotto la minimappa, a sinistra: la minimappa sta sotto la barra della colonia (38px) ed è alta 110px più il bordo. */
 .layer-bar
 {
 	position: absolute;
-	top: 34px;
-	right: 0;
+	top: 151px;
+	right: 94px;
 	display: flex;
-	flex-direction: column;
 	gap: 2px;
-	padding: 6px;
-	background: rgba(0, 0, 0, 0.75);
-	border-left: 1px solid rgb(119, 207, 60);
-	border-bottom: 1px solid rgb(119, 207, 60);
 }
 
 .layer-button
 {
-	padding: 3px 10px;
+	width: 30px;
+	height: 30px;
+	padding: 6px;
 	border: 1px solid rgb(119, 207, 60);
 	background: black;
 	color: rgb(119, 207, 60);
-	font-size: 14px;
-	text-align: left;
 	cursor: pointer;
 }
+
+.layer-button svg { display: block; width: 100%; height: 100%; }
 
 .layer-button.pressed
 {
 	background: rgb(119, 207, 60);
 	color: black;
+}
+
+.layer-button:disabled
+{
+	opacity: 0.4;
+	cursor: default;
 }
 
 .layer-steps
@@ -199,6 +235,8 @@ html, body, #app
 	max-height: 120px;
 	margin: 0 auto 6px;
 }
+
+.building-panel-image { cursor: pointer; }
 
 .building-panel-title
 {
@@ -272,6 +310,11 @@ html, body, #app
 	cursor: not-allowed;
 }
 
+/* Fine turno ha le sue immagini per ogni stato (variabili messe da ui/game/toolbar.js): spento non si sbiadisce. */
+.toolbar-turn { background-image: var(--normal); }
+.toolbar-turn:disabled { opacity: 1; background-image: var(--disabled); }
+.toolbar-turn:active:not(:disabled) { background-image: var(--pressed); }
+
 /* La barra degli strumenti di destra: il pulsante Report. */
 .toolbar-right
 {
@@ -288,10 +331,9 @@ html, body, #app
 	flex-wrap: wrap;
 	align-items: center;
 	gap: 4px;
-	margin-top: 6px;
+	margin-bottom: 6px;
 }
 
-.building-panel-controls button,
 .report-building,
 .report-close
 {
@@ -303,21 +345,39 @@ html, body, #app
 	cursor: pointer;
 }
 
-.building-panel-controls button.pressed
+/* I controlli a icona: Demolisci, uno spazio, la precedenza, l'interruttore. */
+.building-panel-icon
 {
-	background: rgb(60, 110, 30);
+	width: 30px;
+	height: 30px;
+	padding: 0;
+	border: none;
+	background-color: transparent;
+	background-repeat: no-repeat;
+	cursor: pointer;
 }
 
-.building-panel-switch
+.building-panel-svg
 {
-	margin-left: auto;
+	padding: 6px;
+	border: 1px solid rgb(119, 207, 60);
+	background: black;
+	color: rgb(119, 207, 60);
 }
+
+.building-panel-svg svg { display: block; width: 100%; height: 100%; }
+
+.building-panel-icon.pressed { outline: 2px solid rgb(119, 207, 60); }
+.building-panel-svg.pressed { background: rgb(119, 207, 60); color: black; }
+.building-panel-icon:disabled { opacity: 0.4; cursor: default; }
+
+.building-panel-gap { width: 12px; }
 
 /* La pagina Report, sopra la mappa (docs/ui/reports.md). */
 .report-page
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	left: 50%;
 	bottom: 50px;
 	width: min(640px, 90%);
@@ -488,18 +548,18 @@ html, body, #app
 	background: rgb(220, 50, 40);
 }
 
-/* Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): coda a sinistra, laboratori e informazioni a destra, albero in basso. */
+/* Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): laboratori a sinistra, coda al centro, informazioni a destra, albero in basso. */
 .studies-page
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	left: 8px;
 	right: 8px;
 	bottom: 50px;
 	display: grid;
-	grid-template-columns: 280px 1fr;
+	grid-template-columns: 240px 300px 1fr;
 	grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.2fr);
-	grid-template-areas: "header header" "queue side" "tree tree";
+	grid-template-areas: "header header header" "labs queue side" "tree tree tree";
 	gap: 8px;
 	padding: 8px;
 	background: rgba(0, 0, 0, 0.92);
@@ -514,6 +574,18 @@ html, body, #app
 
 .studies-page > .report-header { grid-area: header; margin-bottom: 0; }
 .studies-queue { grid-area: queue; overflow-y: auto; }
+.studies-labs { grid-area: labs; overflow-y: auto; padding-right: 8px; border-right: 1px solid rgb(70, 120, 40); }
+
+/* Il riepilogo di laboratori e industrie: una barra per unità, poi gli edifici per tipo. */
+.facility-unit { margin-bottom: 6px; }
+.facility-unit .fill-bar { width: 100%; }
+.facility-building { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.facility-building img { width: 40px; height: 30px; object-fit: contain; }
+
+/* Ciò che non può avanzare per mancanza di laboratori, industrie o materiali. */
+/* Un anello rosso fuori dal bordo: il bordo giallo di uno studio in coda resta. */
+.missing { box-shadow: 0 0 0 2px rgb(220, 50, 40); }
+.production-row.missing { opacity: 1; }
 .page-side { grid-area: side; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
 .studies-tree { grid-area: tree; overflow: auto; border-top: 1px solid rgb(70, 120, 40); }
 
@@ -522,13 +594,24 @@ html, body, #app
 
 .studies-queue-row
 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	padding: 4px;
 	margin-bottom: 4px;
 	border: 1px solid rgb(70, 120, 40);
 	cursor: grab;
 }
 
-.queue-turns { font-size: 12px; color: rgb(190, 190, 190); }
+.queue-turns,
+.facility-detail { font-size: 12px; color: rgb(190, 190, 190); }
+.queue-details { flex: 1; min-width: 0; }
+/* La barra di avanzamento occupa la larghezza libera della riga. */
+.queue-details .fill-bar,
+.production-details .fill-bar { width: 100%; }
+.queue-image { width: 48px; height: 36px; object-fit: contain; flex: none; }
+.study-icon { display: flex; align-items: center; justify-content: center; color: rgb(119, 207, 60); }
+.study-icon svg { width: 60%; height: 60%; }
 
 .page-info { display: grid; gap: 2px; }
 .page-illustration { max-width: 200px; max-height: 140px; }
@@ -549,6 +632,8 @@ html, body, #app
 
 .studies-link { cursor: pointer; border-color: rgb(119, 207, 60); }
 .studies-unlock img { height: 24px; }
+.studies-unlock-building { flex-direction: column; text-align: center; vertical-align: top; }
+.studies-unlock-building img { height: 64px; }
 
 .studies-tree-canvas { position: relative; }
 .studies-links { position: absolute; left: 0; top: 0; }
@@ -558,7 +643,7 @@ html, body, #app
 {
 	position: absolute;
 	box-sizing: border-box;
-	width: 150px;
+	width: 190px; /* NODE_WIDTH di ui/reports/studies-page.js */
 	height: 74px;
 	padding: 4px;
 	overflow: hidden;
@@ -570,14 +655,35 @@ html, body, #app
 
 .studies-node.completed { background: rgb(40, 70, 25); }
 .studies-node.queued { border: 2px solid rgb(240, 200, 60); }
+.studies-node { display: flex; gap: 6px; }
+/* L'illustrazione è alta quanto il riquadro: esce dal suo margine interno. */
+.studies-node-image { height: calc(100% + 8px); width: 56px; margin: -4px 0 -4px -4px; object-fit: cover; flex: none; }
+.studies-node-body { min-width: 0; padding-right: 18px; }
 .studies-node-name { font-size: 13px; font-weight: bold; }
+.studies-collapse
+{
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 3px;
+	color: rgb(119, 207, 60);
+	font: inherit;
+	font-size: 12px;
+	line-height: 1;
+	background: black;
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+.studies-collapse.alert { color: rgb(240, 200, 60); border-color: rgb(240, 200, 60); }
 .studies-node-unlocks img { height: 26px; margin-right: 2px; }
 
 /* Il pannello della produzione (docs/ui/ui.md, "Pannello della produzione"): lista a sinistra, industrie e informazioni a destra. */
 .production-page
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	left: 8px;
 	right: 8px;
 	bottom: 50px;
@@ -629,7 +735,7 @@ html, body, #app
 .objectives-box
 {
 	position: absolute;
-	top: 150px;
+	top: 187px;
 	right: 0;
 	width: 260px;
 	max-height: 40%;
@@ -706,7 +812,6 @@ html, body, #app
 .saves-button:disabled { opacity: 0.4; cursor: default; }
 .dialog-top { z-index: 20; }
 .dialog-window.error { border-color: rgb(220, 50, 40); }
-.toolbar-text { width: auto; padding: 0 8px; color: rgb(220, 240, 200); background: rgb(30, 50, 20); font-size: 12px; }
 
 /* Le schermate d'inizio (docs/ui/ui.md, "Menù iniziale", "Partita libera", "Carico"). */
 .start-screen { position: relative; height: 100%; overflow: auto; padding: 20px 28px; box-sizing: border-box; }
@@ -733,6 +838,7 @@ html, body, #app
 .start-nav { margin-top: 16px; justify-content: flex-end; }
 .start-hint { font-size: 13px; color: rgb(170, 190, 160); }
 .card-title { font-weight: bold; }
+.card-subtitle { font-size: 12px; color: rgb(190, 190, 190); }
 .planet-list, .site-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .planet-card, .site-card
 {
@@ -751,9 +857,8 @@ html, body, #app
 .modifier-name { width: 80px; flex: none; }
 .modifier .fill-bar { flex: 1; }
 .modifier-fill { height: 100%; background: rgb(119, 207, 60); }
-.site-preview { display: flex; gap: 16px; align-items: flex-start; }
-.minimap { width: 200px; image-rendering: pixelated; border: 1px solid rgb(40, 70, 25); }
 .site-stats { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.site-stat { padding-left: 16px; }
 .start-check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
 .mission-list { display: flex; flex-direction: column; gap: 12px; }
 .mission-card { display: flex; gap: 14px; padding: 10px; border: 1px solid rgb(40, 70, 25); }

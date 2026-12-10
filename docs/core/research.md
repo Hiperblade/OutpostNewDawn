@@ -28,7 +28,7 @@ I valori numerici degli esempi sono indicativi.
 - I punti sono ricalcolati da OutpostTLH, dove c'era l'unità di ricerca generica: punti = turni che lo studio durava con un laboratorio base di ogni tipo richiesto × punti al turno che quel laboratorio dà con il costo per punto. Il costo per punto è quello delle vecchie strutture di ricerca. Fa eccezione Controllo sociale, portato a 20 turni (prima un solo HotLab non bastava). Le durate si aggiusteranno giocando.
 - `costPerPoint` è obbligatorio e non vuoto: uno studio senza costo si completerebbe gratis.
 - `image`, facoltativo, è l'illustrazione dello studio in `images/illustrations/`, presa da OutpostTLH; gli studi che lì non l'avevano (quelli di base, Contenimento della biomassa aliena, Terraformazione avanzata) non ne hanno.
-- `data/discoveries.json` elenca gli id delle scoperte; i testi stanno in `data/texts/it/`.
+- `data/discoveries.json` elenca gli id delle scoperte; i testi stanno in `data/texts/it/`. Ogni scoperta deve arrivare da qualche parte: la `discovery` di una risorsa, una voce del carico (`data/cargo.json`) o l'effetto `discover` di un evento; altrimenti il caricamento si ferma.
 
 ## `data/recipes.json`
 
@@ -119,10 +119,11 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `isAvailable(state, data, kind, id)` | sì/no | sempre disponibile o sbloccata, e non rimossa dalla missione |
 | `studyStatus(state, data, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti; uno studio in coda è `available` |
 | `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`. Il riordino è comune alle due code, in `core/production/queues.js` |
-| `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |
+| `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft, missing }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report`; `missing` ciò che manca per un punto (`missingFor` di `core/production/facilities.js`), solo per gli studi disponibili o in coda |
 | `researchDemand(state, data)` | insieme di unità | le unità chieste dagli studi in coda: chi le produce non sta a riposo |
 | `advanceResearch(state, data, addFact)` | `{ advanced, used }` | l'avanzamento del turno: i punti di ogni studio in coda e le unità usate; il resoconto lo ha in `research` |
-| `facilitiesSummary(state, data, report, "research", used)` | `[{ unit, produced, used, active, stopped, idle }]` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca |
+| `completeStudy(state, study)` | | completa uno studio, fuori dalla coda e senza avanzamento: lo usano la coda e i punti di interesse esplorati |
+| `facilitiesSummary(state, data, report, "research", used)` | `{ units, buildings }` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca (prodotte e usate) e per tipo di edificio (attivi, fermi, a riposo) |
 | `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
 | `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 

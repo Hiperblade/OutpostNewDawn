@@ -5,22 +5,32 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
-import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
-import { studyTree } from "../shared/study-tree.js";
+import { INTERFACE_GREEN } from "../shared/icons.js";
+import { sitePhoto, MAP_BORDERS, buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
+import { studyTree, collapseStudies } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
+
+/** L'immagine del cantiere di un edificio in uno strato: quella dei dati nel suo strato, quella dello strato sotto. */
+const siteImage = (data, building, layer) => (layer === building.layer
+	? data.buildings[building.building].construction.image
+	: lowerSiteImage(layer));
+
+/** Il colore dei segnalatori della minimappa senza un colore loro: il verde dell'interfaccia. */
+const MARKER_COLOR = INTERFACE_GREEN;
 
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
  * @param {{ building: string, x: number, y: number, layer: string, construction?: object | null }} placed
- *   l'edificio com'è nello stato, o come sarebbe piazzato: un cantiere ha l'immagine del cantiere sulla parte di sopra
+ *   l'edificio com'è nello stato, o come sarebbe piazzato: un cantiere ha l'immagine del cantiere su ogni parte, quella
+ *   dei dati sulla parte di sopra e quella del cantiere del loro strato sulle altre
  * @param {string} [sides] i lati collegati: un condotto ha l'immagine della sua forma
  */
 function spritesOf(game, data, placed, shown, sides = "")
 {
-	const { placement, construction } = data.buildings[placed.building];
+	const { placement } = data.buildings[placed.building];
 	return game.getParts(placed.building, placed, placed.layer)
-		.map((part, index) => ({ part, image: placed.construction && part.top ? construction.image : placement.parts[index].image }))
+		.map((part, index) => ({ part, image: placed.construction ? siteImage(data, placed, part.layer) : placement.parts[index].image }))
 		.filter(({ part }) => part.layer === shown)
 		.map(({ part, image }) => ({ x: part.x, y: part.y, image: buildingImage(image, sides) }));
 }
@@ -190,8 +200,15 @@ function colonyOf(game)
 		subsistence: shareOf(population.subsistence),
 		airQuality: shareOf(population.airQuality),
 		wellness: shareOf(population.wellness),
-		happiness: happinessOf(population)
+		happiness: happinessOf(population),
+		energy: energyOf(game.getEnergyBalance())
 	};
+}
+
+/** L'energia della Barra della colonia: il margine del turno previsto, "danger" se la produzione non basta. */
+function energyOf({ production, demand, reserve, capacity })
+{
+	return { margin: production - demand, production, demand, reserve, capacity, level: production < demand ? "danger" : "ok" };
 }
 
 /**
@@ -325,13 +342,13 @@ function reportOf(game)
 
 /**
  * Le risorse della mappa dello strato (Game.getMapResources) con la loro immagine: un punto di interesse ha quella
- * del suo aspetto.
- * @returns {{ type: string, x: number, y: number, image: string, explored?: boolean }[]}
+ * del suo aspetto, e il nome e il testo se la missione glieli dà.
+ * @returns {{ type: string, x: number, y: number, image: string, explored?: boolean, name?: string, text?: string }[]}
  */
 function visibleResources(game, data, layer)
 {
-	return game.getMapResources(layer).map(({ type, x, y, aspect, explored }) => ({
-		type, x, y, explored,
+	return game.getMapResources(layer).map(({ type, x, y, aspect, explored, name, text }) => ({
+		type, x, y, explored, name, text,
 		image: resourceImage(aspect ? data.resources[type].aspects[aspect] : data.resources[type].image)
 	})).filter((resource) => !resource.image.endsWith("undefined"));
 }
@@ -340,9 +357,14 @@ function visibleResources(game, data, layer)
  * Il pannello della casella selezionata: l'edificio che c'è, oppure la casella stessa.
  * Di una casella nascosta si dice solo che lo è; la risorsa si vede se è visibile anche sulla mappa.
  */
-function panelOf(game, data, tile, layer, resources)
+function panelOf(game, data, tile, layer, resources, planet)
 {
 	const building = game.getBuildingAt(tile, layer);
+	const debris = !building && game.getDebrisAt(tile, layer);
+	if(debris)
+	{
+		return { kind: "debris", item: debris.building, image: debrisImage(layer), demolish: demolishOf(game, tile, layer) };
+	}
 	if(building)
 	{
 		const { placement, construction } = data.buildings[building.building];
@@ -351,8 +373,8 @@ function panelOf(game, data, tile, layer, resources)
 			kind: "building",
 			id: building.id,
 			item: building.building,
-			// Un cantiere ha l'immagine del cantiere in ogni strato; un edificio quella della sua prima parte.
-			image: buildingImage(building.construction ? construction.image : placement.parts[0].image),
+			// Un cantiere ha l'immagine del cantiere dello strato guardato; un edificio quella della sua prima parte.
+			image: buildingImage(building.construction ? siteImage(data, building, layer) : placement.parts[0].image),
 			status: game.getBuildingStatus(building.id),
 			progress: building.construction ? { points: building.construction.points, work: construction.work } : null,
 			integrity: building.integrity,
@@ -362,7 +384,7 @@ function panelOf(game, data, tile, layer, resources)
 			on: building.construction || colonySwitch ? null : building.on,
 			colonySwitch,
 			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id]),
-			demolish: demolishOf(game, building, tile, layer)
+			demolish: demolishOf(game, tile, layer)
 		};
 	}
 	if(!game.isRevealed(tile, layer))
@@ -372,14 +394,16 @@ function panelOf(game, data, tile, layer, resources)
 	const { size, layers } = game.getState().site;
 	const leveling = layers[layer][tile.x + tile.y * size.x];
 	const resource = resources.find((each) => each.x === tile.x && each.y === tile.y);
+	// L'immagine: la risorsa o il punto di interesse com'è sulla mappa, altrimenti il terreno.
 	return {
 		kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null,
-		...(resource?.type === "pointOfInterest" ? { explored: resource.explored } : {})
+		image: resource?.image ?? terrainImage(planet.type, layer, leveling),
+		...(resource?.type === "pointOfInterest" ? { explored: resource.explored, name: resource.name, text: resource.text } : {})
 	};
 }
 
-/** La demolizione dal pannello: la casella e il problema, o null; null per chi non si demolisce mai. */
-function demolishOf(game, building, tile, layer)
+/** La demolizione dal pannello (di un edificio o delle Macerie): la casella e il problema, o null; null per chi non si demolisce mai. */
+function demolishOf(game, tile, layer)
 {
 	const result = game.canDemolish(tile, layer);
 	if(result !== OK && result.reason === "indestructible")
@@ -426,6 +450,14 @@ function orbitMapOf(orbit, data, planet, selected)
 			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
 		},
 		resources: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
+		// Sulla minimappa dell'orbita il pianeta sullo spazio nero, i posti liberi come segnalatori e gli oggetti come edifici.
+		minimap: {
+			size: orbit.size,
+			background: null,
+			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) },
+			markers: orbit.slots.filter((each) => each.object === null).map(({ x, y }) => ({ x, y, color: MARKER_COLOR })),
+			buildings: objects.map(({ x, y }) => ({ x, y }))
+		},
 		buildings: objects,
 		panel
 	};
@@ -441,28 +473,44 @@ const unlockedBuildings = (data, study) => data.studies[study].unlocks.buildings
 const SHOWN_STUDIES = ["completed", "queued", "available"];
 
 /**
- * Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): l'albero con i soli studi completati, in coda e
- * disponibili, la coda con l'avanzamento e i turni stimati, le informazioni dello studio scelto e il riepilogo dei
- * laboratori.
+ * Il riepilogo di laboratori o industrie (docs/ui/ui.md): le unità come le dà la Partita, i tipi di edificio con la
+ * loro immagine.
  */
-function studiesOf(game, data, selected)
+const facilitiesView = ({ units, buildings }, data) => ({
+	units,
+	buildings: buildings.map(({ building, ...counts }) => ({ building, image: thumbnailOf(data, building), ...counts }))
+});
+
+/**
+ * Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): l'albero con i soli studi completati, in coda e
+ * disponibili, senza quelli nascosti dagli studi compressi; la coda con l'avanzamento e i turni stimati; le
+ * informazioni dello studio scelto, con i requisiti solo se è bloccato; il riepilogo dei laboratori. Uno studio
+ * disponibile o in coda ha i laboratori che gli mancano.
+ */
+function studiesOf(game, data, selected, collapsed)
 {
 	const studies = game.getStudies();
-	const shown = studies.filter((study) => SHOWN_STUDIES.includes(study.status));
-	const layout = studyTree(data.studies, shown.map((study) => study.id));
-	const chosen = studies.find((study) => study.id === selected);
+	const byId = Object.fromEntries(studies.map((study) => [study.id, study]));
+	const visible = studies.filter((study) => SHOWN_STUDIES.includes(study.status)).map((study) => study.id);
+	const { shown, collapsible, hiddenUnder } = collapseStudies(data.studies, visible, collapsed);
+	const layout = studyTree(data.studies, shown);
+	const chosen = byId[selected];
 	return {
 		tree: {
 			...layout,
 			nodes: layout.nodes.map((node) => ({
 				...node,
-				status: studies.find((study) => study.id === node.id).status,
+				status: byId[node.id].status,
 				image: illustrationImage(data.studies[node.id].image),
-				unlocks: unlockedBuildings(data, node.id)
+				unlocks: unlockedBuildings(data, node.id),
+				missing: byId[node.id].missing,
+				collapsible: collapsible.includes(node.id),
+				collapsed: collapsed.includes(node.id),
+				alert: (hiddenUnder[node.id] ?? []).some((id) => byId[id].status === "available")
 			}))
 		},
-		queue: game.getResearchQueue().map(({ id, progress, points, turnsLeft }) => ({
-			id, progress, points, percent: percentOf(progress / points), turnsLeft
+		queue: game.getResearchQueue().map(({ id, progress, points, turnsLeft, missing }) => ({
+			id, image: illustrationImage(data.studies[id].image), progress, points, percent: percentOf(progress / points), turnsLeft, missing
 		})),
 		info: chosen
 			? {
@@ -473,11 +521,12 @@ function studiesOf(game, data, selected)
 				progress: chosen.progress,
 				turnsLeft: chosen.turnsLeft,
 				costPerPoint: chosen.costPerPoint,
-				requires: data.studies[chosen.id].requires,
+				// Di uno studio che si può già studiare, o studiato, i requisiti sono fatti: non servono.
+				requires: chosen.status === "locked" ? data.studies[chosen.id].requires : null,
 				unlocks: { buildings: unlockedBuildings(data, chosen.id), recipes: data.studies[chosen.id].unlocks.recipes }
 			}
 			: null,
-		labs: game.getLabs()
+		labs: facilitiesView(game.getLabs(), data)
 	};
 }
 
@@ -516,8 +565,8 @@ function productionOf(game, data, selected)
 	const image = (recipe) => illustrationImage(data.recipes[recipe].image);
 	const chosen = list.find((entry) => entry.recipe === selected);
 	return {
-		list: list.map(({ recipe, owned, quantity, progress, points, turnsLeft, blocked }) => ({
-			recipe, image: image(recipe), owned, quantity, progress, points, percent: percentOf(progress / points), turnsLeft, blocked
+		list: list.map(({ recipe, owned, quantity, progress, points, turnsLeft, blocked, missing }) => ({
+			recipe, image: image(recipe), owned, quantity, progress, points, percent: percentOf(progress / points), turnsLeft, blocked, missing
 		})),
 		info: chosen
 			? {
@@ -530,7 +579,7 @@ function productionOf(game, data, selected)
 				result: chosen.result
 			}
 			: null,
-		industries: game.getIndustries()
+		industries: facilitiesView(game.getIndustries(), data)
 	};
 }
 
@@ -557,6 +606,7 @@ export function buildGameView(game, data, pointer = {})
 	const resources = onOrbit ? [] : visibleResources(game, data, layer);
 	const robots = game.getRobots();
 	const objectives = game.getObjectives();
+	const pendingWindow = windowOf(objectives, state.turn, pointer);
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
@@ -570,7 +620,17 @@ export function buildGameView(game, data, pointer = {})
 			// L'immagine del terreno per ogni valore di spianatura delle caselle.
 			terrainImages: Array.from({ length: LEVELING.inaccessible + 1 }, (_, leveling) => terrainImage(planet.type, layer, leveling)),
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
-			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
+			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer],
+			// I bordi lungo i due lati inferiori del sito; la mappa orbitale non li ha.
+			borders: MAP_BORDERS
+		},
+		// La minimappa come in OutpostTLH: la foto del sito, le risorse visibili dello strato e gli edifici.
+		minimap: onOrbit?.minimap ?? {
+			size: state.site.size,
+			background: sitePhoto(data.sites[state.site.id].photo),
+			markers: resources.map(({ type, x, y }) => ({ x, y, shape: data.resources[type].marker, color: data.resources[type].color ?? MARKER_COLOR })),
+			buildings: state.buildings.flatMap((building) => game.getParts(building.building, building, building.layer))
+				.filter((part) => part.layer === layer).map(({ x, y }) => ({ x, y }))
 		},
 		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
 		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>
@@ -584,7 +644,7 @@ export function buildGameView(game, data, pointer = {})
 					disconnected: link ? !link.connected : false,
 					...passageOf(data, building, layer)
 				}));
-		}),
+		}).concat(game.getDebris(layer).map(({ x, y }) => ({ x, y, image: debrisImage(layer) }))),
 		robots: robots.working
 			.filter((robot) => robot.layer === layer)
 			.map((robot) => ({ x: robot.at.x, y: robot.at.y, image: robotImage(robot.type) })),
@@ -595,17 +655,21 @@ export function buildGameView(game, data, pointer = {})
 		building: chosenBuilding,
 		pickerOpen: Boolean(pointer.pickerOpen),
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
-		panel: onOrbit ? onOrbit.panel : pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
+		panel: onOrbit ? onOrbit.panel : pointer.selected ? panelOf(game, data, pointer.selected, layer, resources, planet) : null,
+		// La casella del pannello, per centrarci la mappa con un clic sulla sua immagine.
+		selected: pointer.selected ? { x: pointer.selected.x, y: pointer.selected.y, layer } : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
 		page: pointer.page ?? null,
 		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,
 		objectives: objectivesOf(objectives),
-		window: windowOf(objectives, state.turn, pointer),
+		window: pendingWindow,
 		saves: pointer.savesOpen ? { ...game.getSaves(), inGame: true } : null,
 		dialog: pointer.dialog ?? null,
+		// Il pulsante Fine turno è spento mentre c'è una finestra aperta, come la tastiera.
+		canEndTurn: !pendingWindow && !pointer.savesOpen && !pointer.dialog,
 		notices: noticesView(game),
 		report: pointer.page === "report" ? reportOf(game) : null,
-		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
+		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study, pointer.collapsedStudies ?? []) : null,
 		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))

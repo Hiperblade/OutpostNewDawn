@@ -379,6 +379,10 @@ _Evitare_: edificio bloccato, congelato
 La casella scelta dal giocatore per piazzare un edificio. Se l'edificio richiede una risorsa, deve trovarsi lì, anche se l'edificio è esteso; tutte le altre parti devono essere libere da ostacoli (altri edifici, risorse), e quelle nello strato più alto dell'edificio richiedono terreno spianato quando l'edificio lo richiede.
 _Evitare_: origine, ancora
 
+**Macerie**:
+Ciò che resta di un edificio distrutto, sulle sue caselle: non lavorano, non si riparano e non ci si costruisce sopra finché una Ruspa non le toglie, lasciando il terreno spianato. Diverse dalle rovine di un punto di interesse.
+_Evitare_: rovine, detriti
+
 **Ciclo di vita dell'edificio**:
 I passaggi di un edificio: piazzamento (si apre il cantiere), completamento, distruzione. Alcuni edifici fanno qualcosa in uno di questi passaggi, come il Modulo d'Atterraggio al completamento.
 _Evitare_: eventi dell'edificio (gli eventi sono imprevisti)
@@ -444,7 +448,15 @@ Oggetto prodotto dalla colonia e lanciato in orbita piazzandolo sulla mappa orbi
 _Evitare_: sonda
 
 **Orbita**:
-Gli spazi limitati in cui stanno i satelliti: l'orbita a microonde (satelliti a microonde) e l'orbita di osservazione (satelliti minerari e termici). I posti di ogni orbita sono celle della mappa orbitale, in numero fissato dalla partita.
+Gli spazi limitati in cui stanno i satelliti, ciascuna con il suo anello sulla mappa orbitale: l'orbita a microonde, per i satelliti a microonde, con un numero di posti che decide la partita; l'orbita di osservazione, con due posti fissi, il posto minerario e il posto termico.
+
+**Posto minerario**:
+Il posto fisso dell'orbita di osservazione per un satellite minerario: uno solo alla volta, il minerario o il minerario avanzato, quindi si sceglie se rilevare metallo e minerale o i giacimenti radioattivi.
+_Evitare_: slot minerario
+
+**Posto termico**:
+Il posto fisso dell'orbita di osservazione per il satellite termico avanzato, che rileva le fumarole.
+_Evitare_: slot termico
 
 **Mappa orbitale**:
 La seconda mappa della partita, con lo spazio intorno al pianeta: il pianeta al centro, le stelle intorno e i posti dove si piazzano satelliti e componenti della navicella. Si guarda e si usa come il sito, ma non ha strati, spianatura né caselle nascoste.

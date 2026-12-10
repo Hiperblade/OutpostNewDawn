@@ -7,7 +7,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, MUSIC_ICONS, END_TURN_BUTTON, PRECEDENCE_IMAGES, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -46,8 +46,23 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
+/** L'immagine del cantiere delle parti sotto lo strato più alto di un edificio, per strato. */
+const LOWER_SITE_IMAGES = { underground: "site_underground.gif", deep: "site_deep.gif" };
+
+/** L'immagine del cantiere di una parte sotto lo strato più alto, come nome di file. */
+export const lowerSiteImage = (layer) => LOWER_SITE_IMAGES[layer];
+
+/** L'immagine delle Macerie, per strato. */
+const DEBRIS_IMAGES = { surface: "ruin_surface.gif", underground: "ruin_underground.gif", deep: "ruin_deep.gif" };
+
+/** L'immagine delle Macerie in uno strato. */
+export const debrisImage = (layer) => buildingImage(DEBRIS_IMAGES[layer]);
+
 /** L'illustrazione di uno studio o di una ricetta, dal nome scritto nei dati; null se non ne ha. */
 export const illustrationImage = (image) => (image ? `images/illustrations/${image}` : null);
+
+/** La foto di un sito, dal nome scritto nei dati dei siti. */
+export const sitePhoto = (photo) => `images/planets/sites/${photo}`;
 
 /** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
 export const resourceImage = (image) => `images/resources/${image}`;
@@ -61,6 +76,9 @@ export function robotImage(type)
 	return interfaceImage(ROBOT_IMAGES[type]);
 }
 
+/** I bordi verdi lungo i due lati inferiori del sito, come in OutpostTLH. */
+export const MAP_BORDERS = { left: interfaceImage("tileBorder_left.gif"), right: interfaceImage("tileBorder_right.gif") };
+
 /** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti, Su e Giù. */
 const INTERFACE_IMAGES = [
 	...Object.values(ROBOT_IMAGES),
@@ -68,6 +86,10 @@ const INTERFACE_IMAGES = [
 	...Object.values(TOOLS).map((tool) => tool.icon),
 	BUILDINGS_BUTTON.icon,
 	...Object.values(PAGES).map((page) => page.icon),
+	SAVES_BUTTON.icon,
+	...Object.values(MUSIC_ICONS),
+	...Object.values(END_TURN_BUTTON.images),
+	...Object.values(PRECEDENCE_IMAGES),
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 
@@ -78,7 +100,8 @@ const INTERFACE_IMAGES = [
  */
 export function imageList(data)
 {
-	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN]);
+	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ...Object.values(MAP_BORDERS), ORBIT_TERRAIN, ...LAYERS.map(debrisImage),
+		...Object.values(LOWER_SITE_IMAGES).map((image) => buildingImage(image))]);
 	const add = (folder, image) =>
 	{
 		imageFiles(image).forEach((file) => paths.add(`images/${folder}/${file}`));

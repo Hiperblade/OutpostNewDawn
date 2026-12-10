@@ -4,6 +4,7 @@
     "layer": "surface",
     "image": "metal.gif",
     "color": "#22BBFF",
+    "marker": "circle",
     "discovery": "resourceMetal"
   },
   "mineral": {
@@ -11,6 +12,7 @@
     "layer": "underground",
     "image": "mineral.gif",
     "color": "#AAAAFF",
+    "marker": "diamond",
     "discovery": "resourceMineral"
   },
   "radioactive": {
@@ -18,6 +20,7 @@
     "layer": "deep",
     "image": "radioactive.gif",
     "color": "#77FF77",
+    "marker": "triangle",
     "discovery": "resourceRadioactive"
   },
   "fumarole": {
@@ -25,12 +28,14 @@
     "layer": "deep",
     "image": "fumarole.gif",
     "color": "#FF9900",
+    "marker": "square",
     "discovery": "resourceFumarole"
   },
   "pointOfInterest": {
     "category": "pointOfInterest",
     "layer": "surface",
     "color": "#E8D27A",
+    "marker": "star",
     "aspects": {
       "meteorite": "crater.gif",
       "crashedProbe": "crashed_probe.gif",
@@ -46,10 +51,12 @@
     "layer": "underground",
     "image": "alien_nest.gif",
     "color": "#C03030",
+    "marker": "cross",
     "discovery": "alienNest"
   },
   "orbitMicrowave": {"category": "slot", "map": "orbit", "image": "slot_microwave.png"},
-  "orbitObservation": {"category": "slot", "map": "orbit", "image": "slot_observation.png"},
+  "miningSlot": {"category": "slot", "map": "orbit", "image": "slot_observation.png"},
+  "thermalSlot": {"category": "slot", "map": "orbit", "image": "slot_thermal_observation.png"},
   "shipHullSlot": {"category": "slot", "map": "orbit", "image": "slot_hull.png"},
   "shipEngineSlot": {"category": "slot", "map": "orbit", "image": "slot_engine.png"},
   "shipFuelSlot": {"category": "slot", "map": "orbit", "image": "slot_fuel.png"}

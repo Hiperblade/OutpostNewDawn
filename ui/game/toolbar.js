@@ -2,11 +2,13 @@
  * La barra degli strumenti (docs/ui/ui.md, "Barra degli strumenti"). Per ora a sinistra gli strumenti
  * di ui/shared/tools.js e il pulsante Edifici: un clic sceglie lo strumento, un altro clic lo annulla. Sono accesi
  * gli strumenti che lavorano nello strato che si guarda; prima dell'atterraggio nessuno. Uno strumento che manda
- * un robot mostra quanti ne sono liberi. A destra i pulsanti delle pagine (Studi, Produzione, Report), Salvataggi e Musica.
+ * un robot mostra quanti ne sono liberi. A destra Fine turno, spento mentre c'è una finestra aperta, i pulsanti delle
+ * pagine (Studi, Produzione, Report), Salvataggi e Musica.
  */
 
 import { musicButton } from "../shared/sound.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, interfaceImage } from "../shared/tools.js";
+import { intentForKey } from "./keys.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, MUSIC_ICONS, END_TURN_BUTTON, interfaceImage } from "../shared/tools.js";
 
 /** Un pulsante della barra, con la sua icona sopra il fondo. */
 function toolButton(getText, { icon, text })
@@ -20,8 +22,8 @@ function toolButton(getText, { icon, text })
 
 /**
  * @param {HTMLElement} element
- * @param {{ getText: Function, selectTool: (tool: string | null) => void, togglePicker: () => void,
- *   togglePage: (page: string) => void, toggleSaves: () => void, music: object }} context
+ * @param {{ getText: Function, send: (intent: object) => void, selectTool: (tool: string | null) => void,
+ *   togglePicker: () => void, togglePage: (page: string) => void, toggleSaves: () => void, music: object }} context
  */
 export function mount(element, context)
 {
@@ -43,6 +45,18 @@ export function mount(element, context)
 	bar.append(buildings);
 	const right = document.createElement("div");
 	right.className = "toolbar toolbar-right";
+	// Fine turno ha un'immagine sua per ogni stato, senza fondo: le sceglie il CSS (--normal, --disabled, --pressed).
+	const endTurn = document.createElement("button");
+	endTurn.className = "toolbar-button toolbar-turn";
+	endTurn.title = context.getText(END_TURN_BUTTON.text);
+	for(const [state, image] of Object.entries(END_TURN_BUTTON.images))
+	{
+		// Un indirizzo intero: in una variabile CSS un indirizzo relativo partirebbe dal foglio di stile.
+		endTurn.style.setProperty(`--${state}`, `url("${new URL(interfaceImage(image), document.baseURI)}")`);
+	}
+	// Lo stesso comando del suo tasto.
+	endTurn.addEventListener("click", () => context.send(intentForKey(END_TURN_BUTTON.key)));
+	right.append(endTurn);
 	const pages = Object.entries(PAGES).map(([page, entry]) =>
 	{
 		const button = toolButton(context.getText, entry);
@@ -50,14 +64,10 @@ export function mount(element, context)
 		right.append(button);
 		return { page, button };
 	});
-	// Salvataggi non ha ancora un'icona: il pulsante ha il suo nome.
-	const saves = document.createElement("button");
-	saves.className = "toolbar-button toolbar-text";
-	saves.textContent = context.getText("savesTitle");
-	saves.title = context.getText(SAVES_BUTTON.text);
+	const saves = toolButton(context.getText, SAVES_BUTTON);
 	saves.addEventListener("click", () => context.toggleSaves());
 	right.append(saves);
-	const music = musicButton(context.music, context.getText, "toolbar-button toolbar-text");
+	const music = musicButton(context.music, context.getText, "toolbar-button", { on: interfaceImage(MUSIC_ICONS.on), off: interfaceImage(MUSIC_ICONS.off) });
 	right.append(music.element);
 	element.append(bar, right);
 	return {
@@ -77,6 +87,7 @@ export function mount(element, context)
 			buildings.classList.toggle("pressed", view.pickerOpen || Boolean(view.building));
 			pages.forEach(({ page, button }) => button.classList.toggle("pressed", view.page === page));
 			saves.classList.toggle("pressed", Boolean(view.saves));
+			endTurn.disabled = !view.canEndTurn;
 		},
 		unmount()
 		{

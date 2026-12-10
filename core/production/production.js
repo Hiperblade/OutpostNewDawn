@@ -13,6 +13,7 @@ import { OK } from "../map/placement.js";
 import { freeSpaces, spaceOf } from "../colony/stock.js";
 import { LABOR, payPoints, addAmounts } from "./queues.js";
 import { isUnlocked } from "../research/research.js";
+import { missingFor } from "./facilities.js";
 
 /** La categoria delle unità prodotte dalle industrie. */
 export const PRODUCTION_CATEGORY = "production";
@@ -140,11 +141,12 @@ export function advanceProduction(state, data, labor, { addFact, deliver })
  * La lista come la vede il giocatore, in ordine: { recipe, quantity, progress, points, owned, advance, turnsLeft,
  * blocked, costPerPoint, result }. `owned` è quanti se ne hanno del primo risultato; `advance` i punti fatti nel turno
  * di `report` (il turno previsto) e `turnsLeft` i turni stimati per il pezzo in corso: 1 se nel turno previsto un pezzo
- * finisce, null se non avanza; `blocked` lo spazio che manca.
+ * finisce, null se non avanza; `blocked` lo spazio che manca; `missing` le industrie e i materiali che mancano (missingFor).
  */
 export function productionList(state, data, report)
 {
 	const { advanced = {}, completed = {}, blocked = {} } = report.production ?? {};
+	const missing = missingFor(state, data, PRODUCTION_CATEGORY);
 	return state.production.order.map((recipe) =>
 	{
 		const { points, costPerPoint, result } = data.recipes[recipe];
@@ -161,6 +163,7 @@ export function productionList(state, data, report)
 			advance,
 			turnsLeft,
 			blocked: blocked[recipe] ?? null,
+			missing: missing(costPerPoint),
 			costPerPoint,
 			result
 		};

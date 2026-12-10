@@ -6,6 +6,8 @@
  * quelli sempre attivi, "turnLimit" per il limite di turni tradotto in condizione di sconfitta.
  */
 
+import { checkMissionMap } from "./mission-map.js";
+import { checkCargoRules } from "../cargo/cargo.js";
 import { MEASURES, checkMeasure } from "./measures/index.js";
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js";
 import { checkEvent, checkEnvironment } from "../events/validate.js";
@@ -104,6 +106,7 @@ export function validateMission(mission, data)
 	const report = (where, problem) => errors.push(`${where}: ${problem}`);
 	checkGeneral(mission, data, report);
 	checkStudies(mission, data, report);
+	checkMissionMap(mission, data, report);
 	if(mission.turnLimit !== undefined && !(Number.isInteger(mission.turnLimit) && mission.turnLimit > 0))
 	{
 		report("turnLimit", `${mission.turnLimit} non è un numero di turni`);
@@ -123,8 +126,7 @@ export function validateMission(mission, data)
 		objectives.forEach((objective, i) => checkObjective(`stages.${index}.objectives.${i}`, objective, data, report));
 	});
 	(mission.always ?? []).forEach((objective, i) => checkObjective(`always.${i}`, objective, data, report));
-	(mission.choosableCargo ?? []).filter((category) => !(category in data.cargo))
-		.forEach((category) => report("choosableCargo", `la categoria del carico "${category}" non esiste`));
+	checkCargoRules(mission, data, report);
 	if(mission.events !== undefined && typeof mission.events !== "boolean")
 	{
 		report("events", "gli eventi standard sono tutti accesi (true) o tutti spenti (false)");

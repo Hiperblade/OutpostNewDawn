@@ -29,7 +29,20 @@ export const PAGES = {
 };
 
 /** Il pulsante Salvataggi, a destra delle pagine: apre e chiude la finestra dei salvataggi (F5 ricarica il browser). */
-export const SAVES_BUTTON = { key: "F4", text: "toolSaves" };
+export const SAVES_BUTTON = { key: "F4", icon: "button_save.gif", text: "toolSaves" };
+
+/** Le immagini della precedenza nel pannello dell'edificio: alta e bassa (la normale è un trattino SVG). */
+export const PRECEDENCE_IMAGES = { high: "button_up.gif", low: "button_down.gif" };
+
+/** Il pulsante Musica: l'icona con la musica che suona e con la musica ferma o senza brani. */
+export const MUSIC_ICONS = { on: "button_music.gif", off: "button_music_off.gif" };
+
+/** Fine turno, il primo dei pulsanti a destra: le immagini normale, spenta e premuta; il tasto è Invio. */
+export const END_TURN_BUTTON = {
+	key: "Enter",
+	text: "toolEndTurn",
+	images: { normal: "button_time.gif", disabled: "button_time_disabled.gif", pressed: "button_time_pressed.gif" }
+};
 
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);

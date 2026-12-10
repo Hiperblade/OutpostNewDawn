@@ -7,7 +7,7 @@ Decisioni di progettazione sugli editor; i termini sono nel [glossario](../../GL
 - **`editor/editor.html`**: l'editor di missioni e campagne, per chi crea contenuti. Si apre dal menù del gioco.
 - **`editor/sites.html`**: lo strumento dei siti, per lo sviluppo. Non si apre né dal gioco né dall'editor delle missioni, perché i siti nuovi li aggiunge solo chi sviluppa il gioco.
 
-Le due pagine condividono `editor/core` e `editor/ui`. L'editor delle missioni entra nel core solo da `core/editor.js` e dal caricamento dei dati ([ADR 0004](../adr/0004-core-indipendente-dalla-pagina.md)); lo strumento dei siti usa il generatore direttamente. La Mappa dell'editor mostra il sito con la minimappa della partita libera.
+Le due pagine condividono `editor/core` e `editor/ui`. L'editor delle missioni entra nel core solo da `core/editor.js` e dal caricamento dei dati ([ADR 0004](../adr/0004-core-indipendente-dalla-pagina.md)); lo strumento dei siti usa il generatore direttamente. La Mappa dell'editor mostra il sito come la minimappa della partita (`ui/shared/site-map.js`).
 
 ## File
 
@@ -25,10 +25,10 @@ Le due pagine condividono `editor/core` e `editor/ui`. L'editor delle missioni e
 | Studi | l'albero degli studi (vedi [ui.md](../ui/ui.md)): per ogni studio lo stato iniziale (dai dati, completato, disponibile, rimosso) e lo stato che ne viene, irraggiungibile se richiede uno studio rimosso; edifici e ricette rimossi |
 | Eventi | eventi standard accesi o spenti; Modifica copia uno standard fra quelli della missione, che lo sostituisce; gli eventi della missione si scrivono in JSON, controllato dal core |
 | Ambiente | modificatori ambientali della missione, con il valore del pianeta e del sito accanto |
-| Mappa | il sito dall'alto, in sola lettura; i posti per orbita, con quelli del pianeta accanto |
-| Carico | le categorie che il giocatore sceglie, le quantità del carico fisso, il peso per categoria calcolato dal core |
+| Mappa | la foto del sito dall'alto con le risorse generate in superficie e, in giallo, quelle della missione; un clic sceglie una casella e accanto c'è il suo modulo: la risorsa della missione (tipo, conosciuta fin dall'inizio) o il punto di interesse (aspetto, nome, testo, contenuto in JSON), con Togli, oppure i pulsanti per aggiungerne uno. Sotto, i posti per orbita, con quelli del pianeta accanto |
+| Carico | per categoria se il giocatore la sceglie e una tabella delle voci: carico fisso, disponibile, minimo, massimo e proposta della missione, con i valori dei dati in grigio quando sono vuoti; il peso del carico proposto per categoria, calcolato dal core |
 
-Risorse speciali e punti di interesse propri della missione, e le regole del Carico per singola voce, arrivano con il loro ticket (#29).
+Le missioni scritte prima delle regole del Carico (con `choosableCargo`) si convertono aprendole, dall'archivio, da un file o dalla bozza non salvata (`withCargoRules`); il file cambia al primo salvataggio.
 
 - **Obiettivi:** misure e parametri vengono dalle misure del core (`core/mission/measures/`), con i loro valori predefiniti. L'editor non ha un elenco scritto a mano.
 - **Controllo:** l'editor usa lo stesso controllo del core (`validateMission`) a ogni modifica e mostra l'elenco degli errori "dove: problema"; un clic apre la scheda del campo (`tabOfError`), e le schede dicono quanti errori hanno. Una missione con errori non si salva e non si prova; si esporta, per mettere al sicuro il lavoro.

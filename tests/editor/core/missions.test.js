@@ -14,9 +14,9 @@ test("un errore porta alla scheda del suo campo; i campi generali e quelli scono
 	assert.equal(tabOfError("missionEvents.storm: ..."), "events");
 	assert.equal(tabOfError("events: ..."), "events");
 	assert.equal(tabOfError("environment.temperature: ..."), "environment");
-	assert.equal(tabOfError("orbitSlots.orbitObservation: ..."), "map");
+	assert.equal(tabOfError("orbitSlots.orbitMicrowave: ..."), "map");
 	assert.equal(tabOfError("cargo.teleporter: ..."), "cargo");
-	assert.equal(tabOfError("choosableCargo: ..."), "cargo");
+	assert.equal(tabOfError("cargoRules.robots: ..."), "cargo");
 	assert.equal(tabOfError("studies.magic: ..."), "studies");
 	assert.equal(tabOfError("excluded.buildings: ..."), "studies");
 	assert.equal(tabOfError("site: ..."), "general");

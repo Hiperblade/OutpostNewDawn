@@ -18,6 +18,7 @@ import { networkOf } from "../map/network.js";
 import { detectedResources, revealedResources, isRevealed } from "../map/reveal.js";
 import { knownResources, mapResources } from "../map/deposits.js";
 import { isRobot, checkRobot, previewRobot, placeRobot, availableRobots, robotsSummary } from "../robots/robots.js";
+import { debrisAt, debrisOn, clearingProblem } from "../map/debris.js";
 import { demolitionProblem, removeBuilding } from "../buildings/demolition.js";
 import { pointsOfInterest } from "../map/points-of-interest.js";
 import { census } from "../population/census.js";
@@ -30,6 +31,7 @@ import { initialProduction, checkSetQuantity, setQuantity, productionList, PRODU
 import { checkReorder, reorder } from "../production/queues.js";
 import { facilitiesSummary } from "../production/facilities.js";
 import { validateMission } from "../mission/mission.js";
+import { placeMissionMap } from "../mission/mission-map.js";
 import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory, isLost } from "../mission/outcome.js";
 import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE, readCampaignProgress, writeCampaignProgress } from "../save/save.js";
 import { withMissionWon } from "../mission/campaign.js";
@@ -90,13 +92,16 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 			planet: mission.planet,
 			size: site.size,
 			layers: Object.fromEntries(Object.entries(site.layers).map(([layer, cells]) => [layer, Array.from(cells)])),
-			resources: site.resources,
+			// Le risorse generate e, al loro posto, quelle della missione (docs/core/mission.md, "Mappa della missione").
+			resources: placeMissionMap(site.resources, mission, data),
 			landing: site.landing,
 			// La superficie è tutta rivelata; qui le caselle rivelate degli altri strati.
 			revealed: { underground: [], deep: [] },
 			// I giacimenti di superficie conosciuti e i punti di interesse esplorati, come indici delle caselle.
 			known: [],
-			explored: []
+			explored: [],
+			// Le Macerie degli edifici distrutti, una per parte (core/map/debris.js).
+			debris: []
 		},
 		// La mappa orbitale: posti, satelliti, lanci (docs/core/orbit.md).
 		orbit: createOrbit(data, mission, site.seed),
@@ -488,7 +493,13 @@ class Game
 		const building = buildingAt(this.#state, this.#data, tile, layer);
 		if(!building)
 		{
-			return { reason: "noBuilding", data: { x: tile.x, y: tile.y, layer } };
+			// Le Macerie le toglie una Ruspa, come un edificio. Prima se ce n'è già una: il controllo della Ruspa
+			// direbbe che non ce ne sono libere.
+			if(!debrisAt(this.#state, tile, layer))
+			{
+				return { reason: "noBuilding", data: { x: tile.x, y: tile.y, layer } };
+			}
+			return clearingProblem(this.#state, tile, layer) ?? this.canPlace("dozer", tile, layer);
 		}
 		// Prima ciò che non dipende dalle Ruspe: un indistruttibile non si demolisce mai.
 		const problem = demolitionProblem(this.#state, this.#data, building);
@@ -532,6 +543,18 @@ class Game
 	getBuildableItems(layer)
 	{
 		return buildableItems(this.#state, this.#data, layer);
+	}
+
+	/** Le Macerie di uno strato: `{ building, x, y, layer }` per casella. */
+	getDebris(layer)
+	{
+		return debrisOn(this.#state, layer);
+	}
+
+	/** Le Macerie nella casella dello strato, `{ building, x, y, layer }`, o undefined. */
+	getDebrisAt(tile, layer)
+	{
+		return debrisAt(this.#state, tile, layer);
 	}
 
 	/** L'edificio che ha una parte nella casella dello strato, com'è nello stato, o undefined. */
@@ -707,7 +730,10 @@ class Game
 		return this.#state.studies.queue.map((id) => studies.find((study) => study.id === id));
 	}
 
-	/** I laboratori del turno previsto per unità di ricerca: { unit, produced, used, active, stopped, idle }. */
+	/**
+	 * I laboratori del turno previsto: per unità di ricerca { unit, produced, used, active, stopped, idle } e per tipo di
+	 * edificio { building, active, stopped, idle }.
+	 */
 	getLabs()
 	{
 		const { state, report } = this.#forecastTurn();
@@ -723,7 +749,7 @@ class Game
 		return productionList(this.#state, this.#data, this.#forecastTurn().report);
 	}
 
-	/** Le industrie del turno previsto per unità di produzione: { unit, produced, used, active, stopped, idle }. */
+	/** Le industrie del turno previsto, come getLabs per le unità di produzione. */
 	getIndustries()
 	{
 		const { state, report } = this.#forecastTurn();
@@ -763,7 +789,7 @@ class Game
 
 	/**
 	 * La mappa orbitale (docs/core/orbit.md): `{ open, size, center, planetRadius, launches: { available, used }, orbits,
-	 * slots, satellites, components, dock }`; `orbits` per orbita `{ orbit, used, total }`, i posti occupati sui totali;
+	 * slots, satellites, components, dock }`; `orbits` per orbita `{ orbit, used, total, fixedSlots }`, i posti occupati sui totali e i posti fissi con il loro satellite;
 	 * i posti aperti `{ type, x, y, orbit | group, object }` (l'id del satellite o del componente, o null), i satelliti
 	 * `{ id, building, x, y, turnsLeft, orbit, expiring }`, i componenti `{ id, building, x, y }`, lo Scalo orbitale
 	 * `dock` (null se chiuso, altrimenti `{ group, slots: [{ type, item }], used, total }`). I lanci disponibili sono quelli del turno previsto meno quelli usati.

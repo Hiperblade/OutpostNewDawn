@@ -47,6 +47,10 @@ textarea.invalid { border-color: #ff7070; }
 .study.removed { border-color: #c05050; opacity: 0.8; }
 .study.unreachable { border-color: #a07030; opacity: 0.6; }
 
-.minimap { image-rendering: pixelated; width: 600px; max-width: 100%; }
+.site-map-row { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; }
+.site-map { display: block; cursor: crosshair; }
+.tile-form { min-width: 320px; }
+.cargo-rules td, .cargo-rules th { padding: 2px 6px; text-align: left; }
+.cargo-rules input[type=number] { width: 70px; }
 .campaign-image { max-width: 120px; display: block; margin: 4px 0; }
 .draggable { cursor: grab; padding: 2px 6px; background: #26262a; border-radius: 3px; }

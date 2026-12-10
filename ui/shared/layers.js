@@ -5,11 +5,23 @@
  */
 
 import { LAYERS, ORBIT, placementLayer } from "../../core/game/game.js";
+import { DASH_ICON } from "./icons.js";
 
 export { LAYERS, ORBIT };
 
 /** Gli strati dei pulsanti, con il loro tasto: prima quelli del sito dalla superficie in giù, poi l'Orbita. */
 export const LAYER_BUTTONS = [...LAYERS, ORBIT].map((layer, index) => ({ layer, key: String(index + 1) }));
+
+/** Le icone dei pulsanti degli strati: un pianeta con l'anello, un trattino, una freccia giù e due. */
+export const LAYER_ICONS = {
+	[ORBIT]: '<circle cx="8" cy="8" r="4"/><ellipse cx="8" cy="8" rx="7.2" ry="2.4" transform="rotate(-20 8 8)" fill="none" stroke="currentColor" stroke-width="1.2"/>',
+	surface: DASH_ICON,
+	underground: '<path d="M8 14L2.5 8H6V2.5h4V8h3.5z"/>',
+	deep: '<path d="M3 2.5l5 5l5-5M3 8.5l5 5l5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>'
+};
+
+/** L'ordine dei pulsanti a icona: prima l'Orbita, poi gli strati del sito dall'alto in basso. */
+export const LAYER_ICON_ORDER = [ORBIT, ...LAYERS];
 
 /** Gli strati dall'alto in basso, per Su e Giù: l'Orbita sta sopra la superficie. */
 const STACK = [ORBIT, ...LAYERS];

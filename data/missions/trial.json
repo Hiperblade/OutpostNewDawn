@@ -7,7 +7,12 @@
 	"cargo": {
 		"miningSatellite": 1
 	},
-	"choosableCargo": ["population", "satellites", "materials", "robots"],
+	"cargoRules": {
+		"population": { "choosable": true },
+		"satellites": { "choosable": true },
+		"materials": { "choosable": true },
+		"robots": { "choosable": true }
+	},
 	"turnLimit": 60,
 	"stages": [
 		{

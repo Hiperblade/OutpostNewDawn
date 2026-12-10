@@ -1,8 +1,8 @@
 /**
  * I punti di interesse (GLOSSARY.md): risorse di superficie visibili fin dall'inizio, che si esplorano col Robot
- * Esploratore. Per ora il contenuto è quello del tipo di pianeta (`pointOfInterestContent` in planets.json);
- * quello proprio della missione arriva con la missione. Lo stato ricorda solo quali sono esplorati, in
- * `state.site.explored`, come indici delle caselle.
+ * Esploratore. Quelli della missione hanno nome, testo e contenuto propri (core/mission/mission-map.js); senza
+ * contenuto vale quello del tipo di pianeta (`pointOfInterestContent` in planets.json). Lo stato ricorda quali sono
+ * esplorati, in `state.site.explored`, come indici delle caselle.
  */
 
 import { tileIndex } from "./tiles.js";
@@ -18,16 +18,22 @@ export const isExplored = (state, tile) => state.site.explored.includes(tileInde
 export const pointsOfInterest = (state) => state.site.resources.filter((resource) => resource.type === "pointOfInterest")
 	.map((resource) => ({ ...resource, explored: isExplored(state, resource) }));
 
-/** Il contenuto di un punto di interesse: { materials }. */
-export function contentOf(state, data)
+/** Il contenuto del punto di interesse della casella: il suo o quello del tipo di pianeta. { materials, studies } */
+function contentOf(state, data, tile)
 {
 	const planet = data.planets.planets.find((each) => each.id === state.site.planet);
-	return { materials: { ...data.planets.planetTypes[planet.type].pointOfInterestContent?.materials } };
+	const content = pointOfInterestAt(state, tile)?.content ?? data.planets.planetTypes[planet.type].pointOfInterestContent;
+	return { materials: { ...content?.materials }, studies: [...(content?.studies ?? [])] };
 }
 
-/** Segna esplorato il punto di interesse della casella; @returns il suo contenuto */
+/**
+ * Segna esplorato il punto di interesse della casella.
+ * @returns {{ name?: string, text?: string, materials: Record<string, number>, studies: string[] }} il nome e il
+ *   testo del punto, se li ha, e il contenuto: chi esplora consegna i materiali e completa gli studi
+ */
 export function explore(state, data, tile)
 {
 	state.site.explored.push(tileIndex(state.site.size, tile.x, tile.y));
-	return contentOf(state, data);
+	const { name, text } = pointOfInterestAt(state, tile);
+	return { ...(name ? { name } : {}), ...(text ? { text } : {}), ...contentOf(state, data, tile) };
 }

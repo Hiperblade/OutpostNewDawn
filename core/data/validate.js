@@ -158,6 +158,7 @@ export function validateData(data)
 	checkProducers(data, report);
 	checkStudyCycles(data, report);
 	checkUnlocks(data, report);
+	checkDiscoverySources(data, report);
 	return problems;
 }
 
@@ -313,6 +314,23 @@ function checkStudyCycles(data, report)
 	for(const id of Object.keys(data.studies))
 	{
 		visit(id, []);
+	}
+}
+
+/**
+ * Ogni scoperta arriva da qualche parte (GLOSSARY.md, "Scoperta"): è la scoperta di una risorsa, una voce del carico o
+ * la scoperta dell'effetto `discover` di un evento.
+ */
+function checkDiscoverySources(data, report)
+{
+	const sources = new Set([
+		...Object.values(data.resources).map((resource) => resource.discovery),
+		...Object.values(data.cargo).flatMap((category) => Object.keys(category.items)),
+		...Object.values(data.events).flatMap((event) => event.effects.filter((effect) => effect.effect === "discover").map((effect) => effect.discovery))
+	]);
+	for(const id of Object.keys(data.discoveries).filter((each) => !sources.has(each)))
+	{
+		report(`discoveries.${id}`, "nessuna risorsa, voce del carico o evento la fa arrivare");
 	}
 }
 

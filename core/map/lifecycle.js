@@ -10,6 +10,7 @@ import { addDiscovery } from "../research/research.js";
 import { tileIndex } from "./tiles.js";
 import { addStock, removeStock } from "../colony/stock.js";
 import { openSlots } from "../orbit/orbit.js";
+import { leaveDebris } from "./debris.js";
 
 /** Un nuovo edificio, ancora cantiere, con l'integrità piena. */
 function addConstruction(state, data, item, tile, layer)
@@ -48,7 +49,8 @@ export function placeItem(state, data, item, tile, layer)
 }
 
 /**
- * Il cantiere diventa edificio: dispiega gli edifici di `deploys` come cantieri, spianando le loro caselle,
+ * Il cantiere diventa edificio: spiana le caselle di tutte le sue parti e rivela quelle sotto lo strato più alto,
+ * dispiega gli edifici di `deploys` come cantieri, spianando le loro caselle,
  * consegna `delivers` e il carico iniziale, rivela le caselle intorno alla parte più bassa (`revealsNearTiles`).
  * @param {{ addFact: (fact: object) => void, deliver: (materials: object) => void }} turn i fatti del resoconto e
  *   le consegne del registro del turno (createLedger)
@@ -58,6 +60,11 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 	const { lifecycle } = data.buildings[building.building];
 	building.construction = null;
 	const { size, layers } = state.site;
+	const parts = partsOf(data, building.building, building, building.layer);
+	for(const part of parts)
+	{
+		layers[part.layer][tileIndex(size, part.x, part.y)] = LEVELING.levelled;
+	}
 	for(const deployment of deploymentsOf(data, building.building, building))
 	{
 		// Si spiana solo lo strato più alto, come chiede il piazzamento.
@@ -78,6 +85,11 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 	if(lifecycle?.revealsNearTiles)
 	{
 		revealAround(state, data, building, lifecycle.revealsNearTiles, addFact);
+	}
+	// Dopo i dintorni (che hanno il loro fatto), le caselle delle parti di sotto ancora nascoste.
+	for(const part of parts.filter((each) => !each.top))
+	{
+		discoverResources(state, data, revealTiles(state, part, 0, part.layer), part.layer, addFact);
 	}
 	if(lifecycle?.opensSlots)
 	{
@@ -112,7 +124,7 @@ function revealAround(state, data, building, radius, addFact)
 }
 
 /**
- * Toglie integrità a un edificio; a 0 l'edificio è distrutto, tutte le parti insieme.
+ * Toglie integrità a un edificio; a 0 l'edificio è distrutto, tutte le parti insieme, e lascia le Macerie.
  * Un edificio indistruttibile non si danneggia.
  * @param {(fact: object) => void} addFact
  * @returns {boolean} se l'edificio è stato distrutto
@@ -129,6 +141,7 @@ export function damageBuilding(state, data, building, amount, addFact)
 		return false;
 	}
 	state.buildings.splice(state.buildings.indexOf(building), 1);
+	leaveDebris(state, data, building);
 	addFact({ type: "buildingDestroyed", building: building.id, item: building.building });
 	return true;
 }

@@ -35,7 +35,7 @@ test("una riga ha posseduti, avanzamento, quantità e turni; le informazioni del
 	const production = buildGameView(game, gameData, productionPointer("dozer")).production;
 	assert.deepEqual(production.list[1], {
 		recipe: "dozer", image: "images/illustrations/Robo-Dozer.png", owned: 0, quantity: 2, progress: 1, points: 2,
-		percent: 50, turnsLeft: 1, blocked: null
+		percent: 50, turnsLeft: 1, blocked: null, missing: []
 	});
 	assert.deepEqual(production.info, {
 		recipe: "dozer",
@@ -46,5 +46,6 @@ test("una riga ha posseduti, avanzamento, quantità e turni; le informazioni del
 		costPerPoint: { labor: 1, standardUnit: 1, metalOre: 4 },
 		result: { dozer: 1, fusionWaste: 2, toxicWaste: 1 }
 	});
-	assert.deepEqual(production.industries, [{ unit: "standardUnit", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }]);
+	assert.deepEqual(production.industries.units, [{ unit: "standardUnit", produced: 1, used: 1 }]);
+	assert.deepEqual(production.industries.buildings.map((each) => each.building), ["industrialFactory"]);
 });

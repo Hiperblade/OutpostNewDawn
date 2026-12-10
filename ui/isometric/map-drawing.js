@@ -5,9 +5,8 @@
  */
 
 import { TILE, tileToWorld, toScreen, visibleTiles } from "./coordinates.js";
+import { INTERFACE_GREEN as GREEN } from "../shared/icons.js";
 
-/** Il verde dell'interfaccia di OutpostTLH (lo stesso di ui/style.css). */
-const GREEN = "rgb(119, 207, 60)";
 const GRID_COLOR = "rgba(119, 207, 60, 0.35)";
 const GRID_MIN_ZOOM = 0.5;
 const MISSING_TERRAIN = "rgb(10, 10, 10)";
@@ -78,6 +77,7 @@ export function createDrawing(canvas, context)
 		const scale = ratio * camera.zoom;
 		ctx.setTransform(scale, 0, 0, scale, -camera.x * scale, -camera.y * scale);
 		drawTerrain();
+		drawBorders();
 		drawPlanet();
 		drawPreviewTiles();
 		drawSprites();
@@ -141,9 +141,36 @@ export function createDrawing(canvas, context)
 		}
 	}
 
+	/** I bordi lungo i due lati inferiori del sito, appena fuori: a sinistra le caselle x = -1, a destra y = size.y. */
+	function drawBorders()
+	{
+		const borders = view.map.borders;
+		const left = borders && context.images.get(borders.left);
+		const right = borders && context.images.get(borders.right);
+		if(!left || !right)
+		{
+			return;
+		}
+		const { size } = view.map;
+		const place = (image, tile) =>
+		{
+			const center = tileToWorld(tile);
+			ctx.drawImage(image, center.x - image.width / 2, center.y - image.height / 2);
+		};
+		for(let y = 0; y < size.y; y++)
+		{
+			place(left, { x: -1, y });
+		}
+		for(let x = 0; x < size.x; x++)
+		{
+			place(right, { x, y: size.y });
+		}
+	}
+
 	/**
-	 * Il pianeta al centro della mappa orbitale: la sua immagine schiacciata come il cerchio delle sue caselle, visto
-	 * in prospettiva isometrica.
+	 * Il pianeta al centro della mappa orbitale, come una semisfera appoggiata sul piano: l'immagine resta rotonda,
+	 * larga quanto il cerchio delle sue caselle visto in prospettiva; sopra il centro si vede la cupola intera, sotto la
+	 * si taglia con l'impronta sul piano (un'ellisse), senza schiacciarla.
 	 */
 	function drawPlanet()
 	{
@@ -155,12 +182,14 @@ export function createDrawing(canvas, context)
 		}
 		const center = tileToWorld(planet);
 		const half = { x: planet.radius * TILE.width / Math.SQRT2, y: planet.radius * TILE.height / Math.SQRT2 };
-		// Le immagini dei pianeti hanno il fondo nero: si ritaglia il disco.
 		ctx.save();
 		ctx.beginPath();
-		ctx.ellipse(center.x, center.y, half.x, half.y, 0, 0, Math.PI * 2);
+		// La cupola, da sinistra a destra passando in alto; poi l'impronta, da destra a sinistra passando in basso.
+		ctx.arc(center.x, center.y, half.x, Math.PI, 0);
+		ctx.ellipse(center.x, center.y, half.x, half.y, 0, 0, Math.PI);
+		ctx.closePath();
 		ctx.clip();
-		ctx.drawImage(image, center.x - half.x, center.y - half.y, half.x * 2, half.y * 2);
+		ctx.drawImage(image, center.x - half.x, center.y - half.x, half.x * 2, half.x * 2);
 		ctx.restore();
 	}
 

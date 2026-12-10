@@ -106,13 +106,27 @@ test("la Partita dà gli studi con stato, punti e turni stimati, la coda in ordi
 	const { game } = labGame({ autoLab: { researchAuto: 1 } });
 	game.enqueue("medicine");
 	const medicine = game.getStudies().find((study) => study.id === "medicine");
-	assert.deepEqual(medicine, { id: "medicine", status: "queued", progress: 0, points: 4, costPerPoint: { researchAuto: 1 }, advance: 1, turnsLeft: 4 });
+	assert.deepEqual(medicine, { id: "medicine", status: "queued", progress: 0, points: 4, costPerPoint: { researchAuto: 1 }, advance: 1, turnsLeft: 4, missing: [] });
 	const physics = game.getStudies().find((study) => study.id === "physics");
 	assert.equal(physics.turnsLeft, null, "fuori coda");
 	assert.equal(game.getStudies().find((study) => study.id === "deepDrilling").status, "removed");
 	game.enqueue("physics");
 	assert.deepEqual(game.getResearchQueue().map((study) => study.id), ["medicine", "physics"]);
-	assert.deepEqual(game.getLabs(), [{ unit: "researchAuto", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }]);
+	assert.deepEqual(game.getLabs(), {
+		units: [{ unit: "researchAuto", produced: 1, used: 1 }],
+		buildings: [{ building: "autoLab", active: 1, stopped: 0, idle: 0 }]
+	});
+});
+
+test("uno studio disponibile o in coda dice quali laboratori gli mancano; uno completato o bloccato niente", () =>
+{
+	// La Medicina costa anche unità di calcolo, che nessun laboratorio fa.
+	const { game } = labGame({ autoLab: { researchAuto: 1 } }, { medicine: { costPerPoint: { researchAuto: 1, computeUnit: 1 } } });
+	const study = (id) => game.getStudies().find((each) => each.id === id);
+	assert.deepEqual(study("medicine").missing, [{ material: "computeUnit", reason: "facility" }]);
+	game.enqueue("medicine");
+	assert.deepEqual(study("medicine").missing, [{ material: "computeUnit", reason: "facility" }], "anche in coda");
+	assert.deepEqual(study("civilEngineering").missing, [], "completato");
 });
 
 test("all'atterraggio le voci del carico che sono scoperte diventano scoperte", () =>

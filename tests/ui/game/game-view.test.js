@@ -43,6 +43,16 @@ test("Invio manda l'intenzione di far avanzare il turno; un tasto senza comando 
 	assert.equal(intentForKey("q"), null);
 });
 
+test("il turno finisce dal pulsante solo senza finestre aperte: né la tappa, né i salvataggi, né le domande", () =>
+{
+	const game = newGame();
+	assert.equal(buildGameView(game, data).canEndTurn, false, "la finestra della prima tappa");
+	const seen = { seenStage: game.getObjectives().stage.index };
+	assert.equal(buildGameView(game, data, seen).canEndTurn, true);
+	assert.equal(buildGameView(game, data, { ...seen, savesOpen: true }).canEndTurn, false);
+	assert.equal(buildGameView(game, data, { ...seen, dialog: { action: "restart" } }).canEndTurn, false);
+});
+
 test("ogni comando che l'interfaccia può mandare, tasti compresi, è un comando della Partita", () =>
 {
 	const game = newGame();

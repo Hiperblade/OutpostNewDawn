@@ -14,7 +14,7 @@ test("la partita libera: tutti i pianeti con i modificatori, i siti del pianeta 
 	const start = freeGameView(data, initialChoices());
 	assert.equal(start.planets.length, data.planets.planets.length);
 	assert.deepEqual(start.planets[0].environment.map(({ key }) => key), Object.keys(data.planets.planetTypes[start.planets[0].type].environment));
-	assert.deepEqual([start.sites, start.preview, start.canGoOn], [[], null, false]);
+	assert.deepEqual([start.sites, start.siteSummary, start.canGoOn], [[], null, false]);
 
 	const planet = freeGameView(data, { ...initialChoices(), planet: "arida" });
 	assert.deepEqual(planet.sites.map(({ id }) => id), data.planets.planets.find(({ id }) => id === "arida").sites, "tutti i siti del pianeta");
@@ -23,7 +23,16 @@ test("la partita libera: tutti i pianeti con i modificatori, i siti del pianeta 
 	const site = freeGameView(data, { ...initialChoices(), planet: "arida", site: "arida-oasis" });
 	assert.equal(site.canGoOn, true);
 	assert.equal(site.sites.find(({ selected }) => selected).id, "arida-oasis");
-	assert.equal(site.preview.leveling.length, site.preview.size.x * site.preview.size.y);
+	assert.deepEqual(Object.keys(site.siteSummary), ["terrain", "metalVeins"], "niente minimappa: il riepilogo del sito");
+	assert.deepEqual(site.siteSummary.terrain.map(({ leveling }) => leveling), ["clear", "rough", "impervious", "inaccessible"]);
+	assert.ok(site.siteSummary.terrain.every(({ percent }) => Number.isInteger(percent)));
+
+	// Un sito di 4 caselle: due sgombre, una accidentata, una inaccessibile; due vene di metallo e un minerale in superficie.
+	const tiny = () => ({ terrain: { clear: 2, rough: 1, impervious: 0, inaccessible: 1 }, resourceCounts: { metal: 2, mineral: 1 } });
+	assert.deepEqual(freeGameView(data, { ...initialChoices(), planet: "arida", site: "arida-oasis" }, tiny).siteSummary, {
+		terrain: [{ leveling: "clear", percent: 50 }, { leveling: "rough", percent: 25 }, { leveling: "impervious", percent: 0 }, { leveling: "inaccessible", percent: 25 }],
+		metalVeins: 2
+	});
 	assert.deepEqual(site.objectives.map(({ id }) => id), Object.keys(data.objectives));
 
 	const chance = randomSite(data, () => 0.99);

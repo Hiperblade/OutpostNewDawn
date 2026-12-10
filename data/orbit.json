@@ -1,7 +1,7 @@
 {
   "size": {"x": 24, "y": 24},
   "planetRadius": 4,
-  "orbits": {"orbitMicrowave": {"ring": 6, "slots": 3}, "orbitObservation": {"ring": 9, "slots": 3}},
+  "orbits": {"orbitMicrowave": {"ring": 6, "slots": 3}, "orbitObservation": {"ring": 9, "fixed": ["miningSlot", "thermalSlot"]}},
   "groups": {
     "orbitalDock": {
       "slots": [

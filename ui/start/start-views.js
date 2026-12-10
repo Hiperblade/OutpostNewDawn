@@ -14,7 +14,7 @@ export const initialChoices = () => ({ step: "site", planet: null, site: null, o
 
 /**
  * La partita libera ai primi due passi: i pianeti con i modificatori ambientali del loro tipo (da 0 a 100, 50 normale),
- * i siti del pianeta scelto, l'anteprima del sito scelto, le preimpostazioni degli obiettivi finali e l'interruttore
+ * i siti del pianeta scelto, il riepilogo del sito scelto, le preimpostazioni degli obiettivi finali e l'interruttore
  * degli eventi. Il terzo passo è il Carico. `preview` dà l'anteprima di un sito (la schermata la tiene da parte).
  */
 export function freeGameView(data, choices, preview = sitePreview)
@@ -32,11 +32,24 @@ export function freeGameView(data, choices, preview = sitePreview)
 		step: choices.step,
 		planets,
 		sites: planet ? planet.sites.map((id) => ({ id, photo: data.sites[id].photo, selected: id === choices.site })) : [],
-		preview: choices.site ? preview(data, choices.site) : null,
+		siteSummary: choices.site ? summaryOf(preview(data, choices.site)) : null,
 		objectives: Object.keys(data.objectives).map((id) => ({ id, selected: choices.objectives.includes(id) })),
 		events: choices.events,
 		summary: { planet: choices.planet, site: choices.site, objectives: choices.objectives, events: choices.events },
 		canGoOn: choices.step === "site" ? Boolean(choices.site) : true
+	};
+}
+
+/**
+ * Il riepilogo di un sito nella partita libera: il terreno della superficie in percentuale, arrotondata all'intero, e
+ * quante vene di metallo ci sono in superficie.
+ */
+function summaryOf({ terrain, resourceCounts })
+{
+	const total = Object.values(terrain).reduce((sum, count) => sum + count, 0);
+	return {
+		terrain: Object.entries(terrain).map(([leveling, count]) => ({ leveling, percent: Math.round(count * 100 / total) })),
+		metalVeins: resourceCounts.metal ?? 0
 	};
 }
 

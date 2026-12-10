@@ -15,7 +15,9 @@ import { damageBuilding } from "../map/lifecycle.js";
 import { partsOf } from "../map/placement.js";
 import { LEVELING } from "../map/site-generator.js";
 import { tileIndex } from "../map/tiles.js";
+import { clearDebris } from "../map/debris.js";
 import { infect } from "../population/health.js";
+import { addDiscovery } from "../research/research.js";
 import { removeAnyone } from "../population/people.js";
 
 /** Un numero o un intervallo [min, max] di interi: estratto a caso nell'intervallo. */
@@ -148,6 +150,17 @@ export const EFFECTS = {
 		}
 	},
 
+	/** Alla partenza la colonia fa la scoperta `discovery`, se non l'ha già: con il fatto `discovery`. */
+	discover: {
+		start(state, { addFact }, entry, { discovery })
+		{
+			if(addDiscovery(state, discovery))
+			{
+				addFact({ type: "discovery", id: discovery });
+			}
+		}
+	},
+
 	/** Muoiono `people` persone (un numero o un intervallo) scelte a caso fra coloni e cloni. */
 	kill: {
 		apply(state, { random, addFact }, entry, { people })
@@ -193,7 +206,7 @@ export const EFFECTS = {
 		}
 	},
 
-	/** La stessa area di destroyInRadius prende la morfologia `terrain`. */
+	/** La stessa area di destroyInRadius prende la morfologia `terrain`: le Macerie dell'area spariscono. */
 	changeTerrain: {
 		needsArea: true,
 		apply(state, { addFact }, entry, { terrain })
@@ -203,7 +216,10 @@ export const EFFECTS = {
 				return;
 			}
 			const cells = state.site.layers[entry.area.layer];
-			tilesOf(state, entry.area).forEach(({ x, y }) => cells[tileIndex(state.site.size, x, y)] = LEVELING[terrain]);
+			const tiles = tilesOf(state, entry.area);
+			tiles.forEach(({ x, y }) => cells[tileIndex(state.site.size, x, y)] = LEVELING[terrain]);
+			const crater = new Set(tiles.map(({ x, y }) => tileIndex(state.site.size, x, y)));
+			clearDebris(state, (debris) => debris.layer === entry.area.layer && crater.has(tileIndex(state.site.size, debris.x, debris.y)));
 			addFact({ type: "terrainChanged", event: entry.id, layer: entry.area.layer, area: entry.area });
 		}
 	},

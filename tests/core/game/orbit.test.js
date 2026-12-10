@@ -22,35 +22,36 @@ function launchData(lifetime = 80)
 	return gameData;
 }
 
-test("la mappa orbitale: i posti sugli anelli fuori dal pianeta, quanti ne dice la missione; i satelliti del carico su un posto, con la vita piena", () =>
+test("la mappa orbitale: i posti a microonde quanti ne dice la missione, i due posti fissi di osservazione; i satelliti del carico sul loro posto, con la vita piena", () =>
 {
 	const orbit = createGame({ mission: trial, data, seed: 9 }).getOrbit();
 	assert.equal(orbit.open, false, "chiusa finché non c'è un Silos di Lancio");
 	const center = { x: orbit.size.x / 2, y: orbit.size.y / 2 };
-	for(const [type, ring] of Object.entries({ orbitMicrowave: 6, orbitObservation: 9 }))
-	{
-		const slots = orbit.slots.filter((slot) => slot.type === type);
-		assert.equal(slots.length, 3);
-		assert.ok(slots.every((slot) => Math.abs(Math.hypot(slot.x - center.x, slot.y - center.y) - ring) < 1), `${type} sul suo anello`);
-	}
+	const onRing = (slots, ring) => slots.every((slot) => Math.abs(Math.hypot(slot.x - center.x, slot.y - center.y) - ring) < 1);
+	const microwave = orbit.slots.filter((slot) => slot.orbit === "orbitMicrowave");
+	assert.equal(microwave.length, 3);
+	assert.ok(microwave.every((slot) => slot.type === "orbitMicrowave") && onRing(microwave, 6));
+	const observation = orbit.slots.filter((slot) => slot.orbit === "orbitObservation");
+	assert.deepEqual(observation.map((slot) => slot.type), ["miningSlot", "thermalSlot"], "il posto minerario e il posto termico");
+	assert.ok(onRing(observation, 9));
 	assert.ok(!orbit.slots.some((slot) => slot.type === "shipHullSlot"), "lo Scalo orbitale è chiuso");
 	const [satellite] = orbit.satellites;
 	assert.deepEqual({ building: satellite.building, turnsLeft: satellite.turnsLeft, orbit: satellite.orbit }, { building: "miningSatellite", turnsLeft: 80, orbit: "orbitObservation" });
 	assert.equal(orbit.slots.find((slot) => slot.x === satellite.x && slot.y === satellite.y).object, satellite.id);
 
-	const changed = createGame({ mission: { ...trial, orbitSlots: { orbitMicrowave: 5, orbitObservation: 0 } }, data, seed: 9 });
+	const changed = createGame({ mission: { ...trial, orbitSlots: { orbitMicrowave: 5 } }, cargo: { miningSatellite: 2 }, data, seed: 9 });
 	assert.equal(changed.getOrbit().slots.filter((slot) => slot.type === "orbitMicrowave").length, 5);
-	assert.deepEqual(changed.getOrbit().satellites, []);
-	assert.equal(changed.getState().cargo.miningSatellite, 1, "senza posto il satellite resta nel carico, e arriva in Rimessa");
+	assert.equal(changed.getOrbit().satellites.length, 1, "un posto minerario solo");
+	assert.equal(changed.getState().cargo.miningSatellite, 1, "senza posto il secondo resta nel carico, e arriva in Rimessa");
+	assert.throws(() => createGame({ mission: { ...trial, orbitSlots: { orbitObservation: 2 } }, data, seed: 9 }), /posti fissi/);
 	assert.throws(() => createGame({ mission: { ...trial, orbitSlots: { orbitMoon: 2 } }, data, seed: 9 }), /orbitMoon/);
 	assert.throws(() => createGame({ mission: { ...trial, orbitSlots: { orbitMicrowave: 13 } }, data, seed: 9 }), /al massimo 12/, "due posti per casella di raggio");
 });
 
 test("ogni Silos di Lancio attivo dà un lancio a turno: lanciare consuma il lancio, il satellite dalla Rimessa e il propellente", () =>
 {
-	const mission = { ...trial, orbitSlots: { orbitObservation: 2 } };
-	const { game } = workGame({ mission, data: launchData(8), items: ["launchSilo"], cargo: { miningSatellite: 4, propellant: 20 } });
-	assert.equal(game.getState().stock.miningSatellite, 2, "due in orbita, due in Rimessa");
+	const { game } = workGame({ mission: trial, data: launchData(8), items: ["launchSilo"], cargo: { miningSatellite: 3, propellant: 20 } });
+	assert.equal(game.getState().stock.miningSatellite, 2, "uno sul posto minerario, due in Rimessa");
 	let orbit = game.getOrbit();
 	assert.equal(orbit.open, true, "il primo Silos completato apre la mappa");
 	assert.deepEqual(orbit.launches, { available: 1, used: 0 });
@@ -67,21 +68,20 @@ test("ogni Silos di Lancio attivo dà un lancio a turno: lanciare consuma il lan
 		reports.push(game.advanceTurn());
 		assert.ok(reports.length < 10, "i satelliti non scadono");
 	}
-	assert.deepEqual(reports.flatMap((report) => factsOf(report, "satelliteExpiring")), [
-		{ type: "satelliteExpiring", building: "miningSatellite", turns: 5 }, { type: "satelliteExpiring", building: "miningSatellite", turns: 5 }
-	]);
-	assert.equal(factsOf(reports.at(-1), "satelliteExpired").length, 2);
+	assert.deepEqual(reports.flatMap((report) => factsOf(report, "satelliteExpiring")), [{ type: "satelliteExpiring", building: "miningSatellite", turns: 5 }]);
+	assert.equal(factsOf(reports.at(-1), "satelliteExpired").length, 1);
 	assert.deepEqual(game.getDetectedResources(), [], "senza satelliti di osservazione non si rileva niente");
 
 	orbit = game.getOrbit();
-	const slot = freeSlot(orbit, "orbitObservation");
+	const slot = freeSlot(orbit, "miningSlot");
+	assert.equal(game.canPlace("miningSatellite", freeSlot(orbit, "thermalSlot")).reason, "missingResource", "il posto termico è per il satellite termico");
 	assert.equal(game.place("miningSatellite", slot), "ok");
 	assert.equal(game.getState().stock.miningSatellite, 1);
 	assert.equal(game.getState().stock.propellant, 15);
 	orbit = game.getOrbit();
 	assert.deepEqual(orbit.launches, { available: 0, used: 1 });
 	assert.deepEqual(orbit.satellites.map(({ x, y, turnsLeft }) => ({ x, y, turnsLeft })), [{ x: slot.x, y: slot.y, turnsLeft: 8 }]);
-	assert.equal(game.canPlace("miningSatellite", freeSlot(orbit, "orbitObservation")).reason, "noLaunch");
+	assert.equal(game.canPlace("miningSatellite", slot).reason, "occupied", "un posto minerario solo");
 	assert.ok(game.getDetectedResources().length > 0);
 	game.advanceTurn();
 	assert.deepEqual(game.getOrbit().launches, { available: 1, used: 0 }, "un lancio nuovo a ogni turno");
@@ -118,7 +118,30 @@ test("migrazione 2 → 3: i satelliti di un salvataggio vecchio vanno su un post
 	const orbit = loadGameText(JSON.stringify(old), { data }).getOrbit();
 	assert.equal(orbit.satellites.length, 1);
 	assert.equal(orbit.satellites[0].turnsLeft, 80);
-	assert.equal(orbit.slots.find((slot) => slot.object === orbit.satellites[0].id).type, "orbitObservation");
+	assert.equal(orbit.slots.find((slot) => slot.object === orbit.satellites[0].id).type, "miningSlot");
+});
+
+test("migrazione 3 → 4: i satelliti dei posti di osservazione vecchi vanno sui posti fissi, con la vita che gli resta; quelli in più in Rimessa", () =>
+{
+	const game = createGame({ mission: trial, data, seed: 9 });
+	const old = JSON.parse(game.saveText());
+	old.version = 3;
+	old.mission.orbitSlots = { orbitObservation: 3 };
+	const observation = [{ x: 3, y: 12 }, { x: 21, y: 12 }, { x: 12, y: 3 }];
+	old.state.orbit.slots = [...old.state.orbit.slots.filter((slot) => slot.orbit !== "orbitObservation"),
+		...observation.map((tile) => ({ type: "orbitObservation", ...tile, orbit: "orbitObservation" }))];
+	old.state.orbit.satellites = [
+		{ id: 1, building: "miningSatellite", ...observation[0], turnsLeft: 30 },
+		{ id: 2, building: "miningSatelliteAdv", ...observation[1], turnsLeft: 20 },
+		{ id: 3, building: "thermalSatelliteAdv", ...observation[2], turnsLeft: 10 }
+	];
+	const loaded = loadGameText(JSON.stringify(old), { data });
+	const orbit = loaded.getOrbit();
+	const typeOf = (satellite) => orbit.slots.find((slot) => slot.object === satellite.id).type;
+	assert.deepEqual(orbit.satellites.map((satellite) => [satellite.building, satellite.turnsLeft, typeOf(satellite)]),
+		[["miningSatellite", 30, "miningSlot"], ["thermalSatelliteAdv", 10, "thermalSlot"]]);
+	assert.equal(loaded.getState().stock.miningSatelliteAdv, 1, "il posto minerario è già preso: in Rimessa");
+	assert.ok(!("orbitObservation" in (loaded.getMission().orbitSlots ?? {})), "la missione non cambia più i posti fissi");
 });
 
 test("lo Spazioporto apre lo Scalo orbitale; i componenti si lanciano sui loro posti; la navicella parte a Scalo pieno e fa vincere", () =>

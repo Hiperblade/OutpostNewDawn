@@ -1,10 +1,11 @@
 /**
- * I pulsanti degli strati (docs/ui/ui.md, "Strati e mappa orbitale"): in alto a destra Superficie, Sottosuolo,
- * Profondità e Orbita, dove andrà la minimappa; a destra della mappa Su e Giù. L'Orbita è spenta finché la mappa
+ * I pulsanti degli strati (docs/ui/ui.md, "Strati e mappa orbitale"): sotto la minimappa, a sinistra, le icone di
+ * Orbita, Superficie, Sottosuolo e Profondità; a destra della mappa Su e Giù. L'Orbita è spenta finché la mappa
  * orbitale non è aperta.
  */
 
-import { LAYERS, LAYER_BUTTONS, STEP_BUTTONS, stepLayer, canView } from "../shared/layers.js";
+import { LAYERS, LAYER_BUTTONS, LAYER_ICONS, LAYER_ICON_ORDER, STEP_BUTTONS, stepLayer, canView } from "../shared/layers.js";
+import { svgIcon } from "../shared/icons.js";
 import { interfaceImage } from "../shared/tools.js";
 
 /**
@@ -18,11 +19,12 @@ export function mount(element, context)
 
 	const names = document.createElement("div");
 	names.className = "layer-bar";
-	const layerButtons = LAYER_BUTTONS.map(({ layer, key }) =>
+	const layerButtons = LAYER_ICON_ORDER.map((layer) => LAYER_BUTTONS.find((entry) => entry.layer === layer)).map(({ layer, key }) =>
 	{
 		const button = document.createElement("button");
 		button.className = "layer-button";
-		button.textContent = context.getText("layerButton", { layer, key });
+		button.title = context.getText("layerButton", { layer, key });
+		button.innerHTML = svgIcon(LAYER_ICONS[layer]);
 		button.addEventListener("click", () => context.selectLayer(layer));
 		names.append(button);
 		return { layer, button };
