@@ -46,7 +46,7 @@ export const SCHEMAS = {
 		effects: {
 			[ITEMS]: {
 				effect: ANY, target: ANY, share: ANY, layers: ANY, damage: ANY, destroyChance: ANY, modifier: ANY, value: ANY, change: ANY,
-				contagion: ANY, alien: ANY, people: ANY, radius: ANY, terrain: ANY, event: ANY
+				contagion: ANY, alien: ANY, people: ANY, radius: ANY, terrain: ANY, event: ANY, discovery: ANY
 			}
 		}
 	}

@@ -44,7 +44,10 @@
       "scaledBy": "ionosphere",
       "conditions": [{"measure": "turn", "compare": "atLeast", "value": 20}]
     },
-    "effects": [{"effect": "modifyEnvironment", "modifier": "troposphere", "change": 40}]
+    "effects": [
+      {"effect": "modifyEnvironment", "modifier": "troposphere", "change": 40},
+      {"effect": "discover", "discovery": "electrostaticDischarge"}
+    ]
   },
   "solarFlare": {
     "duration": [1, 3],

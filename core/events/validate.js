@@ -78,6 +78,13 @@ const EFFECT_CHECKS = {
 			report(where, "servono il contagio da 0 a 1 e se l'epidemia è aliena");
 		}
 	},
+	discover: (where, { discovery }, { data, report }) =>
+	{
+		if(!(discovery in data.discoveries))
+		{
+			report(where, `la scoperta "${discovery}" non esiste`);
+		}
+	},
 	kill: (where, { people }, { report }) =>
 	{
 		if(!isRange(people))

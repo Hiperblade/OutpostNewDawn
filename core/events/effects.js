@@ -16,6 +16,7 @@ import { partsOf } from "../map/placement.js";
 import { LEVELING } from "../map/site-generator.js";
 import { tileIndex } from "../map/tiles.js";
 import { infect } from "../population/health.js";
+import { addDiscovery } from "../research/research.js";
 import { removeAnyone } from "../population/people.js";
 
 /** Un numero o un intervallo [min, max] di interi: estratto a caso nell'intervallo. */
@@ -149,6 +150,17 @@ export const EFFECTS = {
 	},
 
 	/** Muoiono `people` persone (un numero o un intervallo) scelte a caso fra coloni e cloni. */
+	/** Alla partenza la colonia fa la scoperta `discovery`, se non l'ha già: con il fatto `discovery`. */
+	discover: {
+		start(state, { addFact }, entry, { discovery })
+		{
+			if(addDiscovery(state, discovery))
+			{
+				addFact({ type: "discovery", id: discovery });
+			}
+		}
+	},
+
 	kill: {
 		apply(state, { random, addFact }, entry, { people })
 		{

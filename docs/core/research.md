@@ -28,7 +28,7 @@ I valori numerici degli esempi sono indicativi.
 - I punti sono ricalcolati da OutpostTLH, dove c'era l'unità di ricerca generica: punti = turni che lo studio durava con un laboratorio base di ogni tipo richiesto × punti al turno che quel laboratorio dà con il costo per punto. Il costo per punto è quello delle vecchie strutture di ricerca. Fa eccezione Controllo sociale, portato a 20 turni (prima un solo HotLab non bastava). Le durate si aggiusteranno giocando.
 - `costPerPoint` è obbligatorio e non vuoto: uno studio senza costo si completerebbe gratis.
 - `image`, facoltativo, è l'illustrazione dello studio in `images/illustrations/`, presa da OutpostTLH; gli studi che lì non l'avevano (quelli di base, Contenimento della biomassa aliena, Terraformazione avanzata) non ne hanno.
-- `data/discoveries.json` elenca gli id delle scoperte; i testi stanno in `data/texts/it/`.
+- `data/discoveries.json` elenca gli id delle scoperte; i testi stanno in `data/texts/it/`. Ogni scoperta deve arrivare da qualche parte: la `discovery` di una risorsa, una voce del carico (`data/cargo.json`) o l'effetto `discover` di un evento; altrimenti il caricamento si ferma.
 
 ## `data/recipes.json`
 
