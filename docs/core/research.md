@@ -122,7 +122,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |
 | `researchDemand(state, data)` | insieme di unità | le unità chieste dagli studi in coda: chi le produce non sta a riposo |
 | `advanceResearch(state, data, addFact)` | `{ advanced, used }` | l'avanzamento del turno: i punti di ogni studio in coda e le unità usate; il resoconto lo ha in `research` |
-| `facilitiesSummary(state, data, report, "research", used)` | `[{ unit, produced, used, active, stopped, idle }]` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca |
+| `facilitiesSummary(state, data, report, "research", used)` | `{ units, buildings }` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca e per tipo di edificio |
 | `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
 | `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 

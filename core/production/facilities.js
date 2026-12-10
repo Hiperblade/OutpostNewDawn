@@ -17,30 +17,62 @@ function facilityState(building, work)
 	return status === "idle" || status === "active" ? status : "stopped";
 }
 
+/** Gli edifici completati che producono unità della categoria (un edificio completato nel turno non ha ancora lavoro). */
+const facilitiesOf = (state, data, category) => state.buildings.filter((building) => !building.construction && unitsOf(data, building, category).length > 0);
+
+/**
+ * Che cosa manca per pagare un punto di uno studio o di una ricetta (docs/core/production.md): le unità della categoria
+ * che nessun edificio completato produce (`facility`; uno fermo o a riposo conta, basta rimetterlo in funzione) e i
+ * materiali conservati che in magazzino non bastano (`stock`). La manodopera non è un materiale e non manca mai qui.
+ * @returns {{ material: string, reason: "facility" | "stock" }[]} nell'ordine del costo
+ */
+export function missingFor(state, data, costPerPoint, category)
+{
+	const produced = new Set(facilitiesOf(state, data, category).flatMap((building) => unitsOf(data, building, category)));
+	return Object.entries(costPerPoint).flatMap(([material, amount]) =>
+	{
+		const info = data.materials[material];
+		if(info?.category === category)
+		{
+			return produced.has(material) ? [] : [{ material, reason: "facility" }];
+		}
+		return info && !info.flow && (state.stock[material] ?? 0) < amount ? [{ material, reason: "stock" }] : [];
+	});
+}
+
+/** Quanti edifici sono attivi, fermi e a riposo. */
+function countStates(buildings, report)
+{
+	const states = buildings.map((each) => facilityState(each, report.work[each.id]));
+	const count = (wanted) => states.filter((each) => each === wanted).length;
+	return { active: count("active"), stopped: count("stopped"), idle: count("idle") };
+}
+
 /**
  * @param {object} state lo stato alla fine del turno
  * @param {object} report il resoconto del turno, con `work`
  * @param {string} category la categoria delle unità
  * @param {Record<string, number>} used le unità usate nel turno dalla coda
- * @returns {{ unit, produced, used, active, stopped, idle }[]} nell'ordine dei materiali
+ * @returns {{ units: { unit, produced, used, active, stopped, idle }[], buildings: { building, active, stopped, idle }[] }}
+ *   per unità nell'ordine dei materiali, per tipo di edificio nell'ordine dei dati
  */
 export function facilitiesSummary(state, data, report, category, used)
 {
 	// Un edificio completato nel turno comincia dal turno dopo: non ha ancora un lavoro da contare.
-	const facilities = state.buildings.filter((building) => !building.construction && report.work?.[building.id] && unitsOf(data, building, category).length > 0);
+	const facilities = facilitiesOf(state, data, category).filter((building) => report.work?.[building.id]);
 	const units = Object.keys(data.materials).filter((unit) => facilities.some((each) => unitsOf(data, each, category).includes(unit)));
-	return units.map((unit) =>
-	{
-		const producers = facilities.filter((each) => unitsOf(data, each, category).includes(unit));
-		const states = producers.map((each) => facilityState(each, report.work[each.id]));
-		const count = (wanted) => states.filter((each) => each === wanted).length;
-		return {
-			unit,
-			produced: producers.reduce((total, each) => total + (report.work[each.id].production[unit] ?? 0), 0),
-			used: used[unit] ?? 0,
-			active: count("active"),
-			stopped: count("stopped"),
-			idle: count("idle")
-		};
-	});
+	const types = Object.keys(data.buildings).filter((type) => facilities.some((each) => each.building === type));
+	return {
+		units: units.map((unit) =>
+		{
+			const producers = facilities.filter((each) => unitsOf(data, each, category).includes(unit));
+			return {
+				unit,
+				produced: producers.reduce((total, each) => total + (report.work[each.id].production[unit] ?? 0), 0),
+				used: used[unit] ?? 0,
+				...countStates(producers, report)
+			};
+		}),
+		buildings: types.map((building) => ({ building, ...countStates(facilities.filter((each) => each.building === building), report) }))
+	};
 }

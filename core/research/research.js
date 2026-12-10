@@ -7,6 +7,7 @@
 
 import { OK } from "../map/placement.js";
 import { payPoints, addAmounts } from "../production/queues.js";
+import { missingFor } from "../production/facilities.js";
 
 /** Dove ogni tipo di voce sta negli sblocchi di uno studio. */
 const UNLOCK_LISTS = { building: "buildings", recipe: "recipes" };
@@ -194,8 +195,9 @@ export function advanceResearch(state, data, addFact)
 
 /**
  * Gli studi come li vede il giocatore, nell'ordine dei dati: { id, status, progress, points, costPerPoint, advance,
- * turnsLeft }. `status` è quello di studyStatus, ma "queued" per uno studio in coda; `advance` sono i punti fatti nel
- * turno di `report` (il turno previsto) e `turnsLeft` i turni stimati a quel ritmo, null se lo studio non avanza.
+ * turnsLeft, missing }. `status` è quello di studyStatus, ma "queued" per uno studio in coda; `advance` sono i punti fatti
+ * nel turno di `report` (il turno previsto) e `turnsLeft` i turni stimati a quel ritmo, null se lo studio non avanza;
+ * `missing` i laboratori che mancano (missingFor), solo per gli studi disponibili o in coda.
  */
 export function studiesProgress(state, data, report)
 {
@@ -204,14 +206,17 @@ export function studiesProgress(state, data, report)
 	{
 		const progress = state.studies.progress[id] ?? 0;
 		const advance = advanced[id] ?? 0;
+		const status = state.studies.queue.includes(id) ? "queued" : studyStatus(state, data, id);
 		return {
 			id,
-			status: state.studies.queue.includes(id) ? "queued" : studyStatus(state, data, id),
+			status,
 			progress,
 			points: study.points,
 			costPerPoint: costOf(data, id),
 			advance,
-			turnsLeft: advance > 0 ? Math.ceil((study.points - progress) / advance) : null
+			turnsLeft: advance > 0 ? Math.ceil((study.points - progress) / advance) : null,
+			// Che cosa manca conta solo per ciò che si può studiare.
+			missing: status === "available" || status === "queued" ? missingFor(state, data, study.costPerPoint, RESEARCH_CATEGORY) : []
 		};
 	});
 }

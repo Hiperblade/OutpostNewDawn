@@ -125,8 +125,23 @@ test("la Partita dà la lista con quantità posseduta e turni stimati, e le indu
 	const { game } = factoryGame({ standard: 1 });
 	game.setQuantity("dozer", 1);
 	assert.deepEqual(entry(game, "dozer"), {
-		recipe: "dozer", quantity: 1, progress: 0, points: 2, owned: 0, advance: 1, turnsLeft: 2, blocked: null,
+		recipe: "dozer", quantity: 1, progress: 0, points: 2, owned: 0, advance: 1, turnsLeft: 2, blocked: null, missing: [],
 		costPerPoint: { labor: 1, standardUnit: 1, metalOre: 4 }, result: { dozer: 1, fusionWaste: 2, toxicWaste: 1 }
 	});
-	assert.deepEqual(game.getIndustries(), [{ unit: "standardUnit", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }]);
+	assert.deepEqual(game.getIndustries(), {
+		units: [{ unit: "standardUnit", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }],
+		buildings: [{ building: "industrialFactory", active: 1, stopped: 0, idle: 0 }]
+	});
+});
+
+test("una ricetta dice che cosa le manca: un'industria che produca un'unità del costo, o un materiale in magazzino", () =>
+{
+	// 2 Minerali Metallici: bastano per un punto di RoboWorker (2), non di Ruspa (4).
+	const { game } = factoryGame({ cargo: { metalOre: 2 } });
+	assert.deepEqual(entry(game, "roboWorker").missing, []);
+	assert.deepEqual(entry(game, "dozer").missing, [{ material: "metalOre", reason: "stock" }]);
+
+	// L'Industria produce un'altra unità: nessuno fa le unità standard.
+	const { game: other } = factoryGame({ extra: { industrialFactory: { consumption: {}, staff: 0, production: { chemicalUnit: 1 } } } });
+	assert.deepEqual(entry(other, "dozer").missing, [{ material: "standardUnit", reason: "facility" }]);
 });

@@ -728,7 +728,10 @@ class Game
 		return this.#state.studies.queue.map((id) => studies.find((study) => study.id === id));
 	}
 
-	/** I laboratori del turno previsto per unità di ricerca: { unit, produced, used, active, stopped, idle }. */
+	/**
+	 * I laboratori del turno previsto: per unità di ricerca { unit, produced, used, active, stopped, idle } e per tipo di
+	 * edificio { building, active, stopped, idle }.
+	 */
 	getLabs()
 	{
 		const { state, report } = this.#forecastTurn();
@@ -744,7 +747,7 @@ class Game
 		return productionList(this.#state, this.#data, this.#forecastTurn().report);
 	}
 
-	/** Le industrie del turno previsto per unità di produzione: { unit, produced, used, active, stopped, idle }. */
+	/** Le industrie del turno previsto, come getLabs per le unità di produzione. */
 	getIndustries()
 	{
 		const { state, report } = this.#forecastTurn();
