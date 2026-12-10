@@ -1,13 +1,12 @@
 /**
  * La partita libera (docs/ui/ui.md, "Partita libera"), nei primi due passi: 1) pianeta e sito, con i modificatori
- * ambientali, la minimappa e le statistiche; 2) obiettivi finali e l'interruttore unico degli eventi. Il terzo passo è
+ * ambientali e il riepilogo del sito; 2) obiettivi finali e l'interruttore unico degli eventi. Il terzo passo è
  * la schermata del Carico. Indietro si può sempre; a lato il riepilogo delle scelte.
  */
 
 import { element, bar, group, button } from "../shared/dom.js";
 import { freeGameMission, sitePreview } from "../../core/game/game.js";
 import { freeGameView, initialChoices, randomSite, FREE_GAME_STEPS } from "./start-views.js";
-import { minimap } from "../shared/minimap.js";
 
 /** Il passo Pianeta e sito. */
 function siteStep(view, data, getText, choose)
@@ -16,7 +15,8 @@ function siteStep(view, data, getText, choose)
 	{
 		const card = group(`planet-card${planet.selected ? " selected" : ""}`, [
 			Object.assign(element("img", "planet-image"), { src: `images/planets/${planet.image}`, alt: "" }),
-			element("div", "card-title", getText("planetTitle", { planet: planet.id, type: planet.type })),
+			element("div", "card-title", getText(planet.id)),
+			element("div", "card-subtitle", getText(planet.type)),
 			...planet.environment.map(({ key, value }) => group("modifier", [
 				element("span", "modifier-name", getText(`environment.${key}`)),
 				bar(value / 100, "modifier-fill")
@@ -34,20 +34,16 @@ function siteStep(view, data, getText, choose)
 		card.addEventListener("click", () => choose({ site: site.id }));
 		return card;
 	});
-	const preview = view.preview ? group("site-preview", [
-		minimap(view.preview, data),
-		group("site-stats", [
-			element("div", "card-title", getText("freeGameTerrain")),
-			...Object.entries(view.preview.terrain).map(([leveling, count]) => element("div", "", getText("freeGameCount", { name: leveling, count }))),
-			element("div", "card-title", getText("freeGameResources")),
-			...Object.entries(view.preview.resourceCounts).map(([type, count]) => element("div", "", getText("freeGameCount", { name: type, count })))
-		])
+	const stats = view.stats ? group("site-stats", [
+		element("div", "card-title", getText("freeGameTerrain")),
+		...view.stats.terrain.map(({ leveling, percent }) => element("div", "site-stat", getText("freeGamePercent", { name: leveling, percent }))),
+		element("div", "card-title", getText("freeGameMetalVeins", { count: view.stats.metalVeins }))
 	]) : element("div", "start-hint", getText(view.sites.length ? "freeGameChooseSite" : "freeGameChoosePlanet"));
 	return [
 		group("start-row", [button("start-button", getText("freeGameRandom"), () => choose(randomSite(data, Math.random)))]),
 		group("planet-list", planets),
 		group("site-list", sites),
-		preview
+		stats
 	];
 }
 

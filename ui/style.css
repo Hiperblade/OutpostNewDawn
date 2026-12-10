@@ -838,6 +838,7 @@ html, body, #app
 .start-nav { margin-top: 16px; justify-content: flex-end; }
 .start-hint { font-size: 13px; color: rgb(170, 190, 160); }
 .card-title { font-weight: bold; }
+.card-subtitle { font-size: 12px; color: rgb(190, 190, 190); }
 .planet-list, .site-list { display: flex; flex-wrap: wrap; gap: 10px; }
 .planet-card, .site-card
 {
@@ -856,9 +857,9 @@ html, body, #app
 .modifier-name { width: 80px; flex: none; }
 .modifier .fill-bar { flex: 1; }
 .modifier-fill { height: 100%; background: rgb(119, 207, 60); }
-.site-preview { display: flex; gap: 16px; align-items: flex-start; }
 .minimap { width: 200px; image-rendering: pixelated; border: 1px solid rgb(40, 70, 25); }
 .site-stats { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.site-stat { padding-left: 16px; }
 .start-check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
 .mission-list { display: flex; flex-direction: column; gap: 12px; }
 .mission-card { display: flex; gap: 14px; padding: 10px; border: 1px solid rgb(40, 70, 25); }

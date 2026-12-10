@@ -106,13 +106,13 @@ Una sola pagina con una sezione per argomento, una sotto l'altra. Ogni sezione �
 
 Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle scelte a lato:
 
-1. **Pianeta e sito**: con un pulsante "a caso"; per ogni pianeta si vedono i modificatori ambientali, ciascuno con una piccola barra. Per il sito, oltre alla foto, c'è la minimappa generata dal seme con le statistiche (quote del terreno, risorse visibili in superficie).
+1. **Pianeta e sito**: con un pulsante "a caso"; ogni pianeta ha il nome e sotto, più piccolo, il tipo, poi i modificatori ambientali, ciascuno con una piccola barra. Per il sito c'è la foto e, scelto il sito, il riepilogo generato dal seme: il terreno della superficie in percentuale, una riga rientrata per tipo, e quante vene di metallo ci sono in superficie.
 2. **Obiettivi ed eventi imprevisti**: uno o più dei 4 obiettivi finali; un solo interruttore che accende o spegne tutti gli eventi standard.
 3. **Carico**.
 
 - Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
 - Le scelte diventano una missione nel core, con `freeGameMission(data, choices)`, una funzione pura in `core/mission`.
-- `ui/start/free-game.js`; la minimappa (`ui/shared/minimap.js`) disegna la superficie dall'alto, più scura quanto più è difficile da spianare, con le risorse di superficie nel loro colore. L'anteprima del sito (`sitePreview`) si genera solo per il sito scelto. Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
+- `ui/start/free-game.js`; il riepilogo viene dall'anteprima del sito (`sitePreview`), che si genera solo per il sito scelto (`siteSummary` di `ui/start/start-views.js`). Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
 - Il passo degli obiettivi permette anche nessun obiettivo: la partita non si vince mai.
 
 ### Carico
