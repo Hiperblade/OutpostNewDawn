@@ -199,8 +199,15 @@ function colonyOf(game)
 		subsistence: shareOf(population.subsistence),
 		airQuality: shareOf(population.airQuality),
 		wellness: shareOf(population.wellness),
-		happiness: happinessOf(population)
+		happiness: happinessOf(population),
+		energy: energyOf(game.getEnergyBalance())
 	};
+}
+
+/** L'energia della Barra della colonia: il margine del turno previsto, "danger" se la produzione non basta. */
+function energyOf({ production, demand, reserve, capacity })
+{
+	return { margin: production - demand, production, demand, reserve, capacity, level: production < demand ? "danger" : "ok" };
 }
 
 /**

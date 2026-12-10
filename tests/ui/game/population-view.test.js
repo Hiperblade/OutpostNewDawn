@@ -4,7 +4,7 @@ import { loadData } from "../../../core/data/load.js";
 import { buildGameView } from "../../../ui/game/game-view.js";
 import { createGame } from "../../../core/game/game.js";
 import { readData } from "../../helpers/files.js";
-import { populationGame, untilArrival } from "../../helpers/game.js";
+import { populationGame, untilArrival, landedGame } from "../../helpers/game.js";
 
 const data = await loadData(readData);
 const mission = await readData("missions/trial");
@@ -97,4 +97,13 @@ test("il pannello di un edificio che fa arrivare persone ha l'interruttore di co
 	const { panel } = buildGameView(game, gameData, { selected: { x: tile.x, y: tile.y } });
 	assert.deepEqual(panel.colonySwitch, { target: "awakened", on: true });
 	assert.equal(panel.on, null, "al posto del suo interruttore");
+});
+
+test("la Barra della colonia ha l'energia: il margine del turno previsto, verde se basta", () =>
+{
+	const { game } = landedGame({ mission, data });
+	game.advanceTurn();
+	game.advanceTurn();
+	// Il Modulo d'Atterraggio produce 100; il Modulo e le sue parti ne chiedono 4.
+	assert.deepEqual(buildGameView(game, data).colony.energy, { margin: 96, production: 100, demand: 4, reserve: 0, capacity: 0, level: "ok" });
 });

@@ -187,13 +187,13 @@ Disposizione di OutpostTLH:
 
 ### Barra della colonia e obiettivi
 
-- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, Qualità dell'aria, benessere, felicità.
+- A colonne come in OutpostTLH (`ui/shared/colony-bar.js`): per ogni valore un'icona SVG a un colore e sotto il valore, nel colore del suo livello; il nome e il dettaglio stanno nel suggerimento. In gruppi: turno; coloni, lavoratori attivi, cloni, malati; robot; sussistenza, Qualità dell'aria, benessere, felicità; cibo (le scorte); energia (il margine del turno previsto, rosso se la produzione non basta; `colony.energy`); riparazioni (la copertura della manutenzione). Prima dell'atterraggio c'è solo il turno.
 - Soglie: il cibo è rosso se le scorte durano meno di `rules.warnings.foodTurns` turni; sussistenza e Qualità dell'aria sono rosse sotto il pieno. L'andamento confronta il turno previsto con adesso.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
 
 ### Riquadro degli obiettivi
 
-- `ui/game/objectives-box.js`, vista `objectives`: la tappa, gli obiettivi con i requisiti e i turni rimasti; non c'è se la missione non ha niente da mostrare o la colonia prosegue dopo la vittoria. Finché non c'è la minimappa sta sotto i pulsanti degli strati.
+- `ui/game/objectives-box.js`, vista `objectives`: la tappa, gli obiettivi con i requisiti e i turni rimasti; non c'è se la missione non ha niente da mostrare o la colonia prosegue dopo la vittoria. Sta sotto la minimappa e i pulsanti degli strati.
 - Un clic apre il Report sulla sezione Obiettivi, già espansa (`reportSection` del puntatore).
 - Le frasi di obiettivi, requisiti, tappa e turni rimasti sono in `ui/reports/objective-text.js`, un testo per misura; riquadro e Report le condividono. Quali requisiti sono fatti lo dice la Partita (`progress`), non la vista.
 - Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Benessere rosso sotto il pieno, felicità gialla sotto `happyThreshold` (è un bonus). Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; l'energia arriva con il suo ticket. Il clic che apre il Report non c'è ancora.

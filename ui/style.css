@@ -30,11 +30,28 @@ html, body, #app
 	cursor: grabbing;
 }
 
+.colony-bar-group
+{
+	display: flex;
+	gap: 10px;
+	padding: 0 10px;
+	border-left: 1px solid rgb(40, 70, 25);
+}
+
+.colony-bar-group:first-child { border-left: none; padding-left: 0; }
+
+/* Una colonna: l'icona sopra, il valore sotto. */
 .colony-bar-value
 {
-	margin-left: 18px;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	min-width: 28px;
 	pointer-events: auto;
 }
+
+.colony-bar-value svg { width: 16px; height: 16px; }
+.colony-bar-number { font-size: 12px; white-space: nowrap; }
 
 .colony-bar-value.ok
 {
@@ -57,10 +74,11 @@ html, body, #app
 	top: 0;
 	left: 0;
 	right: 0;
-	padding: 6px 12px;
+	display: flex;
+	align-items: center;
+	padding: 3px 12px;
 	background: rgba(0, 0, 0, 0.75);
 	border-bottom: 1px solid rgb(119, 207, 60);
-	font-size: 16px;
 	pointer-events: none;
 }
 
@@ -123,7 +141,7 @@ html, body, #app
 .game-minimap
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	right: 0;
 	width: 220px;
 	background: black;
@@ -132,11 +150,11 @@ html, body, #app
 	cursor: pointer;
 }
 
-/* Sotto la minimappa, a sinistra: la minimappa è larga 220px e alta 220 × 46 / 106 ≈ 96px. */
+/* Sotto la minimappa, a sinistra: la minimappa sta sotto la barra della colonia (38px), è larga 220px e alta 220 × 46 / 106 ≈ 96px. */
 .layer-bar
 {
 	position: absolute;
-	top: 132px;
+	top: 136px;
 	right: 94px;
 	display: flex;
 	gap: 2px;
@@ -355,7 +373,7 @@ html, body, #app
 .report-page
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	left: 50%;
 	bottom: 50px;
 	width: min(640px, 90%);
@@ -530,7 +548,7 @@ html, body, #app
 .studies-page
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	left: 8px;
 	right: 8px;
 	bottom: 50px;
@@ -615,7 +633,7 @@ html, body, #app
 .production-page
 {
 	position: absolute;
-	top: 34px;
+	top: 38px;
 	left: 8px;
 	right: 8px;
 	bottom: 50px;
@@ -667,7 +685,7 @@ html, body, #app
 .objectives-box
 {
 	position: absolute;
-	top: 150px;
+	top: 172px;
 	right: 0;
 	width: 260px;
 	max-height: 40%;

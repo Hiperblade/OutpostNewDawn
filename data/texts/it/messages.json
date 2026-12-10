@@ -252,6 +252,8 @@
 	"colonySick": "Malati {value}",
 	"colonyFood": "Cibo {stock}",
 	"colonyFoodTooltip": "Saldo del turno: {net}; turni di autonomia: {turnsLeft}",
+	"colonyEnergy": "Energia",
+	"colonyEnergyTooltip": "Prodotta {production} su {demand}; riserve {reserve}/{capacity}",
 	"colonySubsistence": "Sussistenza {percent}%",
 	"colonyAirQuality": "Aria {percent}%",
 	"colonyWellness": "Benessere {percent}%",
