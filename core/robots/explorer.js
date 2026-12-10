@@ -113,8 +113,8 @@ export function work(state, data, robot, { addFact, deliver })
 	{
 		return false;
 	}
-	const content = explore(state, data, robot);
-	deliver(content.materials);
-	addFact({ type: "pointExplored", x: robot.x, y: robot.y, materials: content.materials });
+	const { materials, ...found } = explore(state, data, robot);
+	deliver(materials);
+	addFact({ type: "pointExplored", x: robot.x, y: robot.y, ...found, materials });
 	return true;
 }

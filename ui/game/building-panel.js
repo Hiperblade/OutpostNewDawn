@@ -86,8 +86,9 @@ function contentOf(panel, getText)
 		return { lines: [getText("panelHidden")] };
 	}
 	return {
-		title: getText(panel.morphology),
+		title: panel.name ?? getText(panel.morphology),
 		lines: [
+			...(panel.text ? [panel.text] : []),
 			getText("panelLeveling", { turns: panel.leveling }),
 			panel.resource ? getText("panelResource", { resource: panel.resource }) : getText("panelNoResource"),
 			...(panel.explored === undefined ? [] : [getText(panel.explored ? "panelExplored" : "panelNotExplored")])

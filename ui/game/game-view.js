@@ -342,13 +342,13 @@ function reportOf(game)
 
 /**
  * Le risorse della mappa dello strato (Game.getMapResources) con la loro immagine: un punto di interesse ha quella
- * del suo aspetto.
- * @returns {{ type: string, x: number, y: number, image: string, explored?: boolean }[]}
+ * del suo aspetto, e il nome e il testo se la missione glieli dà.
+ * @returns {{ type: string, x: number, y: number, image: string, explored?: boolean, name?: string, text?: string }[]}
  */
 function visibleResources(game, data, layer)
 {
-	return game.getMapResources(layer).map(({ type, x, y, aspect, explored }) => ({
-		type, x, y, explored,
+	return game.getMapResources(layer).map(({ type, x, y, aspect, explored, name, text }) => ({
+		type, x, y, explored, name, text,
 		image: resourceImage(aspect ? data.resources[type].aspects[aspect] : data.resources[type].image)
 	})).filter((resource) => !resource.image.endsWith("undefined"));
 }
@@ -398,7 +398,7 @@ function panelOf(game, data, tile, layer, resources, planet)
 	return {
 		kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null,
 		image: resource?.image ?? terrainImage(planet.type, layer, leveling),
-		...(resource?.type === "pointOfInterest" ? { explored: resource.explored } : {})
+		...(resource?.type === "pointOfInterest" ? { explored: resource.explored, name: resource.name, text: resource.text } : {})
 	};
 }
 

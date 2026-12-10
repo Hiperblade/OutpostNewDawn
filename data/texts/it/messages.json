@@ -41,6 +41,8 @@
 	"panelDebrisOf": "Erano {item}",
 	"robotsWaiting": "{count} robot fermi: mancano unità di controllo",
 	"pointExplored": "Un Robot Esploratore è tornato da un punto di interesse",
+	"pointExploredNamed": "Un Robot Esploratore è tornato da {name}",
+	"pointExploredStory": "Un Robot Esploratore è tornato da {name}: {text}",
 	"statusDemolishing": "In demolizione",
 	"reason.demolishing": "In demolizione",
 	"demolish": "Demolisci",

@@ -184,13 +184,23 @@ export function advanceResearch(state, data, addFact)
 		state.studies.progress[study] = done + gained;
 		if(done + gained >= points)
 		{
-			state.studies.completed.push(study);
-			delete state.studies.progress[study];
-			dequeue(state, study);
+			completeStudy(state, study);
 			addFact({ type: "studyCompleted", study });
 		}
 	}
 	return { advanced, used };
+}
+
+/** Completa uno studio: esce dalla coda e perde l'avanzamento. Uno già completato resta com'è. */
+export function completeStudy(state, study)
+{
+	if(state.studies.completed.includes(study))
+	{
+		return;
+	}
+	state.studies.completed.push(study);
+	delete state.studies.progress[study];
+	dequeue(state, study);
 }
 
 /**

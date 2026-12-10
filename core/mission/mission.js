@@ -6,6 +6,7 @@
  * quelli sempre attivi, "turnLimit" per il limite di turni tradotto in condizione di sconfitta.
  */
 
+import { checkMissionMap } from "./mission-map.js";
 import { MEASURES, checkMeasure } from "./measures/index.js";
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js";
 import { checkEvent, checkEnvironment } from "../events/validate.js";
@@ -104,6 +105,7 @@ export function validateMission(mission, data)
 	const report = (where, problem) => errors.push(`${where}: ${problem}`);
 	checkGeneral(mission, data, report);
 	checkStudies(mission, data, report);
+	checkMissionMap(mission, data, report);
 	if(mission.turnLimit !== undefined && !(Number.isInteger(mission.turnLimit) && mission.turnLimit > 0))
 	{
 		report("turnLimit", `${mission.turnLimit} non è un numero di turni`);

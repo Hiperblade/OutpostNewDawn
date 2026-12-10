@@ -31,6 +31,7 @@ import { initialProduction, checkSetQuantity, setQuantity, productionList, PRODU
 import { checkReorder, reorder } from "../production/queues.js";
 import { facilitiesSummary } from "../production/facilities.js";
 import { validateMission } from "../mission/mission.js";
+import { placeMissionMap } from "../mission/mission-map.js";
 import { initialOutcome, objectivesStatus, checkPlaying, checkContinue, continueAfterVictory, isLost } from "../mission/outcome.js";
 import { serialize, deserialize, writeSave, readSave, removeSave, listSaves, isManualSlot, AUTOSAVE, readCampaignProgress, writeCampaignProgress } from "../save/save.js";
 import { withMissionWon } from "../mission/campaign.js";
@@ -91,7 +92,8 @@ export function createGame({ mission, cargo = mission.cargo ?? {}, data, seed, s
 			planet: mission.planet,
 			size: site.size,
 			layers: Object.fromEntries(Object.entries(site.layers).map(([layer, cells]) => [layer, Array.from(cells)])),
-			resources: site.resources,
+			// Le risorse generate e, al loro posto, quelle della missione (docs/core/mission.md, "Mappa della missione").
+			resources: placeMissionMap(site.resources, mission, data),
 			landing: site.landing,
 			// La superficie è tutta rivelata; qui le caselle rivelate degli altri strati.
 			revealed: { underground: [], deep: [] },

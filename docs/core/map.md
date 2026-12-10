@@ -51,7 +51,7 @@ Ogni robot al lavoro usa un'unità di controllo a turno, in ordine di invio: se 
 
 Le miniere (`placement.robot: "miner"`) si piazzano solo col RoboMiner: non sono nel selettore e `place` le rifiuta col motivo `needsRobot`. La parte sulla risorsa richiesta va bene anche su terreno inaccessibile, il pozzo sotto anche su una casella nascosta, come ogni parte sotto lo strato più alto.
 
-I giacimenti di superficie diventano conosciuti alla chiusura del turno, quando sono entro `rules.knownDepositDistance` caselle da un edificio o un cantiere, e restano tali (`state.site.known`); ogni tipo mai visto è una scoperta. I punti di interesse (`rules.playableSite.pointsOfInterest` per sito, in superficie) si vedono sempre; per ora il loro contenuto è quello del tipo di pianeta (`pointOfInterestContent`) e lo stato ricorda solo quali sono esplorati (`state.site.explored`).
+I giacimenti di superficie diventano conosciuti alla chiusura del turno, quando sono entro `rules.knownDepositDistance` caselle da un edificio o un cantiere, e restano tali (`state.site.known`); ogni tipo mai visto è una scoperta. I punti di interesse (`rules.playableSite.pointsOfInterest` per sito, in superficie, più quelli della missione) si vedono sempre; il contenuto è quello del punto, se la missione glielo dà, altrimenti quello del tipo di pianeta (`pointOfInterestContent`), e lo stato ricorda quali sono esplorati (`state.site.explored`). Le risorse della missione con `known` sono conosciute da subito ([mission.md](mission.md), "Mappa della missione").
 
 ## Interfaccia
 
@@ -102,7 +102,7 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 
 | Funzione | Restituisce |
 |---|---|
-| `robotsStep(state, context)` | passo del turno: il lavoro dei robot, in ordine di invio, finché ci sono unità di controllo. Il resoconto ha in `robots` `{ controlUnits: { available, used }, waiting }`. Fatti: `tileLevelled`, `buildingDemolished`, `debrisCleared`, `tilesRevealed`, `discovery`, `pointExplored` `{ x, y, materials }`, `robotsWaiting` `{ count }` |
+| `robotsStep(state, context)` | passo del turno: il lavoro dei robot, in ordine di invio, finché ci sono unità di controllo. Il resoconto ha in `robots` `{ controlUnits: { available, used }, waiting }`. Fatti: `tileLevelled`, `buildingDemolished`, `debrisCleared`, `tilesRevealed`, `discovery`, `pointExplored` `{ x, y, name?, text?, materials, studies }`, `robotsWaiting` `{ count }` |
 | `availableRobots(state, type)` | quanti robot di quel tipo sono liberi: le scorte meno quelli al lavoro |
 | `checkRobot(state, data, item, tile, layer, { controlUnits })` / `previewRobot` (stessi argomenti) / `placeRobot(state, data, item, tile, layer)` | il controllo e il comando per mettere al lavoro un robot, chiamati da `canPlace` e `place`; `controlUnits` sono le unità del turno previsto. Ogni robot è un modulo (`dozer.js`, `digger.js`, `miner.js`, `explorer.js`) con `check`, `place` e `work` |
 | `demolitionProblem(state, data, building)` / `removeBuilding(state, building)` | `core/buildings/demolition.js`: se l'edificio si può demolire (`indestructible`, `alreadyDemolishing`) e la sua rimozione |
