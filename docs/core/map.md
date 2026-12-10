@@ -9,9 +9,10 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
 - **Creazione**: dal file del sito (o dal seme) e dall'abbondanza del tipo di pianeta si decidono subito i tre strati e tutte le risorse. Nulla si estrae a caso durante la partita.
 - **Piazzamento**: un solo controllo, usato sia per l'anteprima sia per il comando, che restituisce `ok` oppure `{ reason, data }`. Controlla:
   - punto di piazzamento: la risorsa richiesta (`requires`) è lì;
-  - ogni parte: dentro il sito, casella rivelata, nessun edificio né risorsa nel suo strato. La parte di sotto di un passaggio fra strati (`verticalPassage`) può stare su una casella nascosta: è lui che la rivela;
+  - ogni parte: dentro il sito, casella rivelata, nessun edificio né risorsa nel suo strato. Le parti sotto lo strato più alto possono stare su caselle nascoste e non spianate;
   - parti nello strato più alto: casella spianata, se `levelGround` (vero se non indicato);
   - nessuna parte su una casella inaccessibile;
+  - a cantiere finito tutte le caselle dell'edificio diventano spianate (anche quelle di chi ha `levelGround: false`, come il Modulo d'Atterraggio e le miniere), e quelle sotto lo strato più alto rivelate, con le loro scoperte; demolito, l'edificio lascia terreno spianato;
   - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati, tranne la spianatura: al completamento il dispiegamento spiana le loro caselle;
   - limite per colonia, costo di piazzamento; il lancio da un Silos, quando serve, lo controlla `core/orbit` ([orbit.md](orbit.md)).
   I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `missingResource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). `missingResource` dice che sul punto di piazzamento manca la risorsa richiesta (`requires`), con il suo tipo in `resource`; il punto di piazzamento con la risorsa richiesta non ha il motivo `resource`. Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
@@ -47,7 +48,7 @@ La demolizione è un comando della Partita (`demolish`, o la Ruspa su un edifici
 
 Ogni robot al lavoro usa un'unità di controllo a turno, in ordine di invio: se non bastano, gli ultimi stanno fermi (fatto `robotsWaiting`). Un nuovo robot si manda solo se le unità del turno previsto superano i robot al lavoro. Il RoboMiner non resta al lavoro e non ne usa. I robot restano nelle scorte mentre lavorano, quindi tengono il loro posto in Rimessa. L'usura (il deterioramento dei robot) arriva con un suo ticket.
 
-Le miniere (`placement.robot: "miner"`) si piazzano solo col RoboMiner: non sono nel selettore e `place` le rifiuta col motivo `needsRobot`. La parte sulla risorsa richiesta va bene anche su terreno inaccessibile, il pozzo sotto anche su una casella nascosta (`placement.hiddenBelow`).
+Le miniere (`placement.robot: "miner"`) si piazzano solo col RoboMiner: non sono nel selettore e `place` le rifiuta col motivo `needsRobot`. La parte sulla risorsa richiesta va bene anche su terreno inaccessibile, il pozzo sotto anche su una casella nascosta, come ogni parte sotto lo strato più alto.
 
 I giacimenti di superficie diventano conosciuti alla chiusura del turno, quando sono entro `rules.knownDepositDistance` caselle da un edificio o un cantiere, e restano tali (`state.site.known`); ogni tipo mai visto è una scoperta. I punti di interesse (`rules.playableSite.pointsOfInterest` per sito, in superficie) si vedono sempre; per ora il loro contenuto è quello del tipo di pianeta (`pointOfInterestContent`) e lo stato ricorda solo quali sono esplorati (`state.site.explored`).
 

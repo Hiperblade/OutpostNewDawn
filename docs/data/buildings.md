@@ -61,9 +61,8 @@ In cima:
 | `layer` | strato del punto di piazzamento |
 | `parts` | almeno una. `dx`, `dy`: posizione rispetto al punto di piazzamento; `layer`: strati sotto quello del punto di piazzamento (0, 1, 2); `image`: vedi sotto |
 | `requires` | tipo di risorsa che deve stare sul punto di piazzamento, anche per un edificio esteso; quella casella va bene anche su terreno inaccessibile |
-| `hiddenBelow` | le parti sotto lo strato più alto possono stare su caselle nascoste: il pozzo delle miniere |
 | `robot` | il robot che piazza l'edificio, e solo lui: `"miner"` per le miniere, che il RoboMiner apre sul giacimento. Non è nel selettore degli edifici |
-| `levelGround` | le parti nello strato più alto dell'edificio richiedono terreno spianato. Vale `true` se non indicato; `false` per i Moduli d'Atterraggio e le miniere |
+| `levelGround` | le parti nello strato più alto dell'edificio richiedono terreno spianato. Vale `true` se non indicato; `false` per i Moduli d'Atterraggio e le miniere, che si piazzano anche su terreno grezzo. A cantiere finito tutte le caselle dell'edificio diventano spianate, e quelle sotto lo strato più alto rivelate |
 | `limit` | numero massimo nella colonia, costruiti o in cantiere (0 = nessun limite) |
 | `cost` | materiali consumati una volta, al piazzamento |
 | `launch` | si piazza consumando un lancio e il propellente (satelliti, componenti della navicella, Modulo d'Atterraggio Automatizzato) |

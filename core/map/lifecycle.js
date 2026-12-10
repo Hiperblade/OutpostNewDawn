@@ -48,7 +48,8 @@ export function placeItem(state, data, item, tile, layer)
 }
 
 /**
- * Il cantiere diventa edificio: dispiega gli edifici di `deploys` come cantieri, spianando le loro caselle,
+ * Il cantiere diventa edificio: spiana le caselle di tutte le sue parti e rivela quelle sotto lo strato più alto,
+ * dispiega gli edifici di `deploys` come cantieri, spianando le loro caselle,
  * consegna `delivers` e il carico iniziale, rivela le caselle intorno alla parte più bassa (`revealsNearTiles`).
  * @param {{ addFact: (fact: object) => void, deliver: (materials: object) => void }} turn i fatti del resoconto e
  *   le consegne del registro del turno (createLedger)
@@ -58,6 +59,11 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 	const { lifecycle } = data.buildings[building.building];
 	building.construction = null;
 	const { size, layers } = state.site;
+	const parts = partsOf(data, building.building, building, building.layer);
+	for(const part of parts)
+	{
+		layers[part.layer][tileIndex(size, part.x, part.y)] = LEVELING.levelled;
+	}
 	for(const deployment of deploymentsOf(data, building.building, building))
 	{
 		// Si spiana solo lo strato più alto, come chiede il piazzamento.
@@ -78,6 +84,11 @@ export function completeBuilding(state, data, building, { addFact, deliver })
 	if(lifecycle?.revealsNearTiles)
 	{
 		revealAround(state, data, building, lifecycle.revealsNearTiles, addFact);
+	}
+	// Dopo i dintorni (che hanno il loro fatto), le caselle delle parti di sotto ancora nascoste.
+	for(const part of parts.filter((each) => !each.top))
+	{
+		discoverResources(state, data, revealTiles(state, part, 0, part.layer), part.layer, addFact);
 	}
 	if(lifecycle?.opensSlots)
 	{

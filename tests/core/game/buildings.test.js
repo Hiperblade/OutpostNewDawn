@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadData } from "../../../core/data/load.js";
 import { readData } from "../../helpers/files.js";
-import { landedGame, clearRow, offset, levelTiles, buildingAt as at, completeAt } from "../../helpers/game.js";
+import { landedGame, clearRow, offset, levelTiles, buildingAt as at, workData, workGame } from "../../helpers/game.js";
 
 const data = await loadData(readData);
 const mission = await readData("missions/trial");
@@ -30,22 +30,20 @@ test("un edificio con più parti si piazza se tutte le parti sono libere e spian
 	assert.equal(game.canPlace("pipeSurface", second, "surface").reason, "occupied", "anche la seconda parte occupa la sua casella");
 });
 
-test("un edificio su due strati chiede la casella di sotto rivelata, ma spianata solo quella di sopra", () =>
+test("un edificio senza terreno spianato e su due strati: la parte di sotto va anche su una casella nascosta; completato, rivela e spiana tutte le sue caselle", () =>
 {
-	const gameData = dataWith({ tokamak: {} });
-	gameData.buildings.verticalPipeSurface.lifecycle.revealsNearTiles = 40;
-	const { game, center } = landedGame({ mission, data: gameData });
-	const [tile] = levelTiles(game, clearRow(game, center, 1, 5));
-	assert.equal(game.canPlace("tokamak", tile, "surface").reason, "notRevealed");
-
-	// Un Condotto verticale accanto alla rete rivela il sottosuolo intorno.
-	const pipe = [[0, -2], [2, -1], [1, -2], [-2, 0], [-2, 1], [0, 2]].map(([dx, dy]) => offset(center, dx, dy))
-		.find((candidate) => game.canPlace("dozer", candidate, "surface") === "ok");
-	levelTiles(game, [pipe]);
-	assert.equal(game.place("verticalPipeSurface", pipe, "surface"), "ok");
-	completeAt(game, pipe);
-	assert.equal(game.place("tokamak", tile, "surface"), "ok");
-	assert.deepEqual(game.getParts("tokamak", tile, "surface").map((part) => part.layer), ["surface", "underground"]);
+	// workData: il Tokamak si costruisce in un turno, senza terreno spianato; la riga di workGame è sgombra, non spianata.
+	const { game } = workGame({ mission, data: workData(data, { tokamak: {} }), items: ["tokamak"] });
+	const tokamak = game.getState().buildings.find((building) => building.building === "tokamak");
+	assert.equal(tokamak.construction, null);
+	const { site } = game.getState();
+	for(const part of game.getParts("tokamak", tokamak, "surface"))
+	{
+		const index = part.x + part.y * site.size.x;
+		assert.equal(site.layers[part.layer][index], 0, `spianata in ${part.layer}`);
+		assert.ok(part.layer === "surface" || site.revealed[part.layer].includes(index), `rivelata in ${part.layer}`);
+	}
+	assert.ok(game.getParts("tokamak", tokamak, "surface").some((part) => part.layer === "underground"));
 });
 
 test("un edificio che chiede una risorsa va sul suo giacimento; altrove ha il motivo missingResource", () =>

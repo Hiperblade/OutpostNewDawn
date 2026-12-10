@@ -185,8 +185,7 @@ export function itemProblem(state, data, item, layer, robot)
  * Le parti nello strato più alto chiedono terreno spianato se `levelGround` (vero se non indicato);
  * la parte sulla risorsa richiesta (`requires`) va bene anche su terreno inaccessibile;
  * le parti dispiegate no, perché il dispiegamento spiana le sue caselle. Nessuna parte va su una casella inaccessibile.
- * La parte di sotto di un passaggio fra strati (`verticalPassage`) può stare su una casella nascosta: è lui che la rivela;
- * così anche le parti di sotto di chi ha `placement.hiddenBelow` (il pozzo di una miniera).
+ * Le parti sotto lo strato più alto possono stare su caselle nascoste: al completamento l'edificio le rivela.
  * @returns {{ x: number, y: number, layer: string, problem: object | null }[]}
  */
 export function previewPlacement(state, data, item, tile, layer)
@@ -200,7 +199,7 @@ export function previewPlacement(state, data, item, tile, layer)
 	const own = partsOf(data, item, tile, layer).map((part) => ({
 		part,
 		levelled: part.top && building.placement.levelGround !== false,
-		hidden: !part.top && (building.verticalPassage === true || building.placement.hiddenBelow === true),
+		hidden: !part.top,
 		// La risorsa richiesta sta sul punto di piazzamento, nello strato dell'edificio.
 		requires: part.top && part.x === tile.x && part.y === tile.y ? building.placement.requires ?? null : null
 	}));
