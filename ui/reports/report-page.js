@@ -1,15 +1,34 @@
 /**
  * La pagina Report (docs/ui/reports.md): sopra la mappa, una sezione sotto l'altra. Ogni sezione chiusa mostra
- * nome, descrizione e riepilogo; un clic la espande. Per ora Edifici fermi, Energia, Manutenzione, Materiali e Spazi,
- * dal turno previsto.
+ * nome, descrizione e riepilogo; un clic la espande. Per ora Eventi in corso, Obiettivi, Notifiche, Edifici fermi, Energia,
+ * Manutenzione, Cibo, Popolazione, Condizioni di vita, Manodopera e robot, Materiali, Spazi e Orbite e lanci; le Notifiche sono
+ * dell'ultimo turno giocato, il resto dal turno previsto.
  * Ogni edificio citato si clicca: il Report si chiude e la mappa si centra su di lui.
  */
+
+import { element, bar, button } from "../shared/dom.js";
+import { pageHeader } from "./page-parts.js";
+import { objectiveRows, stageText, turnsLeftText } from "./objective-text.js";
+import { noticeText, hasDanger } from "../shared/notices.js";
 
 /**
  * Le sezioni, in ordine fisso: id, testi, chi ne disegna riepilogo e dettagli, e se hanno un problema (bordo rosso).
  * Le funzioni sono dichiarate più sotto.
  */
 const SECTIONS = [
+	{
+		id: "events", name: "reportEvents", description: "reportEventsDescription",
+		summary: eventsSummary, details: eventsDetails, problem: ({ events }) => events.active.length > 0, shown: ({ events }) => events !== null
+	},
+	{
+		id: "objectives", name: "reportObjectives", description: "reportObjectivesDescription",
+		summary: objectivesSummary, details: objectivesDetails, problem: () => false, shown: ({ objectives }) => objectives !== null
+	},
+	{
+		id: "notifications", name: "reportNotifications", description: "reportNotificationsDescription",
+		summary: notificationsSummary, details: notificationsDetails,
+		problem: ({ notifications }) => hasDanger(notifications)
+	},
 	{
 		id: "stopped", name: "reportStopped", description: "reportStoppedDescription",
 		summary: stoppedSummary, details: stoppedDetails, problem: () => false
@@ -23,27 +42,76 @@ const SECTIONS = [
 		summary: maintenanceSummary, details: maintenanceDetails, problem: ({ maintenance }) => maintenance.level === "danger"
 	},
 	{
+		id: "food", name: "reportFood", description: "reportFoodDescription",
+		summary: foodSummary, details: foodDetails, problem: ({ food }) => food.level === "danger"
+	},
+	{
+		id: "population", name: "reportPopulation", description: "reportPopulationDescription",
+		summary: populationSummary, details: populationDetails, problem: ({ population }) => population.level === "danger"
+	},
+	{
+		id: "living", name: "reportLiving", description: "reportLivingDescription",
+		summary: livingSummary, details: livingDetails, problem: ({ living }) => living.level === "danger"
+	},
+	{
+		id: "workforce", name: "reportWorkforce", description: "reportWorkforceDescription",
+		summary: workforceSummary, details: workforceDetails, problem: ({ workforce }) => workforce.working.some((robot) => robot.waiting)
+	},
+	{
 		id: "materials", name: "reportMaterials", description: "reportMaterialsDescription",
 		summary: materialsSummary, details: materialsDetails, problem: ({ materials }) => materials.some((row) => row.lost > 0)
 	},
 	{
 		id: "spaces", name: "reportSpaces", description: "reportSpacesDescription",
 		summary: spacesSummary, details: spacesDetails, problem: () => false
+	},
+	{
+		id: "orbit", name: "reportOrbit", description: "reportOrbitDescription",
+		summary: orbitSummary, details: orbitDetails,
+		problem: ({ orbit }) => orbit.satellites.some((satellite) => satellite.expiring), shown: ({ orbit }) => orbit !== null
 	}
 ];
 
-function element(tag, className, text)
+function eventsSummary({ events }, { getText })
 {
-	const node = document.createElement(tag);
-	if(className)
-	{
-		node.className = className;
-	}
-	if(text !== undefined)
-	{
-		node.textContent = text;
-	}
-	return node;
+	return [element("span", "", events.active.map(({ event }) => getText(event)).join(", ") || getText("reportEventsNone"))];
+}
+
+/** Gli eventi in corso con i turni rimasti e ciò che fanno, poi i conti alla rovescia. */
+function eventsDetails({ events }, { getText })
+{
+	return [
+		...events.active.map(({ event, turnsLeft }) => element("div", "report-event",
+			`${getText(event)} · ${getText(turnsLeft > 0 ? "reportEventTurns" : "reportEventEnding", { turns: turnsLeft })} · ${getText(`${event}.description`)}`)),
+		...events.countdowns.map(({ event, turns }) => element("div", "report-event", getText("reportEventCountdown", { event, turns })))
+	];
+}
+
+/** Quante notifiche per livello. */
+function notificationsSummary({ notifications }, { getText })
+{
+	const count = (level) => notifications.filter((notice) => notice.level === level).length;
+	return [element("span", "", getText("reportNotificationsSummary", { danger: count("danger"), warning: count("warning"), info: count("info") }))];
+}
+
+function notificationsDetails({ notifications }, { getText })
+{
+	return notifications.map((notice) => element("div", `report-notice ${notice.level}`, noticeText(notice.fact, getText)));
+}
+
+function objectivesSummary({ objectives }, { getText })
+{
+	const parts = [
+		stageText(objectives.stage, getText),
+		getText("reportObjectivesProgress", objectives.progress),
+		turnsLeftText(objectives.turnsLeft, getText)
+	];
+	return [element("span", "", parts.filter(Boolean).join(" · "))];
+}
+
+function objectivesDetails({ objectives }, { getText })
+{
+	return objectiveRows(objectives.objectives, getText);
 }
 
 /** Un edificio citato: un clic lo mostra sulla mappa. */
@@ -72,16 +140,6 @@ function balanceBar(production, demand)
 	difference.style.width = `${(Math.abs(production - demand) / top) * 100}%`;
 	bar.append(covered, difference);
 	return bar;
-}
-
-/** Una barra con la parte `share` (da 0 a 1) riempita nel colore `fillClass`. */
-function bar(share, fillClass)
-{
-	const outer = element("div", "fill-bar");
-	const fill = element("div", fillClass);
-	fill.style.width = `${Math.min(1, share) * 100}%`;
-	outer.append(fill);
-	return outer;
 }
 
 /** La barra di riempimento: l'occupato sulla capacità; piena o oltre è rossa. */
@@ -135,6 +193,117 @@ function maintenanceDetails({ maintenance }, context)
 	];
 }
 
+function foodSummary({ food }, { getText })
+{
+	return [
+		balanceBar(food.production, food.consumption + food.need),
+		element("span", "", getText("reportFoodSummary", food)),
+		...(food.turnsLeft !== null ? [element("span", food.level === "danger" ? "report-chip" : "", getText("reportFoodTurns", food))] : [])
+	];
+}
+
+/** Chi produce e chi consuma il cibo, e quanto ne mangiano coloni e cloni. */
+function foodDetails({ food }, context)
+{
+	return [
+		element("div", "", context.getText("reportFoodEaters", food)),
+		...buildingList(context, "reportProducers", food.producers),
+		...buildingList(context, "reportConsumers", food.consumers)
+	];
+}
+
+/** La barra della popolazione: una parte per fase, in proporzione al totale. */
+function phaseBar(phases, total, getText)
+{
+	const outer = element("div", "phase-bar");
+	for(const [phase, count] of Object.entries(phases).filter(([, each]) => each > 0))
+	{
+		const part = element("div", `phase-${phase}`);
+		part.style.width = `${(count / total) * 100}%`;
+		part.title = getText("reportPhase", { phase: getText(`phase.${phase}`), count });
+		outer.append(part);
+	}
+	return outer;
+}
+
+function populationSummary({ population }, { getText })
+{
+	return [
+		phaseBar(population.phases, population.total, getText),
+		element("span", "", getText("reportPopulationSummary", population)),
+		element("span", "", getText("reportSick", population))
+	];
+}
+
+/** Le persone per fase, gli arrivi in preparazione e le morti del turno. */
+function populationDetails({ population }, context)
+{
+	const { getText } = context;
+	return [
+		...Object.entries(population.phases).map(([phase, count]) => element("div", "", getText("reportPhase", { phase: getText(`phase.${phase}`), count }))),
+		...(population.preparing.length > 0 ? [element("div", "report-subtitle", getText("reportPreparing"))] : []),
+		...population.preparing.map((entry) => buildingLink(context, entry.id, getText("reportPreparingEntry", entry))),
+		element("div", "", getText("reportDeaths", population.deaths)),
+		element("div", "", getText("reportIllness", { ...population.illness, cured: population.cured }))
+	];
+}
+
+/** Una riga per bisogno con la barra disponibile/necessario; poi sussistenza, benessere e felicità. */
+function livingSummary({ living }, { getText })
+{
+	return [
+		...living.needs.flatMap((need) => [
+			coverageBar({ available: need.available, needed: need.needed, level: need.met ? "ok" : "danger" }),
+			element("span", "", getText("reportNeed", { ...need, need: getText(`need.${need.need}`) }))
+		]),
+		element("span", "", getText("reportLivingSummary", living))
+	];
+}
+
+/** Gli edifici che producono ciò che soddisfa ogni bisogno. */
+function livingDetails({ living }, context)
+{
+	return living.needs.flatMap((need) => buildingList(context, `need.${need.need}`, need.producers));
+}
+
+/** Un elemento cliccabile che centra la mappa su una casella. */
+function tileLink(context, tile, layer, text)
+{
+	const link = element("button", "report-building", text);
+	link.addEventListener("click", (event) =>
+	{
+		event.stopPropagation();
+		context.focusTile(tile, layer);
+	});
+	return link;
+}
+
+function workforceSummary({ workforce }, { getText })
+{
+	const robots = workforce.types.reduce((sum, type) => ({ working: sum.working + type.working, total: sum.total + type.total }), { working: 0, total: 0 });
+	const waiting = workforce.working.filter((robot) => robot.waiting).length;
+	return [
+		fillBar(workforce.labor.used, workforce.labor.available),
+		element("span", "", getText("reportLabor", workforce.labor)),
+		element("span", "", getText("reportLaborParts", workforce.labor)),
+		element("span", "", getText("reportRobots", robots)),
+		element("span", "", getText("reportControlUnits", workforce.controlUnits)),
+		...(waiting > 0 ? [element("span", "report-chip", getText("reportRobotsWaiting", { count: waiting }))] : [])
+	];
+}
+
+/** Una riga per tipo di robot, poi quelli al lavoro: un clic centra la mappa sulla loro casella. */
+function workforceDetails({ workforce }, context)
+{
+	const { getText } = context;
+	return [
+		...workforce.types.map((type) => element("div", "", getText("reportRobotType", { item: type.type, ...type }))),
+		...(workforce.working.length > 0 ? [element("div", "report-subtitle", getText("reportRobotsWorking"))] : []),
+		...workforce.working.map((robot) => tileLink(context, robot.at, robot.layer,
+			getText(robot.waiting ? "reportRobotWaiting" : "reportRobotWorking", { item: robot.type, task: getText(`task.${robot.task}`) })))
+	];
+}
+
 function materialsSummary({ materials }, { getText })
 {
 	const losing = materials.filter((row) => row.lost > 0).length;
@@ -181,6 +350,46 @@ function spacesDetails({ spaces }, { getText })
 	]);
 }
 
+/** Per orbita una barra dei posti occupati, i lanci disponibili e il satellite che scade per primo. */
+function orbitSummary({ orbit }, { getText })
+{
+	const [first] = orbit.satellites;
+	return [
+		...orbit.orbits.flatMap((row) => [
+			fillBar(row.used, row.total),
+			element("span", "", getText("reportOrbitRow", { ...row, orbit: getText(row.orbit) }))
+		]),
+		element("span", "", getText("reportLaunches", { launches: orbit.launches })),
+		...(orbit.dock ? [element("span", "", getText("reportDock", orbit.dock))] : []),
+		...(first ? [element("span", "", getText("reportFirstExpiry", { item: getText(first.item), turns: first.turnsLeft }))] : [])
+	];
+}
+
+/** I satelliti in orbita con la vita residua, dal primo che scade; poi lo Scalo orbitale con il pulsante della navicella. */
+function orbitDetails({ orbit }, context)
+{
+	const { getText } = context;
+	const satellites = orbit.satellites.length === 0
+		? [element("div", "", getText("reportNoSatellites"))]
+		: orbit.satellites.map((satellite) =>
+			element("div", satellite.expiring ? "report-notice danger" : "", getText("reportSatellite", { item: getText(satellite.item), turns: satellite.turnsLeft })));
+	return [...satellites, ...(orbit.dock ? dockDetails(orbit.dock, context) : [])];
+}
+
+/** I posti dello Scalo orbitale con il componente che c'è, e Lancia la navicella: spento, col motivo, se non può partire. */
+function dockDetails(dock, { getText, send })
+{
+	const problem = dock.problem && getText(dock.problem.reason, {
+		missing: (dock.problem.data.missing ?? []).map((type) => getText(type)).join(", ")
+	});
+	return [
+		element("div", "report-subtitle", getText("reportDockTitle")),
+		...dock.slots.map((slot) => element("div", "", getText("reportDockSlot", { slot: getText(slot.type), item: slot.item ? getText(slot.item) : getText("reportDockEmpty") }))),
+		Object.assign(button("start-button", getText("launchShip"), () => send({ command: "launchShip", args: [] }), dock.problem !== null), { title: problem ?? "" }),
+		...(problem ? [element("div", "", problem)] : [])
+	];
+}
+
 /** Il testo di un motivo, con il materiale se c'è. */
 const reasonText = ({ reason, material }, getText) => getText(`reason.${reason}`, { material });
 
@@ -203,7 +412,8 @@ function stoppedDetails({ stopped }, context)
 
 /**
  * @param {HTMLElement} parent
- * @param {{ getText: Function, toggleReport: Function, focusBuilding: (id: number) => void }} context
+ * @param {{ getText: Function, togglePage: (page: string) => void, focusBuilding: (id: number) => void,
+ *   focusTile: (tile: { x: number, y: number }, layer: string) => void }} context
  */
 export function mount(parent, context)
 {
@@ -212,16 +422,14 @@ export function mount(parent, context)
 	parent.append(page);
 	const expanded = new Set();
 	let report = null;
+	// La sezione che è stata chiesta aprendo il Report: si espande una volta sola, poi decide il giocatore.
+	let opened = null;
 
 	function render()
 	{
-		const header = element("div", "report-header");
-		const close = element("button", "report-close", "×");
-		close.title = context.getText("reportClose");
-		close.addEventListener("click", () => context.toggleReport());
-		header.append(element("span", "report-title", context.getText("reportTitle")), close);
+		const header = pageHeader("report", "reportTitle", context);
 
-		const sections = SECTIONS.map((section) =>
+		const sections = SECTIONS.filter((section) => section.shown?.(report) ?? true).map((section) =>
 		{
 			const box = element("section", "report-section");
 			box.classList.toggle("danger", section.problem(report));
@@ -258,6 +466,11 @@ export function mount(parent, context)
 		{
 			report = view.report;
 			page.hidden = !report;
+			if(view.reportSection && view.reportSection !== opened)
+			{
+				expanded.add(view.reportSection);
+			}
+			opened = view.reportSection;
 			if(report)
 			{
 				render();

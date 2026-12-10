@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadData } from "../../../core/data/load.js";
-import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withReportToggled, withFocus } from "../../../ui/game/pointer.js";
+import { createPointer, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withPageToggled, withFocus } from "../../../ui/game/pointer.js";
 import { readData } from "../../helpers/files.js";
 
 const data = await loadData(readData);
@@ -42,19 +42,20 @@ test("cambiando strato l'edificio scelto si annulla se non va in quello strato; 
 	assert.equal(withLayer(withTool(createPointer(), "pipe"), "deep", data).tool, "pipe");
 });
 
-test("il Report si apre e si chiude; Esc lo chiude prima di tutto il resto", () =>
+test("una pagina si apre e si chiude, aprendone un'altra la prima si chiude; Esc la chiude prima di tutto il resto", () =>
 {
-	const open = withReportToggled(withBuilding(createPointer(), "warehouse"));
-	assert.equal(open.reportOpen, true);
-	assert.deepEqual([cancelled(open).reportOpen, cancelled(open).building], [false, "warehouse"]);
-	assert.equal(withReportToggled(open).reportOpen, false);
+	const open = withPageToggled(withBuilding(createPointer(), "warehouse"), "report");
+	assert.equal(open.page, "report");
+	assert.deepEqual([cancelled(open).page, cancelled(open).building], [null, "warehouse"]);
+	assert.equal(withPageToggled(open, "report").page, null);
+	assert.equal(withPageToggled(open, "production").page, "production");
 });
 
 test("un clic su un edificio del Report lo chiude, va nello strato dell'edificio, lo seleziona e chiede di centrarlo", () =>
 {
-	const open = withReportToggled(withTool(createPointer(), "dozer"));
+	const open = withPageToggled(withTool(createPointer(), "dozer"), "report");
 	const focused = withFocus(open, { x: 4, y: 7, layer: "underground" });
-	assert.deepEqual([focused.reportOpen, focused.layer, focused.selected, focused.tool], [false, "underground", { x: 4, y: 7 }, null]);
+	assert.deepEqual([focused.page, focused.layer, focused.selected, focused.tool], [null, "underground", { x: 4, y: 7 }, null]);
 	assert.deepEqual(focused.focus, { x: 4, y: 7, serial: 1 });
 	assert.equal(withFocus(focused, { x: 4, y: 7, layer: "underground" }).focus.serial, 2, "anche sullo stesso edificio la mappa si ricentra");
 });

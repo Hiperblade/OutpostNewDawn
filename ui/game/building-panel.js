@@ -2,7 +2,8 @@
  * Il pannello dell'edificio (docs/ui/ui.md, "Pannello dell'edificio"), in basso a sinistra sopra la barra
  * degli strumenti. Mostra la casella selezionata: l'edificio che c'è (immagine, nome, stato con i motivi, avanzamento
  * del cantiere, rendimento, produzione e consumo del turno, integrità, precedenza e interruttore) o la casella stessa
- * (morfologia, turni di Ruspa, risorsa). I valori del turno sono quelli previsti: cambiano a ogni comando.
+ * (morfologia, turni di Ruspa, risorsa); sulla mappa orbitale il satellite con la vita residua, o il posto. I valori
+ * del turno sono quelli previsti: cambiano a ogni comando.
  */
 
 import { PRECEDENCES, SHORTAGES } from "../../core/game/game.js";
@@ -13,6 +14,7 @@ const STATUS_TEXTS = {
 	stopped: "statusStopped",
 	idle: "statusIdle",
 	off: "statusOff",
+	demolishing: "statusDemolishing",
 	disconnected: "statusDisconnected"
 };
 
@@ -52,6 +54,18 @@ function contentOf(panel, getText)
 			]
 		};
 	}
+	if(panel.kind === "satellite")
+	{
+		return { image: panel.image, title: getText(panel.item), lines: [getText("panelLifetime", { turns: panel.turnsLeft })] };
+	}
+	if(panel.kind === "component")
+	{
+		return { image: panel.image, title: getText(panel.item), lines: [getText("panelComponent")] };
+	}
+	if(panel.kind === "space")
+	{
+		return { lines: [panel.slot ? getText("panelSlot", { slot: panel.slot }) : getText("panelSpace")] };
+	}
 	if(panel.hidden)
 	{
 		return { lines: [getText("panelHidden")] };
@@ -60,13 +74,15 @@ function contentOf(panel, getText)
 		title: getText(panel.morphology),
 		lines: [
 			getText("panelLeveling", { turns: panel.leveling }),
-			panel.resource ? getText("panelResource", { resource: panel.resource }) : getText("panelNoResource")
+			panel.resource ? getText("panelResource", { resource: panel.resource }) : getText("panelNoResource"),
+			...(panel.explored === undefined ? [] : [getText(panel.explored ? "panelExplored" : "panelNotExplored")])
 		]
 	};
 }
 
 /**
- * I controlli di un edificio: i pulsanti della precedenza e, se non è un cantiere, l'interruttore.
+ * I controlli di un edificio: i pulsanti della precedenza, se non è un cantiere l'interruttore, e se si può
+ * demolire il pulsante Demolisci.
  * Mandano i comandi della Partita.
  */
 function controlsOf(panel, { getText, send })
@@ -90,6 +106,28 @@ function controlsOf(panel, { getText, send })
 		button.className = "building-panel-switch";
 		button.textContent = getText(panel.on ? "switchOff" : "switchOn");
 		button.addEventListener("click", () => send({ command: panel.on ? "turnOff" : "turnOn", args: [panel.id] }));
+		controls.append(button);
+	}
+	if(panel.colonySwitch)
+	{
+		// Vale per tutta la colonia: accende o spegne il tipo di arrivo.
+		const { target, on } = panel.colonySwitch;
+		const button = document.createElement("button");
+		button.className = "building-panel-switch";
+		button.textContent = getText(on ? "colonySwitchOff" : "colonySwitchOn");
+		button.addEventListener("click", () => send({ command: on ? "turnOff" : "turnOn", args: [target] }));
+		controls.append(button);
+	}
+	if(panel.demolish)
+	{
+		// Senza Ruspe libere o già in demolizione il pulsante è spento, col motivo nel suggerimento.
+		const { x, y, layer, problem } = panel.demolish;
+		const button = document.createElement("button");
+		button.className = "building-panel-demolish";
+		button.textContent = getText("demolish");
+		button.disabled = Boolean(problem);
+		button.title = problem ? getText(problem.reason, problem.data) : "";
+		button.addEventListener("click", () => send({ command: "demolish", args: [{ x, y }, layer] }));
 		controls.append(button);
 	}
 	return controls;

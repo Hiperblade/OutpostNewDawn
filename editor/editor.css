@@ -1,0 +1,52 @@
+/* L'editor delle missioni e delle campagne (docs/editor/editor.md). */
+body { margin: 0; font: 14px system-ui, sans-serif; background: #1d1d1f; color: #eee; }
+button { font: inherit; padding: 3px 10px; background: #2f2f33; color: #eee; border: 1px solid #555; border-radius: 3px; cursor: pointer; }
+button:disabled { opacity: 0.4; cursor: default; }
+button.selected { background: #4a7bd0; border-color: #4a7bd0; color: white; }
+input, select, textarea { font: inherit; background: #2a2a2d; color: #eee; border: 1px solid #555; border-radius: 3px; padding: 2px 4px; }
+textarea { width: 100%; min-height: 70px; box-sizing: border-box; font-family: ui-monospace, monospace; }
+fieldset { border: 1px solid #444; border-radius: 4px; margin: 10px 0; padding: 8px 12px; }
+legend { color: #bbb; }
+
+.editor-header { display: flex; align-items: center; gap: 8px; padding: 8px 16px; background: #26262a; border-bottom: 1px solid #444; }
+.editor-header h1 { font-size: 16px; margin: 0 12px 0 0; }
+.editor-header .message { color: #bbb; margin-left: 8px; }
+.resume { display: flex; gap: 8px; align-items: center; padding: 6px 16px; background: #3a3320; }
+.editor-body { display: flex; height: calc(100vh - 50px); }
+.mission-list { width: 220px; flex: none; overflow: auto; padding: 10px; display: flex; flex-direction: column; gap: 4px; border-right: 1px solid #444; }
+.mission-list button { text-align: left; }
+.editor-main { flex: 1; overflow: auto; padding: 10px 16px; }
+
+.toolbar { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+.errors { color: #ff7070; margin: 6px 0; }
+.errors.none { color: #7cd67c; }
+.error-row { cursor: pointer; padding: 1px 0 1px 12px; }
+.error-row:hover { text-decoration: underline; }
+.tabs { display: flex; gap: 4px; margin: 10px 0; border-bottom: 1px solid #444; padding-bottom: 6px; }
+.tabs button.has-errors { color: #ff9090; }
+
+.field { display: flex; align-items: center; gap: 8px; margin: 4px 0; }
+.field > input:not([type=checkbox]), .field > select { min-width: 200px; }
+.field:has(textarea) { flex-direction: column; align-items: stretch; }
+.field.check { gap: 6px; }
+.row { display: flex; align-items: center; gap: 8px; margin: 2px 0; }
+.muted { color: #999; }
+textarea.invalid { border-color: #ff7070; }
+.error { color: #ff7070; }
+.subtitle { margin-top: 8px; color: #bbb; }
+
+.objective { display: flex; flex-wrap: wrap; gap: 4px 14px; padding: 6px; margin: 6px 0; background: #26262a; border-radius: 4px; }
+.objective .field > input, .objective .field > select { min-width: 90px; }
+
+.study-tree { position: relative; width: calc(var(--columns) * 190px); height: calc(var(--rows) * 64px); }
+.study { position: absolute; left: calc(var(--column) * 190px); top: calc(var(--row) * 64px); width: 176px; padding: 4px; box-sizing: border-box;
+	border-radius: 4px; border: 1px solid #555; background: #2a2a2d; font-size: 12px; }
+.study .field { margin: 2px 0 0; }
+.study .field > select { min-width: 0; width: 100%; }
+.study.completed { border-color: #5fae5f; }
+.study.removed { border-color: #c05050; opacity: 0.8; }
+.study.unreachable { border-color: #a07030; opacity: 0.6; }
+
+.minimap { image-rendering: pixelated; width: 600px; max-width: 100%; }
+.campaign-image { max-width: 120px; display: block; margin: 4px 0; }
+.draggable { cursor: grab; padding: 2px 6px; background: #26262a; border-radius: 3px; }

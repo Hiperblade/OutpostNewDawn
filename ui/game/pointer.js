@@ -8,17 +8,30 @@
  * - `lineStart`: mentre si traccia una linea di condotti, la casella dove è cominciata;
  * - `pickerOpen`: se il selettore degli edifici è aperto;
  * - `selected`: la casella selezionata per il pannello, o null;
- * - `reportOpen`: se la pagina Report è aperta;
- * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta.
+ * - `page`: la pagina aperta sopra la mappa (una chiave di PAGES in ui/shared/tools.js), o null; `reportSection`: la
+ *   sezione del Report da espandere quando si apre, o null;
+ * - `seenStage`: l'indice dell'ultima tappa di cui il giocatore ha chiuso la finestra, -1 all'inizio;
+ * - `study` / `recipe`: lo studio scelto nel pannello degli studi e la ricetta scelta in quello della produzione, o null;
+ * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta;
+ * - `savesOpen`: se la finestra dei salvataggi è aperta;
+ * - `dialog`: il riquadro in sovrimpressione sopra tutto, o null: una conferma { kind: "confirm", action, slot } o
+ *   un errore { kind: "error", reason, data } (ui/shared/saves-window.js).
  */
 
-import { LAYERS } from "../shared/layers.js";
+import { LAYERS, ORBIT } from "../shared/layers.js";
+import { placementLayer } from "../../core/game/game.js";
 import { OK } from "../../core/game/game.js";
 
 export function createPointer()
 {
-	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, reportOpen: false, focus: null };
+	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, reportSection: null, study: null, recipe: null, seenStage: -1, focus: null, savesOpen: false, dialog: null };
 }
+
+/** Apre o chiude la finestra dei salvataggi. */
+export const withSavesToggled = (pointer) => ({ ...pointer, savesOpen: !pointer.savesOpen, dialog: null });
+
+/** Mostra un riquadro in sovrimpressione, o lo chiude con null. */
+export const withDialog = (pointer, dialog) => ({ ...pointer, dialog });
 
 /** Sceglie uno strumento, o lo annulla con null: l'edificio scelto si annulla. */
 export const withTool = (pointer, tool) => ({ ...pointer, tool, building: null, lineStart: null });
@@ -28,18 +41,31 @@ export const withBuilding = (pointer, building) => ({ ...pointer, building, tool
 
 export const withPickerToggled = (pointer) => ({ ...pointer, pickerOpen: !pointer.pickerOpen });
 
-export const withReportToggled = (pointer) => ({ ...pointer, reportOpen: !pointer.reportOpen });
+/** Apre o chiude una pagina; aprendone una si chiude quella che era aperta. */
+export const withPageToggled = (pointer, page) => ({ ...pointer, page: pointer.page === page ? null : page, reportSection: null });
+
+/** Apre il Report con una sezione espansa (il riquadro degli obiettivi apre la sezione Obiettivi). */
+export const withReportSection = (pointer, section) => ({ ...pointer, page: "report", reportSection: section });
+
+/** Il giocatore ha chiuso la finestra della tappa `index`. */
+export const withStageSeen = (pointer, index) => ({ ...pointer, seenStage: Math.max(pointer.seenStage, index) });
+
+/** Sceglie lo studio di cui il pannello degli studi mostra le informazioni. */
+export const withStudySelected = (pointer, study) => ({ ...pointer, study });
+
+/** Sceglie la ricetta di cui il pannello della produzione mostra le informazioni. */
+export const withRecipeSelected = (pointer, recipe) => ({ ...pointer, recipe });
 
 /**
- * Un clic su un edificio del Report: il Report si chiude, la mappa va nello strato dell'edificio e si centra su di lui,
- * che resta selezionato per il pannello. Il piazzamento in corso si annulla.
- * @param {{ x: number, y: number, layer: string }} building
+ * Un clic su un edificio o un robot del Report: la pagina si chiude, la mappa va nel suo strato e si centra sulla sua
+ * casella, che resta selezionata per il pannello. Il piazzamento in corso si annulla.
+ * @param {{ x: number, y: number, layer: string }} target
  */
 export function withFocus(pointer, { x, y, layer })
 {
 	return {
 		...pointer,
-		reportOpen: false,
+		page: null,
 		pickerOpen: false,
 		tool: null,
 		building: null,
@@ -56,19 +82,29 @@ export function withFocus(pointer, { x, y, layer })
  */
 export function withLayer(pointer, layer, data)
 {
-	const building = pointer.building && data.buildings[pointer.building].placement.layer === layer ? pointer.building : null;
-	return { ...pointer, layer, building, lineStart: null };
+	const building = pointer.building && placementLayer(data, pointer.building) === layer ? pointer.building : null;
+	// La casella scelta resta fra gli strati del sito, non passa fra il sito e la mappa orbitale.
+	const selected = (layer === ORBIT) === (pointer.layer === ORBIT) ? pointer.selected : null;
+	return { ...pointer, layer, building, lineStart: null, selected };
 }
 
 /**
- * Esc e il tasto destro: chiudono il Report; se è chiuso annullano il piazzamento; se non c'è, chiudono il selettore;
- * se è chiuso, il pannello.
+ * Esc e il tasto destro: chiudono il riquadro in sovrimpressione, poi la finestra dei salvataggi, poi la pagina aperta; se non c'è annullano il piazzamento; se non c'è, chiudono il
+ * selettore; se è chiuso, il pannello.
  */
 export function cancelled(pointer)
 {
-	if(pointer.reportOpen)
+	if(pointer.dialog)
 	{
-		return { ...pointer, reportOpen: false };
+		return { ...pointer, dialog: null };
+	}
+	if(pointer.savesOpen)
+	{
+		return { ...pointer, savesOpen: false };
+	}
+	if(pointer.page)
+	{
+		return { ...pointer, page: null };
 	}
 	if(pointer.tool || pointer.building || pointer.lineStart)
 	{
@@ -81,9 +117,17 @@ export function cancelled(pointer)
 	return { ...pointer, selected: null };
 }
 
-/** Dopo un comando: un edificio esce dalla modalità di piazzamento se il piazzamento è riuscito; condotti e robot no. */
+/** I fatti di un salvataggio non riuscito durante il turno: quello automatico e l'avanzamento della campagna. */
+const SAVE_FAILURES = ["autosaveFailed", "campaignSaveFailed"];
+
+/**
+ * Dopo un comando: un edificio esce dalla modalità di piazzamento se il piazzamento è riuscito; condotti e robot no.
+ * Un turno il cui salvataggio non è riuscito lo dice nel riquadro.
+ */
 export function afterCommand(pointer, intent, result)
 {
 	const placed = intent.command === "place" && result === OK && intent.args[0] === pointer.building;
-	return placed ? { ...pointer, building: null } : pointer;
+	const next = placed ? { ...pointer, building: null } : pointer;
+	const unsaved = result?.facts?.find((fact) => SAVE_FAILURES.includes(fact.type));
+	return unsaved ? withDialog(next, { kind: "error", reason: unsaved.type, data: {} }) : next;
 }

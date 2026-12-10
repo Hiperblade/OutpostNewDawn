@@ -2,12 +2,12 @@
  * Le immagini da caricare (docs/ui/ui.md, "Immagini").
  *
  * L'elenco si ricava dai dati: parti e cantieri degli edifici, risorse e i loro aspetti, pianeti, foto dei siti,
- * terreno di ogni tipo di pianeta.
+ * terreno di ogni tipo di pianeta, illustrazioni degli studi.
  * Più un piccolo elenco fisso per l'interfaccia. Non c'è un elenco scritto a mano.
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, REPORT_BUTTON, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -18,6 +18,12 @@ export function terrainImage(planetType, layer, leveling)
 {
 	return `images/planets/terrains/terrain_${planetType}_${layer}_${morphology(leveling)}.png`;
 }
+
+/** Il terreno stellato della mappa orbitale, uguale su ogni pianeta. */
+export const ORBIT_TERRAIN = "images/planets/terrains/terrain_orbit.png";
+
+/** L'immagine di un pianeta, dal nome scritto nei dati; la mappa orbitale la mette al centro. */
+export const planetImage = (image) => `images/planets/${image}`;
 
 /** I file di un'immagine scritta nei dati: uno solo, o tutte le varianti ({ default, ns, ew }, come i condotti). */
 const imageFiles = (image) => (typeof image === "string" ? [image] : Object.values(image ?? {}));
@@ -40,11 +46,14 @@ export function buildingImage(image, sides = "")
 	return `images/buildings/${image[variant] ?? image.default}`;
 }
 
+/** L'illustrazione di uno studio o di una ricetta, dal nome scritto nei dati; null se non ne ha. */
+export const illustrationImage = (image) => (image ? `images/illustrations/${image}` : null);
+
 /** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
 export const resourceImage = (image) => `images/resources/${image}`;
 
 /** Le immagini dei robot al lavoro. */
-const ROBOT_IMAGES = { dozer: "RoboDozer.gif" };
+const ROBOT_IMAGES = { dozer: "RoboDozer.gif", digger: "RoboDigger.gif", miner: "RoboMiner.gif", explorer: "RoboExplorer.gif" };
 
 /** L'immagine di un robot al lavoro. */
 export function robotImage(type)
@@ -58,7 +67,7 @@ const INTERFACE_IMAGES = [
 	...BUTTON_BASES,
 	...Object.values(TOOLS).map((tool) => tool.icon),
 	BUILDINGS_BUTTON.icon,
-	REPORT_BUTTON.icon,
+	...Object.values(PAGES).map((page) => page.icon),
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 
@@ -69,7 +78,7 @@ const INTERFACE_IMAGES = [
  */
 export function imageList(data)
 {
-	const paths = new Set(INTERFACE_IMAGES.map(interfaceImage));
+	const paths = new Set([...INTERFACE_IMAGES.map(interfaceImage), ORBIT_TERRAIN]);
 	const add = (folder, image) =>
 	{
 		imageFiles(image).forEach((file) => paths.add(`images/${folder}/${file}`));
@@ -96,6 +105,10 @@ export function imageList(data)
 	for(const site of Object.values(data.sites))
 	{
 		add("planets/sites", site.photo);
+	}
+	for(const item of [...Object.values(data.studies ?? {}), ...Object.values(data.recipes ?? {})])
+	{
+		add("illustrations", item.image);
 	}
 	return [...paths];
 }

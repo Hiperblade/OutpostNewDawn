@@ -1,7 +1,7 @@
 {
-  "roboWorker": {"points": 1, "costPerPoint": {"labor": 1, "standardUnit": 1, "metalOre": 2}, "result": {"roboWorker": 1}},
+  "roboWorker": {"image": "Robo-Worker.png", "points": 1, "costPerPoint": {"labor": 1, "standardUnit": 1, "metalOre": 2}, "result": {"roboWorker": 1}},
   "dozer": {
-    "points": 2,
+    "image": "Robo-Dozer.png", "points": 2,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "metalOre": 4},
     "result": {"dozer": 1, "fusionWaste": 2, "toxicWaste": 1}
   },
@@ -11,32 +11,32 @@
     "result": {"miner": 1, "fusionWaste": 3, "toxicWaste": 1}
   },
   "digger": {
-    "points": 3,
+    "image": "Robo-Digger.png", "points": 3,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "metalOre": 4},
     "result": {"digger": 1, "fusionWaste": 3, "toxicWaste": 1}
   },
   "explorer": {
-    "points": 2,
+    "image": "Robo-Explorer.png", "points": 2,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "metalOre": 4},
     "result": {"explorer": 1, "fusionWaste": 2, "toxicWaste": 1}
   },
   "microwaveSatellite": {
-    "points": 3,
+    "image": "MicrowaveSatellite.png", "points": 3,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "ironBar": 2},
     "result": {"microwaveSatellite": 1}
   },
   "miningSatellite": {
-    "points": 3,
+    "image": "MicrowaveSatellite.png", "points": 3,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "ironBar": 2},
     "result": {"miningSatellite": 1}
   },
   "miningSatelliteAdv": {
-    "points": 4,
+    "image": "MicrowaveSatellite.png", "points": 4,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "ironBar": 3},
     "result": {"miningSatelliteAdv": 1}
   },
   "thermalSatelliteAdv": {
-    "points": 4,
+    "image": "MicrowaveSatellite.png", "points": 4,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "ironBar": 3},
     "result": {"thermalSatelliteAdv": 1}
   },
@@ -46,7 +46,7 @@
     "result": {"autoLandingModule": 1}
   },
   "radioactiveBar": {
-    "points": 1,
+    "image": "RadioactiveBar.png", "points": 1,
     "costPerPoint": {"labor": 1, "chemicalUnit": 1, "radioactiveOre": 2},
     "result": {"radioactiveBar": 10, "radioactiveWaste": 3}
   },
@@ -56,24 +56,24 @@
     "result": {"propellant": 10, "toxicWaste": 1}
   },
   "goods": {
-    "points": 1,
+    "image": "Goods.png", "points": 1,
     "costPerPoint": {"labor": 1, "standardUnit": 1, "goodsUnit": 10},
     "result": {"goods": 10, "fusionWaste": 3}
   },
   "mediKit": {
-    "points": 1,
+    "image": "MediKit.png", "points": 1,
     "costPerPoint": {"labor": 1, "chemicalUnit": 1, "pharmaceuticalUnit": 15},
     "result": {"mediKit": 10, "toxicWaste": 3}
   },
   "shipHull": {
-    "points": 10,
+    "image": "SpaceShip.png", "points": 10,
     "costPerPoint": {"labor": 1, "dockUnit": 1, "standardUnit": 1, "ironBar": 5},
     "result": {"shipHull": 1}
   },
   "shipEngine": {
-    "points": 8,
+    "image": "SpaceShip.png", "points": 8,
     "costPerPoint": {"labor": 1, "dockUnit": 1, "chemicalUnit": 1, "ironBar": 3},
     "result": {"shipEngine": 1}
   },
-  "shipFuel": {"points": 5, "costPerPoint": {"labor": 1, "dockUnit": 1, "propellant": 4}, "result": {"shipFuel": 1}}
+  "shipFuel": {"image": "SpaceShip.png", "points": 5, "costPerPoint": {"labor": 1, "dockUnit": 1, "propellant": 4}, "result": {"shipFuel": 1}}
 }

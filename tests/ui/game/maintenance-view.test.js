@@ -33,7 +33,7 @@ test("prima dell'atterraggio la Barra della colonia non ha la manutenzione", () 
 test("il Report ha la manutenzione: copertura, squadre d'emergenza ed edifici danneggiati con l'integrità", () =>
 {
 	const { game, gameData, center } = maintenanceGame(40, 1);
-	const { maintenance } = buildGameView(game, gameData, { reportOpen: true }).report;
+	const { maintenance } = buildGameView(game, gameData, { page: "report" }).report;
 	assert.deepEqual([maintenance.needed, maintenance.available, maintenance.percent, maintenance.level], [100, 40, 40, "danger"]);
 	assert.deepEqual(maintenance.teams, { used: 1, available: 1 });
 	assert.ok(maintenance.damaged.some((entry) => entry.id === center && entry.item === "maintenanceCenter" && entry.maxIntegrity === 1000));

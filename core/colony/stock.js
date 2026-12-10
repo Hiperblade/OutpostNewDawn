@@ -51,6 +51,13 @@ export function capacity(state, data, storage)
 		.reduce((total, building) => total + (data.buildings[building.building].operation?.capacity?.[storage] ?? 0), 0);
 }
 
+/** Lo spazio libero adesso in ogni spazio: la capacità meno tutto ciò che vi sta, anche prodotto nel turno. */
+export function freeSpaces(state, data)
+{
+	return Object.fromEntries(SPACES.map((space) => [space, capacity(state, data, space)
+		- Object.keys(state.stock).filter((material) => spaceOf(data, material) === space).reduce((total, material) => total + state.stock[material], 0)]));
+}
+
 /**
  * Il registro del turno: le scorte a inizio turno e ciò che arriva durante il turno senza essere prodotto
  * (il carico, `delivers`), che a fine turno non è eccedenza e quindi non si perde anche se non c'è posto.

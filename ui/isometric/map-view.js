@@ -8,10 +8,12 @@
  * il tasto sinistro traccia una linea e al rilascio si piazzano le caselle verdi. Il tasto destro annulla.
  * Senza niente da piazzare, un clic seleziona la casella per il pannello; su un condotto verticale porta anche
  * allo strato dove conduce. Quando la vista chiede di centrare una casella (`focus`, per esempio da un clic nel
- * Report) la telecamera va lì.
+ * Report) la telecamera va lì. Il sito e la mappa orbitale hanno ciascuno la sua telecamera: cambiando strato fra i
+ * tre del sito resta dov'è; la prima volta sulla mappa orbitale è centrata sul pianeta.
  */
 
 import { toTile, zoomAt, centerOn } from "./coordinates.js";
+import { ORBIT } from "../shared/layers.js";
 import { createDrawing } from "./map-drawing.js";
 
 const ZOOM_MIN = 0.25;
@@ -35,6 +37,10 @@ export function mount(element, context)
 	const draw = createDrawing(canvas, context);
 	let view = null;
 	let camera = null;
+	/** La mappa che si guarda (il sito, o la mappa orbitale `ORBIT`) e la telecamera lasciata sull'altra. */
+	const SITE = "site";
+	let map = SITE;
+	const cameras = {};
 	let drag = null;
 	let hovered = null;
 	/** Mentre si traccia una linea di condotti. */
@@ -193,9 +199,16 @@ export function mount(element, context)
 		{
 			view = next;
 			canvas.classList.toggle("tracing", view.placement?.mode === "line");
+			const shown = view.map.layer === ORBIT ? ORBIT : SITE;
+			if(shown !== map)
+			{
+				cameras[map] = camera;
+				camera = cameras[shown] ?? null;
+				map = shown;
+			}
 			if(!camera)
 			{
-				// La prima volta: al centro della zona migliore, altrimenti al centro del sito.
+				// La prima volta: al centro della zona migliore, altrimenti al centro della mappa (sull'orbita, il pianeta).
 				const target = view.landingZones[0] ?? { x: view.map.size.x / 2, y: view.map.size.y / 2 };
 				camera = centerOn(target, viewport(), 0.5);
 			}

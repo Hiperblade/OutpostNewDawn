@@ -13,7 +13,7 @@ Possiede il sito della partita: caselle dei tre strati, spianatura, caselle rive
   - parti nello strato più alto: casella spianata, se `levelGround` (vero se non indicato);
   - nessuna parte su una casella inaccessibile;
   - per chi ha `deploys`: le stesse regole sulle caselle degli edifici dispiegati, tranne la spianatura: al completamento il dispiegamento spiana le loro caselle;
-  - limite per colonia, costo di piazzamento, lancio da un Silos quando serve.
+  - limite per colonia, costo di piazzamento; il lancio da un Silos, quando serve, lo controlla `core/orbit` ([orbit.md](orbit.md)).
   I motivi sono `unknownItem`, `notAvailable`, `wrongLayer`, `limit`, `missingMaterials` (dell'edificio) e `outsideSite`, `notRevealed`, `occupied`, `resource`, `missingResource`, `inaccessible`, `notLevelled` (di una casella, con `{ x, y, layer }`). `missingResource` dice che sul punto di piazzamento manca la risorsa richiesta (`requires`), con il suo tipo in `resource`; il punto di piazzamento con la risorsa richiesta non ha il motivo `resource`. Dopo l'atterraggio un edificio è disponibile se uno studio completato lo sblocca; prima, ogni altro edificio ha il motivo `notLanded`. Anche un robot al lavoro occupa la sua casella. Quali mostrare al giocatore lo decide l'interfaccia.
   Non si piazza mai ciò che è `deployedOnly`; ciò che è `alwaysAvailable` si piazza sempre.
 - **Ciclo di vita dell'edificio**: piazzamento, completamento (`deploys`, `revealsNearTiles`), distruzione di tutte le parti insieme.
@@ -38,12 +38,18 @@ I robot di cantiere al lavoro: tipo, casella, strato, avanzamento. Non sono edif
 
 | Robot | Si mette su | Ogni turno | Finisce |
 |---|---|---|---|
-| Ruspa | casella non spianata, oppure un edificio (demolizione) | spianatura −1 | a spianatura 0; torna disponibile |
-| Scavatrice | casella rivelata del sottosuolo o della profondità | rivela una casella nascosta vicina | quando non ne restano; torna disponibile |
-| RoboMiner | giacimento, con lo studio di estrazione | piazza subito la miniera | si consuma |
-| Robot Esploratore | punto di interesse non esplorato | viaggia, esplora 3 turni, torna | al rientro; torna disponibile |
+| Ruspa | casella non spianata, oppure un edificio (demolizione) | spianatura −1; un edificio sparisce | a spianatura 0, o demolito l'edificio; torna disponibile |
+| Scavatrice | casella rivelata e libera del sottosuolo o della profondità, con una vicina nascosta | rivela la prima vicina nascosta (N, NE, E, SE, S, SO, O, NO; nord x+1, est y+1) | quando non ne restano; torna disponibile |
+| RoboMiner | giacimento conosciuto, con la miniera sbloccata da uno studio | apre subito il cantiere della miniera | si consuma |
+| Robot Esploratore | punto di interesse non esplorato | parte dall'Headquarter collegato più vicino, viaggia in linea retta 2 caselle a turno (1 su terreno impervio o inaccessibile), esplora 3 turni, torna | al rientro, col contenuto del punto; torna disponibile |
 
-La demolizione è un comando della Partita (`demolish`) che usa una Ruspa. Quanti robot sono disponibili lo dicono le Rimesse; l'usura il deterioramento dei robot.
+La demolizione è un comando della Partita (`demolish`, o la Ruspa su un edificio): un cantiere si annulla subito, anche senza Ruspe libere, un edificio lo demolisce una Ruspa e intanto non lavora (motivo `demolishing`, stato "in demolizione"). Gli indistruttibili e il Modulo d'Atterraggio non si demoliscono. Non restituisce materiali.
+
+Ogni robot al lavoro usa un'unità di controllo a turno, in ordine di invio: se non bastano, gli ultimi stanno fermi (fatto `robotsWaiting`). Un nuovo robot si manda solo se le unità del turno previsto superano i robot al lavoro. Il RoboMiner non resta al lavoro e non ne usa. I robot restano nelle scorte mentre lavorano, quindi tengono il loro posto in Rimessa. L'usura (il deterioramento dei robot) arriva con un suo ticket.
+
+Le miniere (`placement.robot: "miner"`) si piazzano solo col RoboMiner: non sono nel selettore e `place` le rifiuta col motivo `needsRobot`. La parte sulla risorsa richiesta va bene anche su terreno inaccessibile, il pozzo sotto anche su una casella nascosta (`placement.hiddenBelow`).
+
+I giacimenti di superficie diventano conosciuti alla chiusura del turno, quando sono entro `rules.knownDepositDistance` caselle da un edificio o un cantiere, e restano tali (`state.site.known`); ogni tipo mai visto è una scoperta. I punti di interesse (`rules.playableSite.pointsOfInterest` per sito, in superficie) si vedono sempre; per ora il loro contenuto è quello del tipo di pianeta (`pointOfInterestContent`) e lo stato ricorda solo quali sono esplorati (`state.site.explored`).
 
 ## Interfaccia
 
@@ -55,11 +61,10 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `generateSite(site, data, options)` | `{ seed, size, layers, resources, landing }` | [sites.md](../data/sites.md) |
 | `checkPlayable(site, rules)` | `{ landing, metalNear, noResourceOnBorder }` | |
-| `createMaps(generatedSite, data, mission)` | le due mappe della partita | sito e mappa orbitale, con i posti delle orbite |
 | `checkPlacement(state, data, item, tile, layer)` | `ok` oppure `{ reason, data }` | l'unico controllo, per anteprima e comando: il primo problema dell'edificio o di `previewPlacement` |
 | `previewPlacement(state, data, item, tile, layer)` | `[{ x, y, layer, problem }]` | ogni casella dell'edificio e di quelli che dispiega, con il suo problema o `null` |
 | `placeItem(state, data, item, tile, layer)` | l'edificio, il cantiere o il robot piazzato | dopo `checkPlacement`; paga il costo di piazzamento. Con `deliversCargo` scendono anche i RoboWorker del carico |
-| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`, `opensSlots` |
+| `completeBuilding(state, data, building, addFact)` | | `deploys` (cantieri sulle caselle spianate), `delivers`, il carico con `deliversCargo`, poi `revealsNearTiles`, `opensSlots` (apre i posti del gruppo, [orbit.md](orbit.md)) |
 | `revealTiles(state, center, radius, layer)` | le caselle rivelate ora, `[{ x, y }]` | il quadrato intorno a `center`, dentro il sito |
 | `discoverResources(state, data, tiles, layer, addFact)` | | le scoperte delle risorse sulle caselle appena rivelate |
 | `isRevealed(state, x, y, layer)` | sì/no | la superficie sempre |
@@ -83,7 +88,7 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 
 | Funzione | Restituisce |
 |---|---|
-| `selectBuildings(state, selector)` | gli edifici che rispettano il selettore |
+| `selectBuildings(state, data, selector, work)` | gli edifici completati che rispettano il selettore ([events.md](events.md), "Selettori"); `work` è il lavoro dell'ultimo turno, per `state`; `core/buildings/select.js` |
 | `partsOf(data, item, tile, layer)` | le caselle occupate dalle parti, `[{ x, y, layer, top }]`; `layer` è lo strato della parte più alta |
 | `buildingStatus(building, work)` | `construction`, `active`, `stopped`, `idle`, `off` o `disconnected`, dal lavoro previsto dell'edificio (`work[id]` del resoconto, [production.md](production.md)); `core/buildings/status.js` |
 | `checkPrecedence(state, id, value)` / `setPrecedence(state, id, value)` | la precedenza di un edificio o di un cantiere: il controllo (`ok` oppure i motivi `invalidPrecedence`, `unknownBuilding`) e il cambiamento; `core/buildings/controls.js` |
@@ -95,8 +100,10 @@ Finché il modulo non esiste, `partsOf` sta in `core/map/placement.js` e `damage
 
 | Funzione | Restituisce |
 |---|---|
-| `robotsStep(state, context)` | passo del turno: usura e lavoro di Ruspa, Scavatrice, Esploratore |
+| `robotsStep(state, context)` | passo del turno: il lavoro dei robot, in ordine di invio, finché ci sono unità di controllo. Il resoconto ha in `robots` `{ controlUnits: { available, used }, waiting }`. Fatti: `tileLevelled`, `buildingDemolished`, `tilesRevealed`, `discovery`, `pointExplored` `{ x, y, materials }`, `robotsWaiting` `{ count }` |
 | `availableRobots(state, type)` | quanti robot di quel tipo sono liberi: le scorte meno quelli al lavoro |
-| `checkRobot` / `previewRobot` / `placeRobot(state, data, item, tile, layer)` | il controllo e il comando per mettere al lavoro un robot, chiamati da `canPlace` e `place` |
+| `checkRobot(state, data, item, tile, layer, { controlUnits })` / `previewRobot` (stessi argomenti) / `placeRobot(state, data, item, tile, layer)` | il controllo e il comando per mettere al lavoro un robot, chiamati da `canPlace` e `place`; `controlUnits` sono le unità del turno previsto. Ogni robot è un modulo (`dozer.js`, `digger.js`, `miner.js`, `explorer.js`) con `check`, `place` e `work` |
+| `demolitionProblem(state, data, building)` / `removeBuilding(state, building)` | `core/buildings/demolition.js`: se l'edificio si può demolire (`indestructible`, `alreadyDemolishing`) e la sua rimozione |
+| `knownResources(state)` / `learnSurfaceDeposits(state, data, addFact)` | `core/map/reveal.js`: i giacimenti conosciuti; quelli di superficie vicini agli edifici diventano conosciuti |
 
-Per ora c'è solo la Ruspa, e solo per spianare: toglie un punto di spianatura a turno e a 0 torna libera (fatto `tileLevelled`). Motivi: `notLanded`, `noRobots`, `alreadyLevelled` e quelli comuni delle caselle (fuori dal sito, nascosta, occupata, risorsa). Demolizione, unità di controllo, Rimesse e gli altri robot arrivano con il loro ticket.
+Motivi dei robot: `notLanded`, `noRobots`, `noControlUnits`, quelli comuni delle caselle (fuori dal sito, nascosta, occupata, risorsa, inaccessibile) e quelli di ogni robot: `alreadyLevelled`, `indestructible`, `alreadyDemolishing` (Ruspa); `wrongLayer`, `nothingToReveal` (Scavatrice); `noDeposit`, `noMine` e quelli del piazzamento della miniera (RoboMiner); `wrongLayer`, `noPointOfInterest`, `alreadyExplored`, `noHeadquarter` (Esploratore).

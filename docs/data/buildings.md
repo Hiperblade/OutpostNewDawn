@@ -60,7 +60,9 @@ In cima:
 |---|---|
 | `layer` | strato del punto di piazzamento |
 | `parts` | almeno una. `dx`, `dy`: posizione rispetto al punto di piazzamento; `layer`: strati sotto quello del punto di piazzamento (0, 1, 2); `image`: vedi sotto |
-| `requires` | tipo di risorsa che deve stare sul punto di piazzamento, anche per un edificio esteso |
+| `requires` | tipo di risorsa che deve stare sul punto di piazzamento, anche per un edificio esteso; quella casella va bene anche su terreno inaccessibile |
+| `hiddenBelow` | le parti sotto lo strato più alto possono stare su caselle nascoste: il pozzo delle miniere |
+| `robot` | il robot che piazza l'edificio, e solo lui: `"miner"` per le miniere, che il RoboMiner apre sul giacimento. Non è nel selettore degli edifici |
 | `levelGround` | le parti nello strato più alto dell'edificio richiedono terreno spianato. Vale `true` se non indicato; `false` per i Moduli d'Atterraggio e le miniere |
 | `limit` | numero massimo nella colonia, costruiti o in cantiere (0 = nessun limite) |
 | `cost` | materiali consumati una volta, al piazzamento |
@@ -71,7 +73,7 @@ Tutte le parti devono essere libere da ostacoli (altri edifici, risorse) nel pro
 
 `construction`: `work` in punti lavoro, `costPerTurn` (costo per turno di cantiere), `image` del cantiere.
 
-`operation`: `production`, `consumption`, `waste`, `capacity` (per spazio, `storage`, `garage`, `radioactive`, o per un materiale senza `space`: la sua scorta interna), `disposal` (scarti smaltiti a turno), `staff`, `cures`, `environment` (modificatore ambientale che moltiplica la produzione), `slowsEpidemic`, `detects` (tipi di risorsa che diventano conosciuti finché lavora: satelliti di osservazione).
+`operation`: `production`, `consumption`, `waste`, `capacity` (per spazio, `storage`, `garage`, `radioactive`, o per un materiale senza `space`: la sua scorta interna), `disposal` (scarti smaltiti a turno), `staff`, `habitat` (l'habitat che serve a riempire d'aria l'edificio completato e collegato: 1 per i condotti, di solito 2 per un edificio con personale; vedi [population.md](../core/population.md)), `cures`, `environment` (modificatore ambientale che moltiplica la produzione), `slowsEpidemic`, `detects` (tipi di risorsa che diventano conosciuti finché lavora: satelliti di osservazione).
 
 `arrivals`: `kind`, `size`, `work`, `workPerTurn` (punti accumulati a turno a pieno rendimento), `perPerson`; vedi [population.md](../core/population.md).
 
@@ -118,5 +120,6 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `loadData(read)` | i dati controllati | `read(path)` è l'adapter che legge un file JSON |
 | `validateData(data)` | elenco di errori | |
-| `unlockedBy(data, id)` | gli studi che sbloccano un edificio o una ricetta | indice inverso, per `showSteps` e l'albero degli studi |
-| `producersOf(data, material)` | gli edifici e le ricette che lo producono | |
+| `unlockedBy(data, kind, id)` | gli studi che sbloccano un edificio (`building`) o una ricetta (`recipe`) | in `core/research/research.js`: indice inverso, per `showSteps` |
+| `isAvailable(state, data, kind, id)` | se un edificio o una ricetta si può usare: sempre disponibile o sbloccato | in `core/research/research.js` |
+| `producersOf(data, material)` | gli edifici e le ricette che lo producono, `{ kind, id }` | in `core/research/research.js`, per `showSteps` |

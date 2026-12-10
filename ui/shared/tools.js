@@ -8,6 +8,9 @@
 
 export const TOOLS = {
 	dozer: { items: { surface: "dozer", underground: "dozer", deep: "dozer" }, mode: "single", key: "r", icon: "button_roboDozer.gif", text: "toolDozer" },
+	digger: { items: { underground: "digger", deep: "digger" }, mode: "single", key: "s", icon: "button_roboDigger.gif", text: "toolDigger" },
+	miner: { items: { surface: "miner", underground: "miner", deep: "miner" }, mode: "single", key: "m", icon: "button_roboMiner.gif", text: "toolMiner" },
+	explorer: { items: { surface: "explorer" }, mode: "single", key: "x", icon: "button_roboExplorer.gif", text: "toolExplorer" },
 	pipe: { items: { surface: "pipeSurface", underground: "pipeUnderground", deep: "pipeDeep" }, mode: "line", key: "c", icon: "button_pipeNorthEastSouthWest.gif", text: "toolPipe" },
 	verticalPipe: { items: { surface: "verticalPipeSurface", underground: "verticalPipeDeep" }, mode: "single", key: "v", icon: "button_pipeDown.gif", text: "toolVerticalPipe" }
 };
@@ -15,8 +18,18 @@ export const TOOLS = {
 /** Il pulsante Edifici, accanto agli strumenti: apre e chiude il selettore degli edifici. */
 export const BUILDINGS_BUTTON = { key: "e", icon: "button_building.gif", text: "toolBuildings" };
 
-/** Il pulsante Report, a destra della barra: apre e chiude la pagina Report. */
-export const REPORT_BUTTON = { key: "F2", icon: "button_report.gif", text: "toolReport" };
+/**
+ * Le pagine sopra la mappa, con i loro pulsanti a destra della barra, in quest'ordine: un pulsante o il suo tasto apre
+ * e chiude la pagina; se ne vede una alla volta.
+ */
+export const PAGES = {
+	studies: { key: "F1", icon: "button_research.gif", text: "toolStudies" },
+	production: { key: "F3", icon: "button_production.gif", text: "toolProduction" },
+	report: { key: "F2", icon: "button_report.gif", text: "toolReport" }
+};
+
+/** Il pulsante Salvataggi, a destra delle pagine: apre e chiude la finestra dei salvataggi (F5 ricarica il browser). */
+export const SAVES_BUTTON = { key: "F4", text: "toolSaves" };
 
 /** Gli strumenti che lavorano in uno strato. */
 export const toolsForLayer = (layer) => Object.keys(TOOLS).filter((tool) => TOOLS[tool].items[layer]);

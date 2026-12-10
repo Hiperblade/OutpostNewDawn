@@ -149,12 +149,12 @@ function countByType(resources)
 	return counts;
 }
 
-test("le risorse seguono l'abbondanza del tipo di pianeta; fumarole e Nidi il loro modificatore ambientale", () =>
+test("le risorse seguono l'abbondanza del tipo di pianeta; fumarole e Nidi il loro modificatore ambientale; i punti di interesse sono sempre 4", () =>
 {
 	const calm = generateSite(site(5), data, { planetType: "rock", environment: { volcanicActivity: 50, biosphere: 50 } });
-	assert.deepEqual(countByType(calm.resources), { metal: 70, mineral: 40, radioactive: 10, fumarole: 20, alienNest: 4 });
+	assert.deepEqual(countByType(calm.resources), { metal: 70, mineral: 40, radioactive: 10, fumarole: 20, alienNest: 4, pointOfInterest: 4 });
 	const wild = generateSite(site(5), data, { planetType: "ice", environment: { volcanicActivity: 100, biosphere: 0 } });
-	assert.deepEqual(countByType(wild.resources), { metal: 40, mineral: 60, radioactive: 5, fumarole: 40 });
+	assert.deepEqual(countByType(wild.resources), { metal: 40, mineral: 60, radioactive: 5, fumarole: 40, pointOfInterest: 4 });
 	// Senza modificatori propri vale l'ambiente del tipo di pianeta: la giungla ha biosfera 90, 4 × 90 / 50 = 7,2.
 	const jungle = generateSite(site(5), data, { planetType: "jungle" });
 	assert.equal(countByType(jungle.resources).alienNest, 7);

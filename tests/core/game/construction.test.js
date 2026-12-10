@@ -78,7 +78,7 @@ test("al completamento arriva il carico iniziale; i satelliti restano in orbita"
 	const report = game.advanceTurn();
 	assert.deepEqual(game.getState().stock, { roboWorker: 10, dozer: 3, metalOre: 50, cryoCapsule: 50 });
 	assert.deepEqual(game.getState().cargo, {});
-	assert.deepEqual(game.getState().orbit.satellites, [{ building: "miningSatellite" }]);
+	assert.deepEqual(game.getState().orbit.satellites.map((satellite) => satellite.building), ["miningSatellite"]);
 	assert.ok(report.facts.some((fact) => fact.type === "cargoDelivered"));
 });
 

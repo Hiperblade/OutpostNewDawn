@@ -58,3 +58,31 @@ test("l'interfaccia entra nel core solo dalla Partita e dal caricamento dei dati
 	}
 	assert.deepEqual(offenders, []);
 });
+
+/** I moduli del core che l'editor può importare: la sua porta e il caricamento dei dati (docs/editor/editor.md). */
+const EDITOR_ENTRIES = ["core/editor.js", "core/data/load.js"];
+
+/** Lo strumento dei siti, per chi sviluppa, usa il generatore dei siti direttamente. */
+const SITES_TOOL = ["editor/sites.js", "editor/ui/site-grid.js", "editor/ui/site-panel.js"];
+
+test("l'editor entra nel core solo dalla sua porta e dal caricamento dei dati", () =>
+{
+	const offenders = [];
+	for(const file of jsFiles(join(ROOT, "editor")))
+	{
+		const name = relative(ROOT, file).replaceAll("\\", "/");
+		if(SITES_TOOL.includes(name))
+		{
+			continue;
+		}
+		for(const [, path] of readFileSync(file, "utf-8").matchAll(/from\s+"([^"]+)"/g))
+		{
+			const target = relative(ROOT, join(file, "..", path)).replaceAll("\\", "/");
+			if(target.startsWith("core/") && !EDITOR_ENTRIES.includes(target))
+			{
+				offenders.push(`${name}: ${target}`);
+			}
+		}
+	}
+	assert.deepEqual(offenders, []);
+});

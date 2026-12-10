@@ -121,7 +121,7 @@ test("con la Ruspa l'anteprima è la casella sotto il puntatore, verde o rossa c
 	assert.deepEqual(good.preview.sprites, [{ x: tile.x, y: tile.y, image: "images/interface/RoboDozer.gif" }]);
 
 	const bad = buildGameView(game, data, { tool: "dozer", hover: center }).placement.preview;
-	assert.equal(bad.problem.reason, "occupied");
+	assert.equal(bad.problem.reason, "indestructible");
 });
 
 test("con il Condotto si traccia una linea retta lungo l'asse più lungo del trascinamento", () =>

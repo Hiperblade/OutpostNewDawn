@@ -30,23 +30,23 @@ html, body, #app
 	cursor: grabbing;
 }
 
-.colony-bar-maintenance
+.colony-bar-value
 {
-	margin-left: 24px;
+	margin-left: 18px;
 	pointer-events: auto;
 }
 
-.colony-bar-maintenance.ok
+.colony-bar-value.ok
 {
 	color: rgb(119, 207, 60);
 }
 
-.colony-bar-maintenance.warning
+.colony-bar-value.warning
 {
 	color: rgb(230, 200, 40);
 }
 
-.colony-bar-maintenance.danger
+.colony-bar-value.danger
 {
 	color: rgb(220, 50, 40);
 }
@@ -91,6 +91,22 @@ html, body, #app
 	background-color: transparent;
 	background-repeat: no-repeat;
 	cursor: pointer;
+}
+
+.toolbar-button
+{
+	position: relative;
+}
+
+.toolbar-count
+{
+	position: absolute;
+	right: 1px;
+	bottom: 0;
+	font-size: 11px;
+	color: white;
+	text-shadow: 0 0 2px black;
+	pointer-events: none;
 }
 
 .toolbar-button.pressed
@@ -428,6 +444,22 @@ html, body, #app
 	margin-top: 4px;
 }
 
+/* La barra della popolazione: una parte per fase, in proporzione. */
+.phase-bar
+{
+	display: flex;
+	width: 200px;
+	height: 12px;
+	background: rgba(255, 255, 255, 0.1);
+}
+
+.phase-infant { background: rgb(240, 220, 120); }
+.phase-student { background: rgb(120, 200, 240); }
+.phase-universityStudent { background: rgb(80, 140, 230); }
+.phase-worker { background: rgb(119, 207, 60); }
+.phase-retiree { background: rgb(180, 180, 180); }
+.phase-clone { background: rgb(190, 120, 220); }
+
 /* La barra di riempimento: occupato su capacità (docs/ui/reports.md). */
 .fill-bar
 {
@@ -455,3 +487,322 @@ html, body, #app
 	height: 100%;
 	background: rgb(220, 50, 40);
 }
+
+/* Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): coda a sinistra, laboratori e informazioni a destra, albero in basso. */
+.studies-page
+{
+	position: absolute;
+	top: 34px;
+	left: 8px;
+	right: 8px;
+	bottom: 50px;
+	display: grid;
+	grid-template-columns: 280px 1fr;
+	grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.2fr);
+	grid-template-areas: "header header" "queue side" "tree tree";
+	gap: 8px;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.92);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+}
+
+.studies-page[hidden]
+{
+	display: none;
+}
+
+.studies-page > .report-header { grid-area: header; margin-bottom: 0; }
+.studies-queue { grid-area: queue; overflow-y: auto; }
+.page-side { grid-area: side; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
+.studies-tree { grid-area: tree; overflow: auto; border-top: 1px solid rgb(70, 120, 40); }
+
+.page-heading { font-weight: bold; margin-bottom: 4px; }
+.page-empty { color: rgb(160, 160, 160); }
+
+.studies-queue-row
+{
+	padding: 4px;
+	margin-bottom: 4px;
+	border: 1px solid rgb(70, 120, 40);
+	cursor: grab;
+}
+
+.queue-turns { font-size: 12px; color: rgb(190, 190, 190); }
+
+.page-info { display: grid; gap: 2px; }
+.page-illustration { max-width: 200px; max-height: 140px; }
+.studies-link,
+.studies-discovery,
+.studies-unlock
+{
+	display: inline-flex;
+	align-items: center;
+	gap: 4px;
+	margin: 2px 4px 2px 0;
+	padding: 1px 4px;
+	color: inherit;
+	font: inherit;
+	background: rgba(0, 0, 0, 0.6);
+	border: 1px solid rgb(70, 120, 40);
+}
+
+.studies-link { cursor: pointer; border-color: rgb(119, 207, 60); }
+.studies-unlock img { height: 24px; }
+
+.studies-tree-canvas { position: relative; }
+.studies-links { position: absolute; left: 0; top: 0; }
+.studies-links line { stroke: rgb(119, 207, 60); stroke-width: 1.5; }
+
+.studies-node
+{
+	position: absolute;
+	box-sizing: border-box;
+	width: 150px;
+	height: 74px;
+	padding: 4px;
+	overflow: hidden;
+	background: rgb(20, 30, 15);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+	user-select: none;
+}
+
+.studies-node.completed { background: rgb(40, 70, 25); }
+.studies-node.queued { border: 2px solid rgb(240, 200, 60); }
+.studies-node-name { font-size: 13px; font-weight: bold; }
+.studies-node-unlocks img { height: 26px; margin-right: 2px; }
+
+/* Il pannello della produzione (docs/ui/ui.md, "Pannello della produzione"): lista a sinistra, industrie e informazioni a destra. */
+.production-page
+{
+	position: absolute;
+	top: 34px;
+	left: 8px;
+	right: 8px;
+	bottom: 50px;
+	display: grid;
+	grid-template-columns: minmax(360px, 1fr) 1fr;
+	grid-template-rows: auto minmax(0, 1fr);
+	grid-template-areas: "header header" "list side";
+	gap: 8px;
+	padding: 8px;
+	background: rgba(0, 0, 0, 0.92);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+}
+
+.production-page[hidden] { display: none; }
+.production-page > .report-header { grid-area: header; margin-bottom: 0; }
+.production-page > .page-side { grid-area: side; }
+.production-list { grid-area: list; overflow-y: auto; }
+
+.production-row
+{
+	display: grid;
+	grid-template-columns: 56px 1fr auto;
+	align-items: center;
+	gap: 8px;
+	padding: 4px;
+	margin-bottom: 4px;
+	border: 1px solid rgb(70, 120, 40);
+	cursor: grab;
+}
+
+.production-row.stopped { opacity: 0.6; }
+.production-row.blocked { border-color: rgb(220, 50, 40); opacity: 1; }
+.production-image { width: 56px; height: 42px; object-fit: contain; }
+.production-quantity { display: flex; align-items: center; gap: 4px; }
+.production-count { min-width: 2.5em; text-align: center; font-weight: bold; }
+.production-step
+{
+	width: 24px;
+	height: 24px;
+	padding: 0;
+	color: rgb(220, 240, 200);
+	background: rgb(30, 50, 20);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+
+/* Il riquadro degli obiettivi (docs/ui/ui.md, "Riquadro degli obiettivi"): sotto i pulsanti degli strati. */
+.objectives-box
+{
+	position: absolute;
+	top: 150px;
+	right: 0;
+	width: 260px;
+	max-height: 40%;
+	overflow-y: auto;
+	padding: 6px 8px;
+	background: rgba(0, 0, 0, 0.75);
+	border-left: 1px solid rgb(119, 207, 60);
+	border-bottom: 1px solid rgb(119, 207, 60);
+	font-size: 13px;
+	cursor: pointer;
+}
+
+.objectives-box[hidden] { display: none; }
+.objectives-heading { font-weight: bold; margin-bottom: 4px; }
+.objectives-turns { margin-top: 4px; color: rgb(240, 200, 60); }
+.objective-row,
+.objective-step { display: flex; gap: 6px; }
+.objective-step { margin-left: 16px; font-size: 12px; color: rgb(190, 190, 190); }
+.objective-row.done,
+.objective-step.done { color: rgb(119, 207, 60); }
+.objective-mark { width: 1em; flex: none; }
+
+/* Il riquadro in sovrimpressione (ui/shared/dialog.js): fine della partita, salvataggi, conferme ed errori. */
+.dialog-overlay
+{
+	position: absolute;
+	inset: 0;
+	display: flex;
+	align-items: center;
+	justify-content: center;
+	background: rgba(0, 0, 0, 0.6);
+	z-index: 10;
+}
+
+.dialog-overlay[hidden] { display: none; }
+
+.dialog-window
+{
+	max-width: 480px;
+	padding: 16px 20px;
+	background: rgb(10, 20, 5);
+	border: 2px solid rgb(119, 207, 60);
+	font-size: 15px;
+}
+
+.dialog-window.defeat { border-color: rgb(220, 50, 40); }
+.dialog-title { font-size: 20px; font-weight: bold; margin-bottom: 8px; }
+.dialog-text { margin-bottom: 14px; line-height: 1.4; }
+.dialog-choices { display: flex; gap: 8px; justify-content: flex-end; }
+.dialog-choice
+{
+	padding: 6px 12px;
+	color: rgb(220, 240, 200);
+	background: rgb(30, 50, 20);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+
+/* La finestra dei salvataggi (docs/ui/ui.md, "Salvataggi") e il riquadro delle conferme sopra tutto. */
+.saves-window { max-width: 640px; width: 640px; }
+.saves-row { display: flex; align-items: center; gap: 10px; padding: 5px 0; border-bottom: 1px solid rgb(40, 70, 25); }
+.saves-name { width: 170px; flex: none; font-weight: bold; }
+.saves-content { flex: 1; font-size: 13px; color: rgb(190, 190, 190); }
+.saves-actions, .saves-footer { display: flex; gap: 6px; }
+.saves-footer { margin-top: 12px; flex-wrap: wrap; justify-content: flex-end; }
+.saves-button
+{
+	padding: 4px 8px;
+	color: rgb(220, 240, 200);
+	background: rgb(30, 50, 20);
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+.saves-button:disabled { opacity: 0.4; cursor: default; }
+.dialog-top { z-index: 20; }
+.dialog-window.error { border-color: rgb(220, 50, 40); }
+.toolbar-text { width: auto; padding: 0 8px; color: rgb(220, 240, 200); background: rgb(30, 50, 20); font-size: 12px; }
+
+/* Le schermate d'inizio (docs/ui/ui.md, "Menù iniziale", "Partita libera", "Carico"). */
+.start-screen { position: relative; height: 100%; overflow: auto; padding: 20px 28px; box-sizing: border-box; }
+.menu-screen { display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.menu-title { font-size: 40px; margin: 0 0 28px; letter-spacing: 2px; }
+.menu-entries { display: flex; flex-direction: column; gap: 10px; width: 260px; }
+.menu-entry, .start-button
+{
+	padding: 8px 14px;
+	color: rgb(220, 240, 200);
+	background: rgb(30, 50, 20);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 16px;
+	cursor: pointer;
+}
+.menu-entry:hover:not(:disabled), .start-button:hover:not(:disabled) { background: rgb(50, 85, 30); }
+.menu-entry:disabled, .start-button:disabled { opacity: 0.4; cursor: default; }
+.menu-entry.pressed { background: rgb(70, 120, 40); }
+.start-title { margin: 0 0 14px; }
+.start-body { display: flex; gap: 20px; align-items: flex-start; }
+.start-main { flex: 1; display: flex; flex-direction: column; gap: 12px; }
+.start-side { width: 220px; flex: none; padding: 10px; border: 1px solid rgb(40, 70, 25); display: flex; flex-direction: column; gap: 6px; }
+.start-row { display: flex; gap: 10px; }
+.start-nav { margin-top: 16px; justify-content: flex-end; }
+.start-hint { font-size: 13px; color: rgb(170, 190, 160); }
+.card-title { font-weight: bold; }
+.planet-list, .site-list { display: flex; flex-wrap: wrap; gap: 10px; }
+.planet-card, .site-card
+{
+	width: 150px;
+	padding: 8px;
+	border: 1px solid rgb(40, 70, 25);
+	cursor: pointer;
+	display: flex;
+	flex-direction: column;
+	gap: 3px;
+}
+.planet-card.selected, .site-card.selected { border-color: rgb(119, 207, 60); background: rgb(20, 40, 10); }
+.planet-image { width: 64px; height: 64px; object-fit: contain; align-self: center; }
+.site-photo { width: 100%; height: 80px; object-fit: cover; }
+.modifier { display: flex; align-items: center; gap: 4px; font-size: 11px; }
+.modifier-name { width: 80px; flex: none; }
+.modifier .fill-bar { flex: 1; }
+.modifier-fill { height: 100%; background: rgb(119, 207, 60); }
+.site-preview { display: flex; gap: 16px; align-items: flex-start; }
+.minimap { width: 200px; image-rendering: pixelated; border: 1px solid rgb(40, 70, 25); }
+.site-stats { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
+.start-check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
+.mission-list { display: flex; flex-direction: column; gap: 12px; }
+.mission-card { display: flex; gap: 14px; padding: 10px; border: 1px solid rgb(40, 70, 25); }
+.mission-card.locked { opacity: 0.5; }
+.mission-info { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
+.mission-text { font-size: 14px; line-height: 1.4; }
+.campaign { display: flex; flex-direction: column; gap: 8px; }
+.campaign-header { display: flex; gap: 12px; align-items: center; }
+.campaign-image { width: 72px; height: 72px; object-fit: contain; }
+.cargo-list { display: flex; flex-direction: column; gap: 14px; }
+.cargo-category { padding: 8px; border: 1px solid rgb(40, 70, 25); }
+.cargo-category.fixed { opacity: 0.6; }
+.cargo-heading { display: flex; gap: 12px; align-items: center; margin-bottom: 6px; }
+.cargo-heading .fill-bar { width: 200px; }
+.cargo-fill { height: 100%; background: rgb(119, 207, 60); }
+.cargo-fill.over { background: rgb(220, 50, 40); }
+.cargo-item { display: flex; gap: 8px; align-items: center; padding: 2px 0; }
+.cargo-name { width: 220px; }
+.cargo-amount { width: 40px; text-align: center; }
+.cargo-item .start-button { padding: 0 8px; }
+.cargo-problem { margin-top: 10px; color: rgb(220, 50, 40); }
+
+/* Gli avvisi brevi e le notifiche (docs/ui/ui.md, "Fatti del turno"). */
+.notices-box
+{
+	position: absolute;
+	left: 12px;
+	bottom: 60px;
+	display: flex;
+	flex-direction: column;
+	gap: 6px;
+	max-width: 360px;
+	pointer-events: none;
+}
+.notice
+{
+	padding: 6px 10px;
+	background: rgba(0, 0, 0, 0.85);
+	border: 1px solid rgb(119, 207, 60);
+	font-size: 14px;
+	cursor: pointer;
+	pointer-events: auto;
+	animation: notice-fade 6s forwards;
+}
+.notice.danger, .report-notice.danger { color: rgb(255, 170, 160); }
+.notice.danger { border-color: rgb(220, 50, 40); }
+.notice.warning, .report-notice.warning { color: rgb(250, 230, 150); }
+.notice.warning { border-color: rgb(230, 200, 40); }
+@keyframes notice-fade { 0%, 80% { opacity: 1; } 100% { opacity: 0; } }
+.report-notice, .report-event { padding: 2px 6px; border-left: 3px solid transparent; }
+.report-notice.danger { border-left-color: rgb(220, 50, 40); }
+.report-notice.warning { border-left-color: rgb(230, 200, 40); }

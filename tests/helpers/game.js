@@ -77,7 +77,7 @@ export function clearRow(game, center, length, distance = 20)
 
 /**
  * I dati per provare il lavoro: gli edifici indicati sono sempre disponibili, sempre collegati, si costruiscono
- * in un turno e si piazzano senza Ruspa; i moduli di base e i condotti non producono né consumano, per non disturbare i conti.
+ * in un turno, si piazzano senza Ruspa e producono senza modificatori ambientali; i moduli di base e i condotti non producono né consumano, per non disturbare i conti.
  * @param {object} data i dati caricati
  * @param {Record<string, object>} changes per edificio, i campi di `operation` (e `priority`) da cambiare
  */
@@ -92,6 +92,8 @@ export function workData(data, changes)
 	{
 		const building = changed.buildings[item];
 		Object.assign(building, { alwaysAvailable: true, ...(priority ? { priority } : {}) });
+		// Il modificatore ambientale del pianeta non deve cambiare i conti, se il test non lo chiede.
+		delete building.operation.environment;
 		Object.assign(building.operation, operation);
 		Object.assign(building.construction, { work: 1, costPerTurn: {} });
 		building.placement.levelGround = false;
@@ -122,4 +124,44 @@ export function maintenanceGame({ mission, data, repairUnit, teams = 0 })
 	const gameData = workData(data, { maintenanceCenter: { consumption: {}, production: { repairUnit, emergencyTeamUnit: teams } } });
 	const { game, ids: [center] } = workGame({ mission, data: gameData, items: ["maintenanceCenter"] });
 	return { game, gameData, center };
+}
+
+/**
+ * Una colonia pronta ad accogliere i coloni: un Centro Criogenico che prepara 4 punti a turno su 8, alloggi, cibo
+ * e habitat come indicati; ogni condotto chiede `pipeHabitat` di habitat. `population` cambia i dati della popolazione,
+ * `items` aggiunge edifici, `extra` cambia i loro dati come in workData, `cargo` aggiunge al carico. Il Centro è acceso.
+ * @returns {{ game, gameData, ids: Record<string, number> }} gli id del Centro e degli altri edifici, per nome
+ */
+export function populationGame({ mission, data, housing = 16, food = 20, habitat = 50, pipeHabitat = 0, capsules = 20, cargo = {}, population = {}, extra = {}, items = [] } = {})
+{
+	const gameData = workData(data, {
+		cryoCenter: { consumption: {} },
+		residential: { consumption: {}, production: { residentialUnit: housing } },
+		agridome: { consumption: {}, production: { food } },
+		environmentalControl: { consumption: {}, production: { habitatUnit: habitat } },
+		...extra
+	});
+	Object.assign(gameData.population, population);
+	gameData.buildings.pipeSurface.operation.habitat = pipeHabitat;
+	const all = ["cryoCenter", "residential", "agridome", "environmentalControl", ...items];
+	// Tutti in superficie, per piazzarli in fila.
+	all.forEach((item) => { gameData.buildings[item].placement.layer = "surface"; });
+	const { game, ids } = workGame({ mission, data: gameData, items: all, cargo: { cryoCapsule: capsules, ...cargo } });
+	// Il Centro Criogenico parte spento.
+	assert.equal(game.turnOn("awakened"), "ok");
+	return { game, gameData, ids: Object.fromEntries(all.map((item, i) => [item, ids[i]])) };
+}
+
+/** Fa passare i turni finché non arrivano coloni; il resoconto del turno dell'arrivo. */
+export function untilArrival(game)
+{
+	for(let turns = 0; turns < 5; turns++)
+	{
+		const report = game.advanceTurn();
+		if(report.facts.some((fact) => fact.type === "colonistsArrived"))
+		{
+			return report;
+		}
+	}
+	assert.fail("nessun arrivo");
 }

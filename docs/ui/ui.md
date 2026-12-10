@@ -66,15 +66,17 @@ La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il si
 - **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Sotto ogni studio, le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
 - Nel gioco si vedono solo gli studi completati, in coda e disponibili. Completato uno studio, compaiono i successivi diventati disponibili, collegati a lui. Uno studio bloccato (requisiti mancanti) non si vede; uno rimosso non si vede mai.
 - **A sinistra: la coda**, che si riordina trascinando le righe. Ogni riga mostra la barra di avanzamento e i turni stimati dalla previsione.
-- **A destra: le informazioni dello studio selezionato**: illustrazione, testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. Requisiti e sblocchi si cliccano per passare a loro.
+- **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. I requisiti si cliccano per passare a loro; gli edifici sbloccati sono miniature col nome.
 - **Sopra le informazioni: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca: unità prodotte e usate nel turno, e laboratori attivi, fermi o a riposo.
-- L'albero sta in `ui/shared/`, perché lo usa anche l'editor (vedi sotto).
+- L'albero sta in `ui/shared/` (`studyTree(studies, visible)`: colonne per profondità, poi colonne e righe vuote compattate; ogni studio sta sotto il suo primo requisito visibile: gli studi senza figli prendono una riga ciascuno e ogni padre sta a metà altezza fra il primo e l'ultimo dei suoi figli), perché lo usa anche l'editor (vedi sotto). Il pannello è `ui/reports/studies-page.js`, la sua vista `studies` di `buildGameView`.
 
 ### Pannello della produzione
 
 - **A sinistra: una sola lista ordinabile** con tutti gli elementi producibili, cioè le ricette sbloccate. L'ordine della lista è l'ordine della coda; si cambia trascinando le righe. Ogni riga mostra immagine, nome, quantità posseduta, barra di avanzamento e quantità in coda, con i tasti + e −. Un elemento a 0 in coda resta nella lista, fermo.
 - **A destra: le informazioni dell'elemento selezionato**, come per gli studi.
 - **Sopra le informazioni: il riepilogo delle industrie**, per tipo di unità (standard, chimica, scalo).
+- I tasti − e + cambiano la quantità di uno, di dieci con Maiusc, senza scendere sotto zero. Una riga a 0 è sbiadita; una riga con il pezzo finito che non trova posto è bordata di rosso e dice quale spazio manca. Le ricette senza illustrazione lasciano il posto vuoto.
+- Il pannello è `ui/reports/production-page.js`, la sua vista `production` di `buildGameView`; il trascinamento delle righe è `sortable` di `ui/shared/dom.js`, lo stesso della coda di ricerca. Intestazione, turni stimati, quantità e riepilogo di laboratori e industrie sono comuni alle pagine, in `ui/reports/page-parts.js`.
 
 ### Report
 
@@ -92,8 +94,10 @@ Una sola pagina con una sezione per argomento, una sotto l'altra. Ogni sezione �
   - Carica;
   - Editor, che apre `editor/editor.html`;
   - il pulsante della musica.
+- `ui/start/menu.js`; le schermate si scambiano in `ui/app.js`, una alla volta (`mount` e `unmount`). All'avvio si apre il menù; Torna al menù e Menù della fine partita ci tornano senza ricaricare la pagina.
+- Le missioni offerte sono in `data/missions/index.json`, le campagne in `data/campaigns.json`. Le viste delle schermate d'inizio sono funzioni pure in `ui/start/start-views.js`.
 - **Missioni:** schede con l'immagine del pianeta, titolo, luogo, numero di tappe, limite di turni e presentazione. Avvia porta al Carico se la missione lascia sceglierlo, altrimenti la partita parte subito.
-- **Campagne:** elenco con l'avanzamento salvato. Le missioni si sbloccano una dopo l'altra; quelle chiuse si vedono con il lucchetto.
+- **Campagne:** elenco con l'avanzamento salvato. Le missioni si sbloccano una dopo l'altra; quelle chiuse si vedono con il lucchetto, quelle vinte con il segno di spunta. Una missione avviata da una campagna porta con sé l'id della campagna. `ui/start/missions.js`, per Missioni e Campagne.
 - **Tutorial:** una missione come le altre (`tutorial`).
 
 ### Partita libera
@@ -105,25 +109,29 @@ Una procedura in tre passi, con Indietro sempre possibile e il riepilogo delle s
 3. **Carico**.
 
 - Il giocatore non cambia i modificatori ambientali né gli studi, e non c'è limite di turni.
-- Le scelte diventano una missione nel core, con `freeGameMission(choices)`, una funzione pura in `core/mission`.
+- Le scelte diventano una missione nel core, con `freeGameMission(data, choices)`, una funzione pura in `core/mission`.
+- `ui/start/free-game.js`; la minimappa (`ui/start/minimap.js`) disegna la superficie dall'alto, più scura quanto più è difficile da spianare, con le risorse di superficie nel loro colore. L'anteprima del sito (`sitePreview`) si genera solo per il sito scelto. Dal Carico, Indietro torna agli obiettivi con le scelte fatte.
+- Il passo degli obiettivi permette anche nessun obiettivo: la partita non si vince mai.
 
 ### Carico
 
 - `ui/cargo` è condiviso con l'editor.
-- Una fascia per categoria con la barra del peso usato sul massimo; per ogni voce miniatura, quantità e tasti + e −.
+- Una fascia per categoria con la barra del peso usato sul massimo; per ogni voce quantità e tasti + e − (la miniatura arriverà con le immagini dei materiali). Le categorie che la missione non lascia scegliere si vedono ma non si cambiano; Parti è spento finché il carico non va bene, con il motivo sotto. `ui/cargo/cargo-screen.js`.
 - Nell'editor la stessa vista imposta per ogni voce disponibilità, minimo, massimo e quantità predefinita, e per ogni categoria se il giocatore può sceglierla.
-- I conti del peso li fa il core.
+- I conti del peso li fa il core: `cargoWeights`, `canStepCargo`, `checkCargo`.
 
 ### Salvataggi
 
-- La finestra si apre dal menù e in partita.
-- **Contenuto:** i 5 slot con nome (pianeta e sito, turno, data e ora) e il salvataggio automatico, che si può solo caricare.
-- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù.
-- **Conferme ed errori:** in un riquadro in sovrimpressione. Un caricamento fallito mostra il motivo dato dal core (dati mancanti, versione troppo nuova).
+- La finestra si apre dal menù e in partita: dal pulsante Salvataggi a destra della barra degli strumenti o con F4 (F5 ricarica il browser); Esc la chiude. `ui/shared/saves-window.js`, vista `saves` (`savesOpen` del puntatore).
+- **Contenuto:** il salvataggio automatico, che si può solo caricare, e i 5 slot numerati, ciascuno con pianeta e sito, turno, data e ora, oppure "Vuoto".
+- **Azioni:** Salva qui, Carica, Elimina, Salva su file, Carica da file. In partita anche Ricomincia la partita e Torna al menù. A partita persa non si salva. Dal menù (Carica) si carica ed elimina soltanto (`inGame` falso). Le azioni di caricamento comuni stanno in `ui/shared/saves-actions.js`; menù e partita le condividono.
+- **Conferme ed errori:** in un riquadro in sovrimpressione sopra tutto (`ui/shared/dialog.js`, vista `dialog`), che Esc chiude. Chiedono conferma sovrascrivere uno slot pieno, caricare (anche da file), eliminare, ricominciare e tornare al menù; uno slot vuoto si scrive subito. Un caricamento fallito mostra il motivo dato dal core (dati mancanti, versione troppo nuova).
+- Una partita caricata prende il posto di quella in corso, con il puntatore da capo; la finestra della sua tappa non si riapre.
+- Il salvataggio automatico si riprende con Continua del menù. Il salvataggio su file scarica `outpost-<missione>-turno-<n>.json`.
 
 ### Fine della partita
 
-- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continueAfterVictory`), Prossima missione (nelle campagne), Menù.
+- **Vittoria:** finestra con il resoconto finale e tre scelte: Continua a giocare (`continueAfterVictory`), Prossima missione (solo nelle campagne, se ce n'è un'altra), Menù.
 - **Sconfitta:** finestra con il motivo e due scelte: Ricomincia la partita e Menù. Il salvataggio automatico l'ha già cancellato il core.
 
 ## Schermata di gioco
@@ -138,14 +146,16 @@ Disposizione di OutpostTLH:
 
 ### Barra degli strumenti
 
-- **A sinistra:** Ruspa, Scavatrice, RoboMiner, Esploratore; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici.
+- **A sinistra:** Ruspa (R), Scavatrice (S), RoboMiner (M), Esploratore (X), ciascuno con il numero dei robot liberi; un solo pulsante Condotto (la forma la decidono i vicini); Condotto verticale; Edifici. La Scavatrice lavora solo sotto, l'Esploratore solo in superficie. La Ruspa su un edificio lo demolisce.
 - **A destra:** Turno successivo; Studi, Produzione, Report; Aiuto, Salvataggi, Musica.
 - Il pulsante Cura non c'è più: curano le Strutture Mediche accese.
 
 ### Strati e mappa orbitale
 
 - A destra della mappa ci sono i tasti Su e Giù (PageUp, PageDown). Accanto alla minimappa ci sono i pulsanti Superficie, Sottosuolo, Profondità e Orbita (tasti 1-4). Si cambia strato anche cliccando un condotto verticale, quando non c'è niente da piazzare in quello strato: dalla parte di sopra si scende, da quella di sotto si sale. Cambiando strato la telecamera resta dov'è e lo strumento scelto pure.
-- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei; l'Orbita arriva con la mappa orbitale.
+- Finché non c'è la minimappa, i pulsanti degli strati stanno in alto a destra, dove andrà lei.
+- Per l'interfaccia la mappa orbitale è uno strato, `orbit`, sopra la superficie (`ui/shared/layers.js`: `LAYER_BUTTONS`, `stepLayer`, `canView`; dove si piazza un oggetto lo dice `placementLayer` del core). La vista `orbit` `{ open }` dice se si può guardare.
+- La mappa orbitale ha il terreno stellato (`terrain_orbit.png`), il pianeta al centro con l'immagine del suo tipo, ritagliata a disco e schiacciata come le caselle, i posti liberi con le immagini `slot_*`, i satelliti e, aperto lo Scalo orbitale, i suoi posti e i componenti della navicella. Il selettore mostra i satelliti, e i componenti con lo Scalo aperto; l'anteprima di un lancio è la casella e l'immagine dell'oggetto. Il pannello di un componente ne dice il nome (`kind: "component"`). Sito e mappa orbitale hanno ciascuno la sua telecamera: la prima volta l'orbita è centrata sul pianeta.
 - Nel sottosuolo e in profondità le caselle nascoste sono nere e si vedono le risorse delle caselle rivelate. In superficie, finché non c'è la minimappa, si vedono i giacimenti rilevati dai satelliti. Di un edificio su più strati si vede la parte dello strato.
 - Gli strumenti lavorano nello strato che si guarda: il Condotto piazza il condotto di quello strato, il Condotto verticale quello che scende dallo strato (in profondità è spento), la Ruspa spiana lì.
 - Su dalla superficie porta alla mappa orbitale; Giù dalla mappa orbitale torna alla superficie.
@@ -169,28 +179,34 @@ Disposizione di OutpostTLH:
 - Immagine e nome.
 - Stato: cantiere con avanzamento, attivo, fermo con tutti i motivi, a riposo o spento.
 - Rendimento %, integrità, produzione e consumo del turno rispetto ai valori pieni.
-- Controlli: precedenza (Alta / Normale / Bassa), interruttore, Demolisci.
-- Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità.
+- Controlli: precedenza (Alta / Normale / Bassa), interruttore (per Centro Criogenico, Impianto di clonazione e Asilo è quello di colonia del loro tipo di arrivo, e vale per tutti gli edifici di quel tipo), Demolisci (non per gli indistruttibili; spento col motivo nel suggerimento se non ci sono Ruspe libere o è già in demolizione).
+- Se serve: avanzamento dell'arrivo, vita residua del satellite, capacità. Sulla mappa orbitale il pannello mostra il satellite con la vita residua (`kind: "satellite"`) o il posto libero (`kind: "space"`).
 - Su una casella senza edificio mostra la casella: morfologia, spianatura, risorsa (giacimento conosciuto, punto di interesse esplorato o no).
 - Si apre con un clic sulla mappa quando non c'è niente da piazzare. Per ora mostra immagine, nome, stato (cantiere, attivo, fermo, a riposo, spento, scollegato) con i motivi, avanzamento del cantiere, rendimento, produzione e consumo del turno previsto sui valori pieni, integrità, i pulsanti della precedenza e l'interruttore (non per i cantieri); di una casella la morfologia, i turni di Ruspa e la risorsa visibile sulla mappa, di una casella nascosta solo che lo è.
 
 ### Barra della colonia e obiettivi
 
-- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, benessere, felicità.
+- Turno; coloni, lavoratori, cloni, robot, malati; cibo, energia, manutenzione; sussistenza, Qualità dell'aria, benessere, felicità.
+- Soglie: il cibo è rosso se le scorte durano meno di `rules.warnings.foodTurns` turni; sussistenza e Qualità dell'aria sono rosse sotto il pieno. L'andamento confronta il turno previsto con adesso.
 - Ogni valore ha la freccia dell'andamento, il colore delle soglie e il dettaglio nel suggerimento. Un clic apre il Report sulla sezione collegata, già espansa.
-- Il riquadro degli obiettivi apre la sezione Obiettivi.
-- Per ora ci sono il turno e, dopo l'atterraggio, la copertura della manutenzione del turno previsto: arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Freccia e clic arrivano con gli altri valori.
+
+### Riquadro degli obiettivi
+
+- `ui/game/objectives-box.js`, vista `objectives`: la tappa, gli obiettivi con i requisiti e i turni rimasti; non c'è se la missione non ha niente da mostrare o la colonia prosegue dopo la vittoria. Finché non c'è la minimappa sta sotto i pulsanti degli strati.
+- Un clic apre il Report sulla sezione Obiettivi, già espansa (`reportSection` del puntatore).
+- Le frasi di obiettivi, requisiti, tappa e turni rimasti sono in `ui/reports/objective-text.js`, un testo per misura; riquadro e Report le condividono. Quali requisiti sono fatti lo dice la Partita (`progress`), non la vista.
+- Per ora ci sono il turno e, dopo l'atterraggio, coloni, Lavoratori attivi, cloni, robot, malati, cibo, manutenzione, sussistenza e Qualità dell'aria, dal turno previsto. La manutenzione è arrotondata in giù, quindi 100% solo se è piena; verde se è piena, gialla dalla soglia del danno in su, rossa sotto; il suggerimento ha le riparazioni disponibili e necessarie. Benessere rosso sotto il pieno, felicità gialla sotto `happyThreshold` (è un bonus). Coloni, lavoratori, cloni e malati hanno la freccia dell'andamento, il cibo quella del saldo; l'energia arriva con il suo ticket. Il clic che apre il Report non c'è ancora.
 
 ### Fatti del turno
 
-- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa.
-- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli (inizio di un evento, cibo in esaurimento, satellite in scadenza).
-- **Sezione Notifiche del Report:** tutto il resto.
-- Quale fatto va dove lo decide una tabella in `ui/shared`, non le viste.
+- **Finestra che blocca il gioco:** vittoria, sconfitta, nuova tappa (`ui/game/outcome-window.js`, vista `window`). Quella della tappa, con titolo e testo, si apre una volta per tappa finché il giocatore non preme Avanti (`seenStage` del puntatore); quelle di vittoria e sconfitta restano finché non sceglie. Mentre è aperta la tastiera non comanda il gioco. "Menù" torna al menù iniziale; "Prossima missione" c'è nelle campagne.
+- **Avvisi brevi in un angolo, che spariscono da soli:** i pericoli dell'ultimo turno giocato (inizio di un evento, cibo in esaurimento, distruzioni, morti, satellite in scadenza), in basso a sinistra, per circa 6 secondi, una volta per turno. Un clic apre il Report sulle Notifiche. `ui/game/notices-box.js`, vista `notices` `{ turn, items }`.
+- **Sezione Notifiche del Report:** tutti i fatti dell'ultimo turno giocato (non della previsione), i pericoli in rosso, gli avvisi in giallo, poi le informazioni.
+- Quale fatto va dove lo decide una tabella in `ui/shared/notices.js` (`noticeLevel`, `noticesOf`, `noticeText`), non le viste. Un evento istantaneo ha il suo fatto, `eventHappened`.
 
 ### Tastiera
 
-Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F2 la pagina Report; 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude il Report; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
+Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli strumenti. Ogni pulsante mostra il suo tasto nel suggerimento. Invio fa avanzare il turno; R sceglie la Ruspa, C il Condotto, V il Condotto verticale, E apre e chiude il selettore degli edifici, F1 il pannello degli studi, F3 quello della produzione, F2 la pagina Report (se ne vede una alla volta: i pulsanti e i tasti stanno in `PAGES` di `ui/shared/tools.js`); 1-3 scelgono lo strato, PageUp e PageDown salgono e scendono. Esc, come il tasto destro sulla mappa, chiude la pagina aperta; poi annulla lo strumento o l'edificio scelto; se non c'è niente da annullare chiude il selettore, poi il pannello.
 
 ## Editor e albero degli studi
 
@@ -199,7 +215,7 @@ Una sola tabella in `ui/game/keys.js`, comando → tasto, più quella degli stru
 
 ## Suoni
 
-- Per ora solo musica di sottofondo, niente musica legata agli eventi.
+- Per ora solo musica di sottofondo, niente musica legata agli eventi: `ui/shared/sound.js`, brani in `sounds/music/` elencati in `data/music.json`, in ordine casuale. Il pulsante Musica, nel menù e a destra della barra degli strumenti, la fa partire e la mette in pausa; senza brani è spento.
 - Poi verranno effetti sonori per alcuni fatti del resoconto: vittoria, sconfitta, esplosione, lancio…
 - Solo `ui/shared/sound` sceglie cosa suonare, leggendo il resoconto. Nessuna vista suona da sola.
 
@@ -215,7 +231,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `ui/app.js` | `startApp(root, adapters)` | |
 | ogni vista | `mount(element, context)` | `{ update(view), unmount() }` |
-| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, reportOpen, focus })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
+| `ui/game` | `buildGameView(game, data, { layer, hover, tool, building, lineStart, pickerOpen, selected, page, reportSection, study, recipe, seenStage, focus, savesOpen, dialog })` | la vista della partita (`gameView`) dello strato `layer`, da ciò che la Partita fa leggere (stato, previsione, resoconto, reti, risorse, zone di atterraggio…); con lo stato del puntatore anche l'anteprima del piazzamento |
 | `ui/game` | `layerForKey(key, current)` | lo strato scelto con un tasto, o `undefined` |
 | `ui/shared` | `LAYER_KEYS` / `STEP_BUTTONS` / `stepLayer(layer, step)` | `layers.js`, l'unica tabella degli strati per l'interfaccia: i tasti degli strati dalla superficie in giù / Su e Giù con passo, tasto, testo e immagini / lo strato `step` più giù (più su se negativo) |
 | `ui/shared` | `TOOLS` / `toolsForLayer(layer)` | gli strumenti della barra, una sola tabella: che cosa piazzano in ogni strato, se a casella singola o a linea, tasto, icona e testo / quelli che lavorano in uno strato |

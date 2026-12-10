@@ -1,11 +1,11 @@
 /**
  * Lo stato degli edifici piazzati (docs/core/map.md, "core/buildings"): cantiere, attivo, fermo, a riposo,
- * spento o scollegato. Gli ultimi quattro vengono dal lavoro previsto per il turno.
+ * spento (anche per tutta la colonia), in demolizione o scollegato. Gli ultimi quattro vengono dal lavoro previsto per il turno.
  */
 
 /**
  * @param {{ efficiency: number, reasons: { reason: string }[] } | undefined} work il lavoro previsto dell'edificio
- * @returns {"construction" | "active" | "stopped" | "idle" | "off" | "disconnected"}
+ * @returns {"construction" | "active" | "stopped" | "idle" | "off" | "demolishing" | "disconnected"}
  */
 export function buildingStatus(building, work)
 {
@@ -18,7 +18,11 @@ export function buildingStatus(building, work)
 	{
 		return "construction";
 	}
-	if(reasons.includes("off"))
+	if(reasons.includes("demolishing"))
+	{
+		return "demolishing";
+	}
+	if(reasons.includes("off") || reasons.includes("suspended"))
 	{
 		return "off";
 	}

@@ -43,7 +43,9 @@ test("in superficie si vedono i giacimenti rilevati dai satelliti, sotto solo le
 	const game = createGame({ mission, data, seed: 3 });
 	const { resources } = game.getState().site;
 	const metals = resources.filter((r) => r.type === "metal");
-	assert.deepEqual(buildGameView(game, data).resources, metals.map(({ x, y }) => ({ x, y, image: "images/resources/metal.gif" })));
+	// Oltre ai punti di interesse, che si vedono sempre.
+	const deposits = buildGameView(game, data).resources.filter((r) => !r.image.includes("crashed_probe"));
+	assert.deepEqual(deposits, metals.map(({ x, y }) => ({ x, y, image: "images/resources/metal.gif" })));
 	assert.deepEqual(buildGameView(game, data, { layer: "underground" }).resources, [], "i minerali rilevati restano sulle caselle nascoste");
 
 	// Sotto si vede solo ciò che il Condotto verticale ha rivelato.
@@ -90,13 +92,17 @@ test("gli strumenti lavorano nello strato scelto; il Condotto verticale non c'è
 	assert.ok(deep.enabledTools.includes("pipe"));
 });
 
-test("i tasti 1-3 scelgono lo strato; PageUp e PageDown salgono e scendono, fermandosi agli estremi", () =>
+test("i tasti 1-4 scelgono lo strato; PageUp e PageDown salgono e scendono, fermandosi agli estremi; l'Orbita solo con la mappa orbitale aperta", () =>
 {
 	assert.deepEqual(["1", "2", "3"].map((key) => layerForKey(key, "deep")), ["surface", "underground", "deep"]);
 	assert.equal(layerForKey("PageDown", "surface"), "underground");
 	assert.equal(layerForKey("PageUp", "deep"), "underground");
-	assert.equal(layerForKey("PageUp", "surface"), undefined, "l'Orbita non c'è ancora");
-	assert.equal(layerForKey("PageDown", "deep"), undefined);
+	assert.equal(layerForKey("PageUp", "surface"), undefined, "la mappa orbitale è chiusa");
 	assert.equal(layerForKey("4", "surface"), undefined);
+	assert.equal(layerForKey("PageUp", "surface", true), "orbit");
+	assert.equal(layerForKey("4", "deep", true), "orbit");
+	assert.equal(layerForKey("PageDown", "orbit", true), "surface");
+	assert.equal(layerForKey("PageUp", "orbit", true), undefined);
+	assert.equal(layerForKey("PageDown", "deep"), undefined);
 	assert.equal(layerForKey("q", "surface"), undefined);
 });

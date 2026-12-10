@@ -1,0 +1,49 @@
+{
+	"id": "tutorial",
+	"title": "Tutorial",
+	"presentation": "I primi passi su Arida: atterra, porta l'energia, costruisci una casa e accogli i primi coloni. Ogni tappa mostra i passi per arrivarci.",
+	"planet": "arida",
+	"site": "arida-plain",
+	"cargo": {
+		"cryoCapsule": 50,
+		"microwaveSatellite": 1,
+		"miningSatellite": 1,
+		"metalOre": 50,
+		"cristalOre": 50,
+		"roboWorker": 10,
+		"dozer": 3,
+		"digger": 1,
+		"miner": 1
+	},
+	"stages": [
+		{
+			"title": "Atterraggio",
+			"text": "Scegli una zona di atterraggio sulla mappa e fai scendere il Modulo d'Atterraggio. Poi premi Invio per giocare il turno.",
+			"objectives": [
+				{ "measure": "buildings", "params": { "building": "landingModule" }, "value": 1 }
+			]
+		},
+		{
+			"title": "Energia",
+			"text": "Costruisci un Impianto a Microonde con il pulsante Edifici (tasto E): riceve l'energia dal satellite in orbita.",
+			"objectives": [
+				{ "measure": "buildings", "params": { "building": "microwavePlant", "state": "active" }, "value": 1, "showSteps": true }
+			]
+		},
+		{
+			"title": "Una casa",
+			"text": "Servono alloggi e cibo: costruisci un Residenziale e un Agridome e falli lavorare.",
+			"objectives": [
+				{ "measure": "buildings", "params": { "building": "residential", "state": "active" }, "value": 1, "showSteps": true },
+				{ "measure": "buildings", "params": { "building": "agridome", "state": "active" }, "value": 1, "showSteps": true }
+			]
+		},
+		{
+			"title": "I primi coloni",
+			"text": "Sveglia i coloni dalle capsule criogeniche: almeno 10 persone nella colonia.",
+			"objectives": [
+				{ "measure": "population", "params": { "who": "all" }, "value": 10 }
+			]
+		}
+	]
+}

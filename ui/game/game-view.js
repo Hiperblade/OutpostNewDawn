@@ -4,9 +4,11 @@
  */
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
-import { LAYERS, stepLayer } from "../shared/layers.js";
-import { buildingImage, robotImage, resourceImage, terrainImage } from "../shared/images.js";
+import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
+import { buildingImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
+import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
+import { noticesOf, toastsOf } from "../shared/notices.js";
 
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
@@ -55,6 +57,10 @@ function previewAt(game, data, { item, layer }, tile)
 	if(game.isRobot(item))
 	{
 		return { tiles, problem, sprites: [{ ...tile, image: robotImage(item) }] };
+	}
+	if(layer === ORBIT)
+	{
+		return { tiles, problem, sprites: [{ ...tile, image: thumbnailOf(data, item) }] };
 	}
 	const placed = [
 		{ building: item, ...tile, layer },
@@ -117,7 +123,7 @@ function buildablesOf(game, data, layer)
 	return game.getBuildableItems(layer).map(({ item, problem }) => ({
 		item,
 		category: data.buildings[item].category,
-		image: buildingImage(data.buildings[item].placement.parts[0].image),
+		image: thumbnailOf(data, item),
 		problem
 	}));
 }
@@ -149,13 +155,130 @@ function coverageOf({ coverage, damaging, percent, available, needed })
 	return { percent, level, available, needed };
 }
 
+/** Una percentuale per difetto: 100 solo se è piena. */
+const percentOf = (share) => Math.floor(share * 100);
+
+/** L'andamento di un valore rispetto all'inizio del turno. */
+const trendOf = (value, start) => (value > start ? "up" : (value < start ? "down" : "same"));
+
+/** Il livello del cibo: "danger" se le scorte durano meno dei turni di avviso. */
+const foodLevel = (food) => (food.short ? "danger" : "ok");
+
+/** Una quota dove pieno è bene, in percentuale: rossa sotto il pieno. */
+const shareOf = (share) => ({ percent: percentOf(share), level: share < 1 ? "danger" : "ok" });
+
+/** La felicità in percentuale: è un bonus, quindi sotto la soglia dei Coloni contenti è solo gialla. */
+const happinessOf = ({ happiness, happy }) => ({ percent: percentOf(happiness), level: happy ? "ok" : "warning" });
+
+/**
+ * I valori della popolazione nella Barra della colonia (docs/ui/ui.md), alla fine del turno previsto: coloni,
+ * Lavoratori attivi, cloni e malati con l'andamento rispetto a ora, tutti i robot, il cibo con l'andamento del saldo con il suo livello,
+ * sussistenza e Qualità dell'aria in percentuale.
+ */
+function colonyOf(game)
+{
+	const population = game.getPopulation();
+	const counted = (key) => ({ value: population[key], trend: trendOf(population[key], population.start[key]) });
+	const food = game.getFood();
+	return {
+		colonists: counted("colonists"),
+		workers: counted("activeWorkers"),
+		clones: counted("clones"),
+		sick: counted("sick"),
+		robots: { value: game.getRobots().total },
+		food: { stock: food.stock, net: food.net, turnsLeft: food.turnsLeft, level: foodLevel(food), trend: trendOf(food.net, 0) },
+		subsistence: shareOf(population.subsistence),
+		airQuality: shareOf(population.airQuality),
+		wellness: shareOf(population.wellness),
+		happiness: happinessOf(population)
+	};
+}
+
+/**
+ * La sezione Popolazione del Report: il totale alla fine del turno previsto, le persone per fase con i cloni a parte,
+ * i malati, gli arrivi in preparazione e le morti del turno; "danger" se qualcuno muore di fame o soffocato.
+ */
+function populationOf(game)
+{
+	const population = game.getPopulation();
+	const { starvation, suffocation } = population.deaths;
+	return {
+		total: population.people,
+		phases: { ...population.phases, clone: population.clones },
+		sick: population.sick,
+		preparing: population.preparing,
+		deaths: population.deaths,
+		illness: population.illness,
+		cured: population.cured,
+		level: starvation + suffocation > 0 ? "danger" : "ok"
+	};
+}
+
+/**
+ * La sezione Condizioni di vita del Report: i bisogni della Partita e sussistenza, benessere e felicità in percentuale;
+ * "danger" se sussistenza o benessere non sono pieni, "warning" se la felicità è sotto la soglia dei Coloni contenti.
+ */
+function livingOf(game)
+{
+	const population = game.getPopulation();
+	const { subsistence, wellness, happiness } = population;
+	const level = subsistence < 1 || wellness < 1 ? "danger" : happinessOf(population).level;
+	return {
+		needs: game.getLivingConditions(),
+		subsistence: percentOf(subsistence),
+		wellness: percentOf(wellness),
+		happiness: percentOf(happiness),
+		level
+	};
+}
+
+/**
+ * Gli eventi del Report (docs/ui/reports.md, "Eventi in corso"): quelli in corso con i turni rimasti e i conti alla
+ * rovescia visibili; null se non ce n'è nessuno, e la sezione non c'è.
+ */
+function eventsOf(game)
+{
+	const { active, countdowns } = game.getEvents();
+	return active.length + countdowns.length > 0 ? { active, countdowns } : null;
+}
+
+/** Gli avvisi brevi: i pericoli dell'ultimo turno giocato, con il turno, perché si mostrino una volta sola. */
+function noticesView(game)
+{
+	const report = game.getLastReport();
+	return {
+		turn: report?.turn ?? null,
+		items: toastsOf(report?.facts ?? [])
+	};
+}
+
+/**
+ * La sezione Orbite e lanci: per orbita i posti occupati sui totali, i lanci disponibili, i satelliti dal primo che
+ * scade, lo Scalo orbitale (null se chiuso; i posti con il componente, e il motivo per cui la navicella non parte o
+ * null). Null finché la mappa orbitale è chiusa e non c'è un satellite.
+ */
+function orbitReportOf(orbit, canLaunchShip)
+{
+	if(!orbit.open && orbit.satellites.length === 0)
+	{
+		return null;
+	}
+	const satellites = [...orbit.satellites].sort((a, b) => a.turnsLeft - b.turnsLeft)
+		.map(({ id, building, turnsLeft, expiring }) => ({ id, item: building, turnsLeft, expiring }));
+	const dock = orbit.dock ? { ...orbit.dock, problem: canLaunchShip === OK ? null : canLaunchShip } : null;
+	return { orbits: orbit.orbits, launches: orbit.launches.available, satellites, dock };
+}
+
 /**
  * La pagina Report (docs/ui/reports.md), dal turno previsto. Per ora le sezioni Edifici fermi, Energia, Manutenzione,
- * Materiali e Spazi.
+ * Cibo, Popolazione, Manodopera e robot, Materiali e Spazi.
+ * - `food`: il cibo della Partita con il suo livello; `population`: vedi populationOf;
  * - `energy`: il bilancio dell'energia della Partita (prodotta, fabbisogno, riserve e capacità, chi produce e consuma);
+ * - `workforce`: manodopera e robot della Partita (manodopera, unità di controllo, robot per tipo, robot al lavoro);
  * - `maintenance`: la copertura, le squadre d'emergenza e gli edifici danneggiati, con l'integrità massima;
  * - `materials` e `spaces`: i bilanci dei materiali e degli spazi della Partita;
  * - `stopped`: gli edifici completati che non lavorano o lavorano meno, uno per motivo, in ordine di comparsa.
+ * - `orbit`: vedi orbitReportOf.
  */
 function reportOf(game)
 {
@@ -178,7 +301,13 @@ function reportOf(game)
 		}
 	}
 	const maintenance = game.getMaintenance();
+	const food = game.getFood();
 	return {
+		orbit: orbitReportOf(game.getOrbit(), game.canLaunchShip()),
+		food: { ...food, level: foodLevel(food) },
+		population: populationOf(game),
+		living: livingOf(game),
+		workforce: game.getRobots(),
 		energy: game.getEnergyBalance(),
 		stopped: { count: stoppedBuildings.length, reasons },
 		maintenance: {
@@ -187,8 +316,24 @@ function reportOf(game)
 			damaged: maintenance.damaged
 		},
 		materials: game.getMaterialBalance(),
-		spaces: game.getSpaces()
+		spaces: game.getSpaces(),
+		objectives: objectivesOf(game.getObjectives()),
+		events: eventsOf(game),
+		notifications: noticesOf(game.getLastReport()?.facts ?? [])
 	};
+}
+
+/**
+ * Le risorse della mappa dello strato (Game.getMapResources) con la loro immagine: un punto di interesse ha quella
+ * del suo aspetto.
+ * @returns {{ type: string, x: number, y: number, image: string, explored?: boolean }[]}
+ */
+function visibleResources(game, data, layer)
+{
+	return game.getMapResources(layer).map(({ type, x, y, aspect, explored }) => ({
+		type, x, y, explored,
+		image: resourceImage(aspect ? data.resources[type].aspects[aspect] : data.resources[type].image)
+	})).filter((resource) => !resource.image.endsWith("undefined"));
 }
 
 /**
@@ -201,6 +346,7 @@ function panelOf(game, data, tile, layer, resources)
 	if(building)
 	{
 		const { placement, construction } = data.buildings[building.building];
+		const colonySwitch = game.getColonySwitch(building.id);
 		return {
 			kind: "building",
 			id: building.id,
@@ -212,9 +358,11 @@ function panelOf(game, data, tile, layer, resources)
 			integrity: building.integrity,
 			maxIntegrity: data.rules.maintenance.maxIntegrity,
 			precedence: building.precedence,
-			// Un cantiere non si spegne e non ha rendimento.
-			on: building.construction ? null : building.on,
-			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id])
+			// Un cantiere non si spegne e non ha rendimento; chi fa arrivare persone ha l'interruttore di colonia del suo tipo.
+			on: building.construction || colonySwitch ? null : building.on,
+			colonySwitch,
+			work: building.construction ? null : workOf(game, building, game.getForecastReport().work[building.id]),
+			demolish: demolishOf(game, building, tile, layer)
 		};
 	}
 	if(!game.isRevealed(tile, layer))
@@ -224,7 +372,166 @@ function panelOf(game, data, tile, layer, resources)
 	const { size, layers } = game.getState().site;
 	const leveling = layers[layer][tile.x + tile.y * size.x];
 	const resource = resources.find((each) => each.x === tile.x && each.y === tile.y);
-	return { kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null };
+	return {
+		kind: "tile", hidden: false, morphology: morphology(leveling), leveling, resource: resource?.type ?? null,
+		...(resource?.type === "pointOfInterest" ? { explored: resource.explored } : {})
+	};
+}
+
+/** La demolizione dal pannello: la casella e il problema, o null; null per chi non si demolisce mai. */
+function demolishOf(game, building, tile, layer)
+{
+	const result = game.canDemolish(tile, layer);
+	if(result !== OK && result.reason === "indestructible")
+	{
+		return null;
+	}
+	return { x: tile.x, y: tile.y, layer, problem: result === OK ? null : result };
+}
+
+/**
+ * La mappa orbitale (docs/ui/ui.md, "Strati e mappa orbitale"): il terreno stellato, il pianeta al centro, i posti
+ * aperti come risorse, satelliti e componenti della navicella come edifici; il pannello di un satellite (con la vita
+ * residua), di un componente o di un posto.
+ */
+function orbitMapOf(orbit, data, planet, selected)
+{
+	const objects = [...orbit.satellites, ...orbit.components]
+		.map(({ id, building, x, y }) => ({ id, x, y, image: thumbnailOf(data, building), site: false, disconnected: false }));
+	const at = (list) => selected && list.find((each) => each.x === selected.x && each.y === selected.y);
+	const satellite = at(orbit.satellites);
+	const component = at(orbit.components);
+	const slot = selected && orbit.slots.find((each) => each.x === selected.x && each.y === selected.y);
+	let panel = null;
+	if(satellite)
+	{
+		panel = { kind: "satellite", id: satellite.id, item: satellite.building, image: thumbnailOf(data, satellite.building), turnsLeft: satellite.turnsLeft };
+	}
+	else if(component)
+	{
+		panel = { kind: "component", id: component.id, item: component.building, image: thumbnailOf(data, component.building) };
+	}
+	else if(selected)
+	{
+		panel = { kind: "space", slot: slot?.type ?? null };
+	}
+	return {
+		map: {
+			terrain: planet.type,
+			layer: ORBIT,
+			size: orbit.size,
+			cells: new Array(orbit.size.x * orbit.size.y).fill(0),
+			terrainImages: [ORBIT_TERRAIN],
+			revealed: null,
+			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
+		},
+		resources: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
+		buildings: objects,
+		panel
+	};
+}
+
+/** La miniatura di un edificio: l'immagine della sua prima parte. */
+const thumbnailOf = (data, item) => buildingImage(data.buildings[item].placement.parts[0].image);
+
+/** Le miniature degli edifici che uno studio sblocca. */
+const unlockedBuildings = (data, study) => data.studies[study].unlocks.buildings.map((item) => ({ item, image: thumbnailOf(data, item) }));
+
+/** Gli stati degli studi che si vedono nell'albero: i bloccati e i rimossi no. */
+const SHOWN_STUDIES = ["completed", "queued", "available"];
+
+/**
+ * Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): l'albero con i soli studi completati, in coda e
+ * disponibili, la coda con l'avanzamento e i turni stimati, le informazioni dello studio scelto e il riepilogo dei
+ * laboratori.
+ */
+function studiesOf(game, data, selected)
+{
+	const studies = game.getStudies();
+	const shown = studies.filter((study) => SHOWN_STUDIES.includes(study.status));
+	const layout = studyTree(data.studies, shown.map((study) => study.id));
+	const chosen = studies.find((study) => study.id === selected);
+	return {
+		tree: {
+			...layout,
+			nodes: layout.nodes.map((node) => ({
+				...node,
+				status: studies.find((study) => study.id === node.id).status,
+				image: illustrationImage(data.studies[node.id].image),
+				unlocks: unlockedBuildings(data, node.id)
+			}))
+		},
+		queue: game.getResearchQueue().map(({ id, progress, points, turnsLeft }) => ({
+			id, progress, points, percent: percentOf(progress / points), turnsLeft
+		})),
+		info: chosen
+			? {
+				id: chosen.id,
+				image: illustrationImage(data.studies[chosen.id].image),
+				status: chosen.status,
+				points: chosen.points,
+				progress: chosen.progress,
+				turnsLeft: chosen.turnsLeft,
+				costPerPoint: chosen.costPerPoint,
+				requires: data.studies[chosen.id].requires,
+				unlocks: { buildings: unlockedBuildings(data, chosen.id), recipes: data.studies[chosen.id].unlocks.recipes }
+			}
+			: null,
+		labs: game.getLabs()
+	};
+}
+
+/**
+ * Gli obiettivi (docs/ui/ui.md, "Riquadro degli obiettivi"): la tappa in corso, gli obiettivi con i loro requisiti,
+ * quanti requisiti sono fatti e i turni rimasti; null se non c'è niente da mostrare (anche quando la colonia prosegue
+ * dopo la vittoria).
+ */
+function objectivesOf({ stage, objectives, progress, turnsLeft })
+{
+	return !stage && objectives.length === 0 && turnsLeft === null ? null : { stage, objectives, progress, turnsLeft };
+}
+
+/**
+ * La finestra che ferma il gioco (docs/ui/ui.md, "Fine della partita"): a partita finita la sconfitta con il motivo (e
+ * l'obiettivo, se è una condizione di sconfitta) o la vittoria finché il giocatore non sceglie; altrimenti la tappa
+ * nuova finché non la chiude.
+ */
+function windowOf({ stage, objectives, result, over }, turn, pointer)
+{
+	if(over)
+	{
+		const objective = objectives.find((each) => each.key === result.reason) ?? null;
+		return result.outcome === "defeat" ? { kind: "defeat", reason: result.reason, objective, turn } : { kind: "victory", reason: result.reason, turn };
+	}
+	return stage && stage.index > (pointer.seenStage ?? -1) ? { kind: "stage", ...stage } : null;
+}
+
+/**
+ * Il pannello della produzione (docs/ui/ui.md, "Pannello della produzione"): la lista di tutte le ricette sbloccate,
+ * le informazioni della ricetta scelta e il riepilogo delle industrie.
+ */
+function productionOf(game, data, selected)
+{
+	const list = game.getProduction();
+	const image = (recipe) => illustrationImage(data.recipes[recipe].image);
+	const chosen = list.find((entry) => entry.recipe === selected);
+	return {
+		list: list.map(({ recipe, owned, quantity, progress, points, turnsLeft, blocked }) => ({
+			recipe, image: image(recipe), owned, quantity, progress, points, percent: percentOf(progress / points), turnsLeft, blocked
+		})),
+		info: chosen
+			? {
+				recipe: chosen.recipe,
+				image: image(chosen.recipe),
+				points: chosen.points,
+				progress: chosen.progress,
+				turnsLeft: chosen.turnsLeft,
+				costPerPoint: chosen.costPerPoint,
+				result: chosen.result
+			}
+			: null,
+		industries: game.getIndustries()
+	};
 }
 
 /**
@@ -245,13 +552,17 @@ export function buildGameView(game, data, pointer = {})
 	const enabledTools = landed ? toolsForLayer(layer) : [];
 	const buildables = buildablesOf(game, data, layer);
 	const chosenBuilding = buildables.some((entry) => entry.item === pointer.building) ? pointer.building : null;
-	// In superficie, finché non c'è la minimappa, i giacimenti rilevati; sotto, le risorse delle caselle rivelate.
-	const resources = (layer === LAYERS[0] ? game.getDetectedResources() : game.getRevealedResources())
-		.filter((resource) => resource.layer === layer);
+	const orbit = game.getOrbit();
+	const onOrbit = layer === ORBIT ? orbitMapOf(orbit, data, planet, pointer.selected) : null;
+	const resources = onOrbit ? [] : visibleResources(game, data, layer);
+	const robots = game.getRobots();
+	const objectives = game.getObjectives();
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
-		map: {
+		colony: landed ? colonyOf(game) : null,
+		orbit: { open: orbit.open },
+		map: onOrbit?.map ?? {
 			terrain: planet.type,
 			layer,
 			size: state.site.size,
@@ -261,10 +572,8 @@ export function buildGameView(game, data, pointer = {})
 			// Gli indici delle caselle rivelate; null in superficie, dove lo sono tutte.
 			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer]
 		},
-		resources: resources
-			.filter((resource) => data.resources[resource.type].image)
-			.map((resource) => ({ x: resource.x, y: resource.y, image: resourceImage(data.resources[resource.type].image) })),
-		buildings: state.buildings.flatMap((building) =>
+		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
+		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>
 		{
 			const link = network[building.id];
 			return spritesOf(game, data, building, layer, link?.sides)
@@ -276,18 +585,28 @@ export function buildGameView(game, data, pointer = {})
 					...passageOf(data, building, layer)
 				}));
 		}),
-		robots: state.robots
+		robots: robots.working
 			.filter((robot) => robot.layer === layer)
-			.map((robot) => ({ x: robot.x, y: robot.y, image: robotImage(robot.type) })),
+			.map((robot) => ({ x: robot.at.x, y: robot.at.y, image: robotImage(robot.type) })),
 		tool: enabledTools.includes(pointer.tool) ? pointer.tool : null,
 		enabledTools,
+		freeRobots: Object.fromEntries(robots.types.map(({ type, free }) => [type, free])),
 		buildables,
 		building: chosenBuilding,
 		pickerOpen: Boolean(pointer.pickerOpen),
 		placement: placementOf(game, data, pointer, chosenBuilding, layer),
-		panel: pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
+		panel: onOrbit ? onOrbit.panel : pointer.selected ? panelOf(game, data, pointer.selected, layer, resources) : null,
 		// Prima dell'atterraggio la mappa mostra dove conviene atterrare.
-		report: pointer.reportOpen ? reportOf(game) : null,
+		page: pointer.page ?? null,
+		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,
+		objectives: objectivesOf(objectives),
+		window: windowOf(objectives, state.turn, pointer),
+		saves: pointer.savesOpen ? { ...game.getSaves(), inGame: true } : null,
+		dialog: pointer.dialog ?? null,
+		notices: noticesView(game),
+		report: pointer.page === "report" ? reportOf(game) : null,
+		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
+		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))
 	};

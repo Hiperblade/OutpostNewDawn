@@ -78,6 +78,7 @@ export function createDrawing(canvas, context)
 		const scale = ratio * camera.zoom;
 		ctx.setTransform(scale, 0, 0, scale, -camera.x * scale, -camera.y * scale);
 		drawTerrain();
+		drawPlanet();
 		drawPreviewTiles();
 		drawSprites();
 		drawLandingZones(ratio);
@@ -138,6 +139,29 @@ export function createDrawing(canvas, context)
 			ctx.lineWidth = 0.6;
 			ctx.stroke(grid);
 		}
+	}
+
+	/**
+	 * Il pianeta al centro della mappa orbitale: la sua immagine schiacciata come il cerchio delle sue caselle, visto
+	 * in prospettiva isometrica.
+	 */
+	function drawPlanet()
+	{
+		const planet = view.map.planet;
+		const image = planet && context.images.get(planet.image);
+		if(!image)
+		{
+			return;
+		}
+		const center = tileToWorld(planet);
+		const half = { x: planet.radius * TILE.width / Math.SQRT2, y: planet.radius * TILE.height / Math.SQRT2 };
+		// Le immagini dei pianeti hanno il fondo nero: si ritaglia il disco.
+		ctx.save();
+		ctx.beginPath();
+		ctx.ellipse(center.x, center.y, half.x, half.y, 0, 0, Math.PI * 2);
+		ctx.clip();
+		ctx.drawImage(image, center.x - half.x, center.y - half.y, half.x * 2, half.y * 2);
+		ctx.restore();
 	}
 
 	/** Le caselle dell'anteprima: verdi se ci si può costruire, rosse se no. */

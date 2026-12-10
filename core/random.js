@@ -25,3 +25,14 @@ export function createRandom(seed, state = seed >>> 0)
 		getState: () => current
 	};
 }
+
+/** Quanti, su `count` tentativi, riescono con probabilità `chance`, col generatore `random`. */
+export function countChances(random, count, chance)
+{
+	let successes = 0;
+	for(let attempt = 0; attempt < count; attempt++)
+	{
+		successes += random.next() < chance ? 1 : 0;
+	}
+	return successes;
+}

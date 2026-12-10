@@ -71,7 +71,7 @@ Uno dei passi in cui si segue l'avanzamento di un obiettivo che li mostra, ricav
 _Evitare_: passaggio, sotto-obiettivo, tappa
 
 **Tappa**:
-Un blocco di obiettivi di una missione, con un titolo e un testo di guida; la tappa successiva si apre quando tutti i suoi obiettivi con esito "niente" sono raggiunti, e completare l'ultima dà la vittoria; gli obiettivi con esito vittoria o sconfitta valgono solo mentre la tappa è in corso. Gli obiettivi della partita libera formano una tappa unica.
+Un blocco di obiettivi di una missione, con un titolo e un testo di guida; la tappa successiva si apre quando tutti i suoi obiettivi con esito "niente" sono raggiunti, e completare l'ultima dà la vittoria; gli obiettivi con esito vittoria o sconfitta valgono solo mentre la tappa è in corso. La partita libera non ha tappe: i suoi obiettivi finali sono sempre attivi.
 _Evitare_: fase (riservato alle fasi della partita), livello, step
 
 **Tutorial**:
@@ -181,7 +181,7 @@ La copia della partita in corso che il gioco tiene nel browser e aggiorna a ogni
 _Evitare_: autosave
 
 **Salvataggio manuale**:
-Una copia della partita che il giocatore salva quando vuole in uno dei 5 slot del browser, con un nome, e che può ricaricare in seguito; caricata, diventa la partita in corso.
+Una copia della partita che il giocatore salva quando vuole in uno dei 5 slot numerati del browser, e che può ricaricare in seguito; caricata, diventa la partita in corso.
 _Evitare_: salvataggio rapido, checkpoint
 
 **Salvataggio su file**:
@@ -239,12 +239,20 @@ Le fasi di vita di una persona, decise dall'età e dall'istruzione; i Lavoratori
 _Evitare_: Infants, Students, Researchers, Scientists, Retirees; Scienziati, Ricercatori
 
 **Felicità**:
-Il grado di soddisfazione dei coloni (istruzione, svago, beni); quando è bassa i coloni forniscono meno manodopera.
+Il grado di soddisfazione dei coloni (istruzione, svago, beni); è un bonus: più è alta, più manodopera forniscono i coloni.
 _Evitare_: happiness, morale
 
 **Sussistenza**:
-Quanto supporto vitale (habitat) e cibo bastano alla colonia; sotto il pieno i coloni muoiono di fame o di inospitalità, prima i Pensionati e per ultimi i Bambini, e non nascono bambini.
-_Evitare_: sopravvivenza, subsistence
+Quanto cibo e aria bastano alla colonia: la più bassa fra la parte del fabbisogno di cibo mangiata e la Qualità dell'aria. Quando scende sotto il pieno di più della Resilienza, i coloni muoiono di fame o soffocati, prima i Pensionati e per ultimi i Bambini; sotto il pieno non nascono bambini.
+_Evitare_: sopravvivenza, subsistence, inospitalità
+
+**Qualità dell'aria**:
+Quanto l'habitat prodotto basta a riempire d'aria respirabile gli edifici completati e collegati: ne chiedono i condotti e gli edifici con personale, di più quelli grandi come il Parco. Dipende dall'estensione della colonia, non dalle persone; senza aria piena non arriva nessuno.
+_Evitare_: atmosfera, ossigeno
+
+**Resilienza**:
+La parte della sussistenza che può mancare senza che nessuno muoia: le morti contano solo la mancanza oltre questa soglia.
+_Evitare_: tolleranza
 
 **Benessere**:
 Quanto alloggi e cure mediche bastano ai coloni; è basso se manca anche solo uno dei due. Per gli alloggi contano anche i cloni, per le cure mediche no. Più è basso, più coloni si ammalano.
@@ -295,7 +303,7 @@ La morte per vecchiaia dei Pensionati, rallentata dalle cure mediche.
 ### Lavoro
 
 **Manodopera**:
-Il lavoro disponibile in un turno, in punti lavoro: 4 per Lavoratore, 4 per RoboWorker, 2 per Pensionato, 1 per clone; la felicità riduce solo quella di Lavoratori e Pensionati. Cantieri e produzione usano prima quella dei robot, gli edifici con personale solo quella di Lavoratori, Pensionati e cloni. Non si accumula tra un turno e l'altro.
+Il lavoro disponibile in un turno, in punti lavoro: 4 per Lavoratore, 4 per RoboWorker, 2 per Pensionato, 1 per clone; la felicità aumenta solo quella di Lavoratori e Pensionati. Cantieri e produzione usano prima quella dei robot, gli edifici con personale solo quella di Lavoratori, Pensionati e cloni. Non si accumula tra un turno e l'altro.
 _Evitare_: workforce, work unit, forza lavoro
 
 **Punti lavoro**:
@@ -382,6 +390,22 @@ _Evitare_: punti ricerca, unità di struttura
 **Avanzamento delle code**:
 A ogni turno gli elementi della coda di ricerca e della coda di produzione avanzano in ordine, ciascuno di tanti punti quante volte riesce a pagare il suo costo per punto con ciò che resta, senza limite per turno: con un solo studio in coda e quattro laboratori adatti, lo studio avanza quattro volte tanto.
 _Evitare_: punti per turno (vale solo per i cantieri)
+
+**Lista di produzione**:
+La coda di produzione: tutte le ricette sbloccate, nell'ordine scelto dal giocatore, ciascuna con la quantità di pezzi da produrre. Una ricetta a quantità zero resta nella lista ma non lavora; una ricetta appena sbloccata entra in fondo.
+_Evitare_: coda di costruzione, ordini
+
+**Ricetta**:
+Ciò che la colonia sa produrre in un'industria: un robot, un satellite, un materiale o un bene, con i punti e il costo per punto di un pezzo. La sblocca uno studio.
+_Evitare_: progetto, schema
+
+**Pezzo**:
+Ciò che una ricetta dà quando arriva ai suoi punti: il prodotto con i suoi scarti. Un pezzo finito che non trova posto, nemmeno per i soli scarti, resta fermo nella lista finché il posto non c'è.
+_Evitare_: lotto, unità (le unità sono dei laboratori e delle industrie)
+
+**Unità di produzione**:
+Ciò che le industrie producono per far avanzare le ricette: unità standard dall'Industria, unità chimiche dall'Industria chimica, unità di scalo dallo Spazioporto. Ogni ricetta chiede quelle del suo tipo; non c'è un'unità di produzione generica.
+_Evitare_: punti produzione
 
 **Studio completato**:
 Uno studio terminato; è ciò che sblocca edifici e produzioni ed è requisito di altri studi. Con le scoperte forma tutta la conoscenza della colonia.

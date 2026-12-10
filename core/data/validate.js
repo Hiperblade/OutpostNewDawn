@@ -7,9 +7,10 @@ import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "./schema.js";
 import { SHAPES } from "../map/site-generator.js";
 // Le chiavi di `capacity` che indicano uno spazio invece di un materiale.
 import { SPACES } from "../colony/stock.js";
-
-/** Nei costi per punto la manodopera non è un materiale. */
-const LABOR = "labor";
+// Nei costi per punto la manodopera non è un materiale.
+import { LABOR } from "../production/queues.js";
+import { checkEvent, checkEnvironment } from "../events/validate.js";
+import { checkOrbitSlots, checkOrbitData, checkOrbitalBuildings } from "../orbit/validate.js";
 
 const BUILDING_MATERIAL_FIELDS = ["production", "consumption", "waste", "disposal"];
 
@@ -81,6 +82,11 @@ export function validateData(data)
 	for(const [id, recipe] of Object.entries(data.recipes))
 	{
 		checkMaterials(`recipes.${id}.costPerPoint`, recipe.costPerPoint, [LABOR]);
+		if(Object.keys(recipe.costPerPoint).length === 0)
+		{
+			// Una ricetta senza costo produrrebbe pezzi senza fine in un turno.
+			report(`recipes.${id}.costPerPoint`, "vuoto: una ricetta costa almeno qualcosa per punto");
+		}
 		checkMaterials(`recipes.${id}.result`, recipe.result);
 	}
 
@@ -88,6 +94,11 @@ export function validateData(data)
 	{
 		const where = `studies.${id}`;
 		checkMaterials(`${where}.costPerPoint`, study.costPerPoint);
+		if(Object.keys(study.costPerPoint).length === 0)
+		{
+			// Uno studio senza costo si completerebbe gratis in un turno.
+			report(`${where}.costPerPoint`, "vuoto: uno studio costa almeno un'unità di ricerca per punto");
+		}
 		checkIds(where, study.requires.studies, data.studies, "richiede lo studio");
 		checkIds(where, study.requires.discoveries, data.discoveries, "richiede la scoperta");
 		checkIds(where, study.unlocks.buildings, data.buildings, "sblocca l'edificio");
@@ -123,6 +134,25 @@ export function validateData(data)
 	for(const [id, site] of Object.entries(data.sites))
 	{
 		checkSite(`sites.${id}`, id, site, report);
+	}
+
+	for(const [id, event] of Object.entries(data.events))
+	{
+		checkEvent(`events.${id}`, event, data, data.events, report);
+	}
+	for(const [id, site] of Object.entries(data.sites))
+	{
+		checkEnvironment(`sites.${id}.environment`, site.environment, data, report);
+	}
+	checkOrbitData(data.orbit, report);
+	checkOrbitalBuildings(data, report);
+	for(const [type, planetType] of Object.entries(data.planets.planetTypes))
+	{
+		checkOrbitSlots(`planets.planetTypes.${type}.orbitSlots`, planetType.orbitSlots, data, report);
+	}
+	for(const planet of data.planets.planets)
+	{
+		checkEnvironment(`planets.${planet.id}.environment`, planet.environment, data, report);
 	}
 
 	checkProducers(data, report);
