@@ -11,11 +11,11 @@
 
 import { baseEnvironment } from "../events/environment.js";
 import { initialEvents, eventsOf } from "../events/events.js";
-import { createOrbit, putInOrbit, opensOrbit, groupsOpenedBy } from "../orbit/orbit.js";
+import { createOrbit, putInOrbit, opensOrbit, groupsOpenedBy, refitFixedSlots, hasFixedSlots } from "../orbit/orbit.js";
 import { initialStudies } from "../research/research.js";
 
 /** La versione del formato che questo codice scrive. */
-export const FORMAT_VERSION = 3;
+export const FORMAT_VERSION = 4;
 
 /**
  * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`; riceve il
@@ -34,8 +34,33 @@ export const MIGRATIONS = [
 	(save, data) => ({
 		...save,
 		state: withMissionStudies(save.state.orbit.slots ? save.state : withOrbit(structuredClone(save.state), data, save.mission), data, save.mission)
-	})
+	}),
+	// 3 → 4: l'orbita di osservazione ha due posti fissi, il posto minerario e il posto termico (docs/core/orbit.md).
+	(save, data) => withFixedSlots(structuredClone(save), data)
 ];
+
+/**
+ * Il salvataggio con i posti fissi (docs/core/orbit.md): i satelliti che non entrano vanno in Rimessa, e la missione non
+ * cambia più il numero di quei posti.
+ */
+function withFixedSlots(save, data)
+{
+	const { state, mission } = save;
+	for(const [item, amount] of Object.entries(refitFixedSlots(state, data, mission, state.seeds.site)))
+	{
+		state.stock[item] = (state.stock[item] ?? 0) + amount;
+	}
+	if(mission.orbitSlots)
+	{
+		const kept = Object.entries(mission.orbitSlots).filter(([orbit]) => !hasFixedSlots(data, orbit));
+		mission.orbitSlots = Object.fromEntries(kept);
+		if(kept.length === 0)
+		{
+			delete mission.orbitSlots;
+		}
+	}
+	return save;
+}
 
 /** Lo stato con gli studi rimossi e le rimozioni della missione, se non li aveva; i completati restano quelli giocati. */
 function withMissionStudies(state, data, mission)

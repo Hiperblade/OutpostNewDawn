@@ -193,3 +193,13 @@ test("un sito con parametri sbagliati blocca il caricamento", async () =>
 	await assert.rejects(wrong((site) => site.terrain.surface.rough = -5), /sites\.arida-canyon.*surface.*"rough".*-5/);
 	await assert.rejects(wrong((site) => site.terrain.surface.scale = 0), /sites\.arida-canyon.*surface.*"scale".*0/);
 });
+
+test("i posti fissi dell'orbita di osservazione non si cambiano dal tipo di pianeta; un'orbita ha un numero di posti oppure i posti fissi", async () =>
+{
+	const planetType = readWith("planets", (planets) => { Object.values(planets.planetTypes)[0].orbitSlots = { orbitObservation: 2 }; });
+	await assert.rejects(loadData(planetType), /orbitObservation.*posti fissi/);
+	const both = readWith("orbit", (orbit) => { orbit.orbits.orbitObservation.slots = 2; });
+	await assert.rejects(loadData(both), /orbit\.orbits\.orbitObservation/);
+	const unknown = readWith("buildings", (buildings) => { buildings.thermalSatelliteAdv.placement.requires = "orbitObservation"; });
+	await assert.rejects(loadData(unknown), /thermalSatelliteAdv.*non è un'orbita né un posto fisso/);
+});

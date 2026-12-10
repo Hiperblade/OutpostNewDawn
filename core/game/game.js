@@ -763,7 +763,7 @@ class Game
 
 	/**
 	 * La mappa orbitale (docs/core/orbit.md): `{ open, size, center, planetRadius, launches: { available, used }, orbits,
-	 * slots, satellites, components, dock }`; `orbits` per orbita `{ orbit, used, total }`, i posti occupati sui totali;
+	 * slots, satellites, components, dock }`; `orbits` per orbita `{ orbit, used, total, fixedSlots }`, i posti occupati sui totali e i posti fissi con il loro satellite;
 	 * i posti aperti `{ type, x, y, orbit | group, object }` (l'id del satellite o del componente, o null), i satelliti
 	 * `{ id, building, x, y, turnsLeft, orbit, expiring }`, i componenti `{ id, building, x, y }`, lo Scalo orbitale
 	 * `dock` (null se chiuso, altrimenti `{ group, slots: [{ type, item }], used, total }`). I lanci disponibili sono quelli del turno previsto meno quelli usati.

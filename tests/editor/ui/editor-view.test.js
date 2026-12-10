@@ -55,7 +55,7 @@ test("Eventi, Ambiente, Mappa e Carico", () =>
 {
 	const mission = {
 		...trial, events: false, missionEvents: { thaw: { duration: [1, 1], trigger: { probability: 0 }, effects: [] } },
-		environment: { troposphere: 80 }, orbitSlots: { orbitObservation: 4 }
+		environment: { troposphere: 80 }, orbitSlots: { orbitMicrowave: 4 }
 	};
 	const view = (tab) => missionEditorView(createDraft(mission), tab, data, { writable: true }).content;
 	const events = view("events");
@@ -66,7 +66,7 @@ test("Eventi, Ambiente, Mappa e Carico", () =>
 	assert.equal(temperature.value, 80);
 	assert.equal(typeof temperature.base, "number");
 	const map = view("map");
-	assert.deepEqual(map.orbits.find((each) => each.orbit === "orbitObservation"), { orbit: "orbitObservation", base: map.orbits.find((each) => each.orbit === "orbitObservation").base, value: 4 });
+	assert.deepEqual(map.orbits.map(({ orbit, value }) => [orbit, value]), [["orbitMicrowave", 4]], "l'orbita di osservazione ha posti fissi");
 	assert.ok(map.preview.leveling.length > 0);
 	const satellites = view("cargo").categories.find((each) => each.category === "satellites");
 	assert.ok(satellites.choosable);

@@ -99,7 +99,8 @@ const TAB_VIEWS = {
 		const defaults = defaultOrbitSlots(data, mission.planet);
 		return {
 			preview: sitePreview(data, mission.site),
-			orbits: Object.keys(data.orbit.orbits).map((orbit) => ({ orbit, base: defaults[orbit], value: mission.orbitSlots?.[orbit] ?? null }))
+			// Solo le orbite con un numero di posti: quelle con posti fissi non si cambiano.
+			orbits: Object.keys(defaults).map((orbit) => ({ orbit, base: defaults[orbit], value: mission.orbitSlots?.[orbit] ?? null }))
 		};
 	},
 	cargo: (mission, data) => {

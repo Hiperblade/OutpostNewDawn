@@ -24,7 +24,18 @@ export const needsLaunch = (data, item) => data.buildings[item]?.placement.launc
 /** Il centro della mappa orbitale, dove sta il pianeta. */
 export const orbitCenter = ({ size }) => ({ x: Math.floor(size.x / 2), y: Math.floor(size.y / 2) });
 
-/** I posti di un'orbita: la missione, poi il tipo di pianeta, poi `data/orbit.json`. */
+/** Se l'orbita ha posti fissi (`fixed`, i tipi dei posti) invece di un numero di posti che decide la partita. */
+export const hasFixedSlots = (data, orbit) => Array.isArray(data.orbit.orbits[orbit].fixed);
+
+/** I tipi di posto degli anelli: il nome di ogni orbita senza posti fissi e i posti fissi delle altre. */
+export const ringSlotTypes = (data) => Object.keys(data.orbit.orbits).flatMap((orbit) => data.orbit.orbits[orbit].fixed ?? [orbit]);
+
+/** I tipi dei posti di un'orbita, in ordine: quelli fissi, oppure tanti posti col nome dell'orbita quanti ne dice la partita. */
+const slotTypes = (data, mission, orbit) => (hasFixedSlots(data, orbit)
+	? data.orbit.orbits[orbit].fixed
+	: Array.from({ length: slotCount(data, mission, orbit) }, () => orbit));
+
+/** I posti di un'orbita senza posti fissi: la missione, poi il tipo di pianeta, poi `data/orbit.json`. */
 function slotCount(data, mission, orbit)
 {
 	return mission.orbitSlots?.[orbit] ?? defaultSlotCount(data, mission.planet, orbit);
@@ -37,13 +48,14 @@ function defaultSlotCount(data, planetId, orbit)
 	return data.planets.planetTypes[planet.type].orbitSlots?.[orbit] ?? data.orbit.orbits[orbit].slots;
 }
 
-/** Per l'editor, i posti di ogni orbita sul pianeta senza la missione: { <orbita>: numero }. */
-export const defaultOrbitSlots = (data, planetId) =>
-	Object.fromEntries(Object.keys(data.orbit.orbits).map((orbit) => [orbit, defaultSlotCount(data, planetId, orbit)]));
+/** Per l'editor, i posti di ogni orbita senza posti fissi sul pianeta, senza la missione: { <orbita>: numero }. */
+export const defaultOrbitSlots = (data, planetId) => Object.fromEntries(Object.keys(data.orbit.orbits)
+	.filter((orbit) => !hasFixedSlots(data, orbit)).map((orbit) => [orbit, defaultSlotCount(data, planetId, orbit)]));
 
 /**
  * La mappa orbitale di una nuova partita, senza satelliti: i posti di ogni anello ad angoli regolari, con una rotazione
- * presa dal seme del sito; quelli dei gruppi alle loro coordinate.
+ * presa dal seme del sito; quelli dei gruppi alle loro coordinate. I posti di un anello hanno il tipo dell'orbita, o il
+ * loro se l'orbita ha posti fissi.
  */
 export function createOrbit(data, mission, seed)
 {
@@ -52,17 +64,17 @@ export function createOrbit(data, mission, seed)
 	const slots = [];
 	for(const [orbit, { ring }] of Object.entries(data.orbit.orbits))
 	{
-		const count = slotCount(data, mission, orbit);
+		const types = slotTypes(data, mission, orbit);
 		const start = random.next() * 2 * Math.PI;
-		for(let index = 0; index < count; index++)
+		types.forEach((type, index) =>
 		{
-			const angle = start + (2 * Math.PI * index) / count;
+			const angle = start + (2 * Math.PI * index) / types.length;
 			const tile = { x: Math.round(center.x + ring * Math.cos(angle)), y: Math.round(center.y + ring * Math.sin(angle)) };
 			if(!slots.some((slot) => slot.x === tile.x && slot.y === tile.y))
 			{
-				slots.push({ type: orbit, ...tile, orbit });
+				slots.push({ type, ...tile, orbit });
 			}
-		}
+		});
 	}
 	for(const [group, { slots: groupSlots }] of Object.entries(data.orbit.groups ?? {}))
 	{
@@ -74,8 +86,14 @@ export function createOrbit(data, mission, seed)
 /** Il satellite o il componente in un posto, o undefined. */
 const objectAt = (orbit, tile) => [...orbit.satellites, ...orbit.components].find((each) => each.x === tile.x && each.y === tile.y);
 
-/** I posti liberi di un'orbita. */
-export const freeSlots = (state, orbit) => usableSlots(state.orbit).filter((slot) => slot.orbit === orbit && !objectAt(state.orbit, slot));
+/** Il posto su una casella, o undefined. */
+const slotAt = (orbit, tile) => orbit.slots.find((slot) => slot.x === tile.x && slot.y === tile.y);
+
+/** I posti liberi di un tipo (quello che un satellite richiede). */
+export const freeSlots = (state, type) => usableSlots(state.orbit).filter((slot) => slot.type === type && !objectAt(state.orbit, slot));
+
+/** I posti liberi del tipo che un oggetto orbitale richiede. */
+const freeSlotsFor = (state, data, item) => freeSlots(state, data.buildings[item].placement.requires);
 
 /**
  * Apre i posti di un gruppo (lo Scalo orbitale, al completamento del primo Spazioporto): restano aperti anche se
@@ -101,8 +119,8 @@ function addSatellite(state, data, item, tile)
 }
 
 /**
- * Mette in orbita i satelliti del carico (o di un salvataggio vecchio), ciascuno su un posto libero a caso della sua
- * orbita. Restituisce quelli senza posto, per oggetto: restano in Rimessa.
+ * Mette in orbita i satelliti del carico (o di un salvataggio vecchio), ciascuno su un posto libero a caso del tipo che
+ * richiede. Restituisce quelli senza posto, per oggetto: restano in Rimessa.
  */
 export function putInOrbit(state, data, items, seed)
 {
@@ -112,13 +130,44 @@ export function putInOrbit(state, data, items, seed)
 	{
 		for(let count = 0; count < amount; count++)
 		{
-			const free = freeSlots(state, data.buildings[item].placement.requires);
+			const free = freeSlotsFor(state, data, item);
 			if(free.length === 0)
 			{
 				left[item] = (left[item] ?? 0) + 1;
 				continue;
 			}
 			addSatellite(state, data, item, free[Math.floor(random.next() * free.length)]);
+		}
+	}
+	return left;
+}
+
+/**
+ * Per un salvataggio di prima dei posti fissi: toglie i posti vecchi delle orbite che ora hanno posti fissi, mette quelli
+ * fissi (come alla creazione, con il seme del sito) e ci sposta i satelliti che c'erano, con la vita che gli resta, nel
+ * primo posto libero del loro tipo. Restituisce quelli senza posto, per oggetto: restano in Rimessa. Un'orbita che ha
+ * già i posti fissi resta com'è.
+ */
+export function refitFixedSlots(state, data, mission, seed)
+{
+	const types = new Set(ringSlotTypes(data));
+	const stale = (slot) => slot?.orbit !== undefined && !types.has(slot.type);
+	const moving = state.orbit.satellites.filter((satellite) => stale(slotAt(state.orbit, satellite)));
+	const refitted = new Set(state.orbit.slots.filter(stale).map((slot) => slot.orbit));
+	state.orbit.satellites = state.orbit.satellites.filter((satellite) => !moving.includes(satellite));
+	state.orbit.slots = [...state.orbit.slots.filter((slot) => !stale(slot)),
+		...createOrbit(data, mission, seed).slots.filter((slot) => refitted.has(slot.orbit))];
+	const left = {};
+	for(const satellite of moving)
+	{
+		const [free] = freeSlotsFor(state, data, satellite.building);
+		if(free)
+		{
+			state.orbit.satellites.push({ ...satellite, x: free.x, y: free.y });
+		}
+		else
+		{
+			left[satellite.building] = (left[satellite.building] ?? 0) + 1;
 		}
 	}
 	return left;
@@ -284,7 +333,8 @@ function dockStatus(orbit)
 
 /**
  * La mappa orbitale per l'interfaccia: aperta o no, la griglia con il centro del pianeta, i lanci disponibili e usati,
- * per orbita i posti occupati sui totali, i posti aperti con l'id dell'oggetto che c'è (`object`, o null), i satelliti
+ * per orbita i posti occupati sui totali (e `fixedSlots`: per un'orbita con posti fissi ogni posto con l'oggetto del
+ * satellite e la sua vita, o null; per le altre null), i posti aperti con l'id dell'oggetto che c'è (`object`, o null), i satelliti
  * con la vita residua (`expiring` se è già arrivato l'avviso della fine), i componenti, e lo Scalo orbitale: null se è
  * chiuso, altrimenti il gruppo, i posti con il componente (`item`, o null) e quanti sono pieni sui totali.
  */
@@ -303,12 +353,17 @@ export function orbitStatus(state, data, launches)
 		orbits: Object.keys(data.orbit.orbits).map((name) =>
 		{
 			const ring = slots.filter((slot) => slot.orbit === name);
-			return { orbit: name, used: ring.filter((slot) => slot.object !== null).length, total: ring.length };
+			const fixedSlots = hasFixedSlots(data, name) ? ring.map(({ type, x, y }) =>
+			{
+				const satellite = objectAt(orbit, { x, y });
+				return { type, item: satellite?.building ?? null, turnsLeft: satellite?.turnsLeft ?? null };
+			}) : null;
+			return { orbit: name, used: ring.filter((slot) => slot.object !== null).length, total: ring.length, fixedSlots };
 		}),
 		slots,
 		satellites: orbit.satellites.map(({ id, building, x, y, turnsLeft }) => ({
 			id, building, x, y, turnsLeft,
-			orbit: data.buildings[building].placement.requires,
+			orbit: slotAt(orbit, { x, y })?.orbit ?? null,
 			expiring: turnsLeft <= data.rules.warnings.satelliteExpiryTurns
 		})),
 		components: orbit.components.map(({ id, building, x, y }) => ({ id, building, x, y })),

@@ -16,8 +16,7 @@ function launchGame()
 {
 	const gameData = workData(data, { launchSilo: { staff: 0, consumption: {}, production: { launch: 1 } }, miningSatellite: {} });
 	gameData.buildings.launchSilo.placement.parts = gameData.buildings.launchSilo.placement.parts.slice(0, 1);
-	const mission = { ...trial, orbitSlots: { orbitObservation: 2 } };
-	const { game } = workGame({ mission, data: gameData, items: ["launchSilo"], cargo: { miningSatellite: 3, propellant: 20 } });
+	const { game } = workGame({ mission: trial, data: gameData, items: ["launchSilo"], cargo: { miningSatellite: 3, propellant: 20 } });
 	return { game, gameData };
 }
 
@@ -29,7 +28,10 @@ test("prima del Silos l'Orbita è chiusa; la sezione Orbite e lanci c'è già se
 	const view = buildGameView(game, data, createPointer());
 	assert.equal(view.orbit.open, false);
 	const { orbit } = reportOf(game, data);
-	assert.deepEqual(orbit.orbits, [{ orbit: "orbitMicrowave", used: 0, total: 3 }, { orbit: "orbitObservation", used: 1, total: 3 }]);
+	assert.deepEqual(orbit.orbits, [
+		{ orbit: "orbitMicrowave", used: 0, total: 3, fixedSlots: null },
+		{ orbit: "orbitObservation", used: 1, total: 2, fixedSlots: [{ type: "miningSlot", item: "miningSatellite", turnsLeft: 80 }, { type: "thermalSlot", item: null, turnsLeft: null }] }
+	]);
 	assert.deepEqual(orbit.satellites.map(({ item, turnsLeft, expiring }) => ({ item, turnsLeft, expiring })), [{ item: "miningSatellite", turnsLeft: 80, expiring: false }]);
 	assert.equal(orbit.launches, 0);
 
@@ -66,7 +68,7 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 
 	const report = reportOf(game, gameData).orbit;
 	assert.equal(report.launches, 1);
-	assert.deepEqual(report.orbits.find((row) => row.orbit === "orbitObservation"), { orbit: "orbitObservation", used: 2, total: 2 });
+	assert.equal(report.orbits.find((row) => row.orbit === "orbitObservation").fixedSlots[0].item, "miningSatellite");
 });
 
 test("lo Scalo orbitale: i suoi posti sulla mappa, i componenti, il pannello; nel Report i posti e il motivo per cui la navicella non parte", () =>

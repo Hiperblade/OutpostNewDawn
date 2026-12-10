@@ -17,7 +17,7 @@ Decisioni di progettazione su mappa orbitale, satelliti, lanci e navicella; i te
   "planetRadius": 4,
   "orbits": {
     "orbitMicrowave":   { "ring": 6,  "slots": 3 },
-    "orbitObservation": { "ring": 9,  "slots": 3 }
+    "orbitObservation": { "ring": 9,  "fixed": ["miningSlot", "thermalSlot"] }
   },
   "groups": {
     "orbitalDock": {
@@ -31,7 +31,7 @@ Decisioni di progettazione su mappa orbitale, satelliti, lanci e navicella; i te
 }
 ```
 
-- `orbits`: gli anelli intorno al pianeta, dal più vicino al più lontano. Il core distribuisce i posti di ogni anello alla creazione, con il seme del sito. Una missione può cambiare il numero di posti; senza missione vale il tipo di pianeta, poi questo file. Chi crea una missione può anche disegnare i posti a mano.
+- `orbits`: gli anelli intorno al pianeta, dal più vicino al più lontano. Il core distribuisce i posti di ogni anello alla creazione, ad angoli regolari, con il seme del sito. Un'orbita ha un numero di posti (`slots`), tutti del tipo dell'orbita, oppure i suoi posti fissi (`fixed`), ognuno del suo tipo: l'orbita a microonde ha un numero di posti, che una missione può cambiare (senza missione vale il tipo di pianeta, poi questo file); l'orbita di osservazione ha il posto minerario (`miningSlot`) e il posto termico (`thermalSlot`), che non si cambiano (`orbitSlots` li rifiuta).
 - `groups`: posti in coordinate **assolute** della mappa orbitale, chiusi finché un edificio non li apre. Sono dati della mappa, non dell'edificio: così `deploys` resta relativo all'edificio e un edificio sul sito non ha bisogno di sapere dove sta qualcosa in orbita.
 
 ## Lo Scalo orbitale
@@ -62,8 +62,8 @@ Lo Spazioporto dichiara il gruppo che apre:
 | Satellite | Orbita | Vita (turni) | Effetto |
 |---|---|---|---|
 | Microonde | `orbitMicrowave` | 100 | fornisce energia a un Impianto a Microonde attivo |
-| Minerario, Minerario avanzato | `orbitObservation` | 80 | rileva giacimenti |
-| Termico avanzato | `orbitObservation` | 80 | rileva fumarole |
+| Minerario, Minerario avanzato | `orbitObservation`, posto minerario (`miningSlot`): uno dei due alla volta | 80 | rileva metallo e minerale; l'avanzato i giacimenti radioattivi |
+| Termico avanzato | `orbitObservation`, posto termico (`thermalSlot`) | 80 | rileva fumarole |
 
 - A ogni turno, nel passo Orbite, la vita residua (`turnsLeft`) scende di 1. Quando arriva a `rules.warnings.satelliteExpiryTurns` (5) c'è il fatto `satelliteExpiring { building, turns }`; a 0 il satellite sparisce con il fatto `satelliteExpired { building }`. Il posto si riusa con un nuovo lancio.
 - Un Impianto a Microonde prende un satellite solo se lavora: ogni satellite produce un `microwaveBeam`, un flusso, e ogni Impianto che lavora ne consuma uno.
@@ -74,7 +74,7 @@ Lo Spazioporto dichiara il gruppo che apre:
 
 ## Lo stato
 
-`state.orbit` = `{ slots, satellites, components, opened, openGroups, launchesUsed, nextId }`: i posti generati alla creazione (`{ type, x, y, orbit }` sugli anelli, `{ type, x, y, group }` nei gruppi), i satelliti `{ id, building, x, y, turnsLeft }`, i componenti della navicella, se la mappa è aperta, i gruppi aperti, i lanci usati prima del turno. Dimensione, raggio del pianeta e anelli restano in `data/orbit.json`. I posti di un anello sono ad angoli regolari, con una rotazione presa dal seme del sito, arrotondati alla casella; le caselle a distanza `planetRadius` o meno dal centro sono del pianeta.
+`state.orbit` = `{ slots, satellites, components, opened, openGroups, launchesUsed, nextId }`: i posti generati alla creazione (`{ type, x, y, orbit }` sugli anelli, con `type` l'orbita o il posto fisso, `{ type, x, y, group }` nei gruppi), i satelliti `{ id, building, x, y, turnsLeft }`, i componenti della navicella, se la mappa è aperta, i gruppi aperti, i lanci usati prima del turno. Dimensione, raggio del pianeta e anelli restano in `data/orbit.json`. I posti di un anello sono ad angoli regolari, con una rotazione presa dal seme del sito, arrotondati alla casella; le caselle a distanza `planetRadius` o meno dal centro sono del pianeta.
 
 ## La navicella
 
@@ -89,7 +89,8 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Funzione | Restituisce | Note |
 |---|---|---|
-| `createOrbit(data, mission, seed)` | `state.orbit` senza satelliti | i posti delle orbite (missione, poi tipo di pianeta, poi `orbit.json`) e dei gruppi |
+| `createOrbit(data, mission, seed)` | `state.orbit` senza satelliti | i posti delle orbite (missione, poi tipo di pianeta, poi `orbit.json`; i posti fissi sempre) e dei gruppi |
+| `defaultOrbitSlots(data, planet)` | `{ <orbita>: numero }` | per l'editor: i posti delle orbite senza posti fissi, senza la missione |
 | `putInOrbit(state, data, items, seed)` | gli oggetti senza posto | i satelliti del carico, o di un salvataggio vecchio |
 | `checkLaunch(state, data, item, tile, launches)` | `ok` oppure `{ reason, data }` | `launches`: i lanci del turno previsto |
 | `previewLaunch(state, data, item, tile, launches)` | la casella con il suo problema | |
@@ -105,3 +106,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `checkLaunchShip(state)` | `ok` oppure `{ reason, data }` | `dockClosed`, `shipIncomplete { missing }` |
 | `launchShip(state)` | | il comando `launchShip()` della Partita, dopo checkLaunchShip |
 | `checkOrbitalBuildings(data, report)` | | in `core/orbit/validate.js`: `opensSlots` e `requires` degli oggetti orbitali |
+
+## Salvataggi
+
+La versione 4 ha i posti fissi: la migrazione 3 → 4 toglie i posti vecchi dell'orbita di osservazione, mette il posto minerario e il posto termico e ci sposta i satelliti con la vita che gli resta; quelli che non entrano (per esempio il secondo minerario) vanno in Rimessa, e la missione non cambia più il numero di quei posti.

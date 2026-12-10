@@ -22,7 +22,7 @@ Schema di `data/planets.json` e dei file in `data/sites/`. I termini sono nel [g
 - `abundance`: quante risorse di ogni tipo si piazzano a caso nel sito. Vale per metallo, minerali e radioattivi. Fumarole e Nidi alieni hanno un'abbondanza di base unica (`linkedAbundance` in cima al file: fumarole 20, Nidi 4) moltiplicata per modificatore / 50: fumarole con l'attività vulcanica, Nidi con la biosfera.
 - `pointOfInterestAspect`: l'aspetto predefinito dei punti di interesse su quel tipo di pianeta.
 - `pointOfInterestContent`: il contenuto predefinito dei punti di interesse su quel tipo di pianeta, per ora `{ "materials": { … } }`: ciò che l'Esploratore porta al rientro.
-- `orbitSlots` (facoltativo): posti per orbita su quel tipo di pianeta, per esempio `{ "orbitMicrowave": 3 }`; se manca vale [`data/orbit.json`](../core/orbit.md).
+- `orbitSlots` (facoltativo): posti per orbita su quel tipo di pianeta, per esempio `{ "orbitMicrowave": 3 }`, solo per le orbite senza posti fissi; se manca vale [`data/orbit.json`](../core/orbit.md).
 - `image` del pianeta: la usa anche la mappa orbitale, al centro.
 - Nomi di pianeti e siti stanno in `data/texts/it/`, sotto il loro id.
 

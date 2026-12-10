@@ -319,6 +319,8 @@
 	"reportFirstExpiry": "Scade per primo: {item}, fra {turns} turni",
 	"reportSatellite": "{item}: {turns} turni",
 	"reportNoSatellites": "Nessun satellite in orbita",
+	"reportFixedSlot": "{slot}: {item}, {turns} turni",
+	"reportFixedSlotEmpty": "{slot}: vuoto",
 	"reportDock": "Scalo orbitale: {used}/{total}",
 	"reportDockTitle": "Scalo orbitale",
 	"reportDockSlot": "{slot}: {item}",

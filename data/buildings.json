@@ -795,7 +795,7 @@
       "layer": "surface",
       "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mining_satellite.gif"}],
       "map": "orbit",
-      "requires": "orbitObservation",
+      "requires": "miningSlot",
       "levelGround": false,
       "cost": {"miningSatellite": 1, "propellant": 5},
       "launch": true
@@ -811,7 +811,7 @@
       "layer": "surface",
       "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "mining_satellite_adv.gif"}],
       "map": "orbit",
-      "requires": "orbitObservation",
+      "requires": "miningSlot",
       "levelGround": false,
       "cost": {"miningSatelliteAdv": 1, "propellant": 5},
       "launch": true
@@ -827,7 +827,7 @@
       "layer": "surface",
       "parts": [{"dx": 0, "dy": 0, "layer": 0, "image": "thermal_satellite_adv.gif"}],
       "map": "orbit",
-      "requires": "orbitObservation",
+      "requires": "thermalSlot",
       "levelGround": false,
       "cost": {"thermalSatelliteAdv": 1, "propellant": 5},
       "launch": true

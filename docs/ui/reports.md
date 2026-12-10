@@ -29,7 +29,7 @@ Per ora ci sono le sezioni Edifici fermi, Energia, Manutenzione, Manodopera e ro
 | Manodopera e robot | manodopera usata/disponibile, robot al lavoro/totali, unità di controllo | dettaglio per tipo di robot |
 | Materiali | una riga per materiale: barra di bilancio, scorta/capacità | produttori e consumatori |
 | Spazi | tre barre: Magazzino, Rimesse, Aree di Stoccaggio; scarti prodotti/smaltiti | contenuto |
-| Orbite e lanci (da quando la mappa orbitale è aperta, o c'è un satellite in orbita) | barra dei posti occupati per orbita, lanci disponibili, satellite che scade per primo; rossa se un satellite è in scadenza | satelliti con vita residua, dal primo che scade; lo Scalo orbitale (riepilogo "Scalo orbitale: 2/3"): i suoi posti con il componente e il pulsante Lancia la navicella, spento con il motivo (`dockClosed`, `shipIncomplete`) finché non può partire. È l'unico posto del comando |
+| Orbite e lanci (da quando la mappa orbitale è aperta, o c'è un satellite in orbita) | barra dei posti occupati per orbita (per l'orbita di osservazione, ogni posto fisso con il suo satellite e i turni che gli restano, o "vuoto"), lanci disponibili, satellite che scade per primo; rossa se un satellite è in scadenza | satelliti con vita residua, dal primo che scade; lo Scalo orbitale (riepilogo "Scalo orbitale: 2/3"): i suoi posti con il componente e il pulsante Lancia la navicella, spento con il motivo (`dockClosed`, `shipIncomplete`) finché non può partire. È l'unico posto del comando |
 
 ## Raggruppamenti
 

@@ -105,7 +105,7 @@ Un condotto orizzontale è un solo edificio per strato; la sua forma dipende dai
 }
 ```
 
-- `category`: `deposit`, `fumarole`, `pointOfInterest`, `nest`, `special`, `slot` (risorse segnaposto della mappa orbitale: `orbitMicrowave`, `orbitObservation`, `shipHullSlot`, `shipEngineSlot`, `shipFuelSlot`).
+- `category`: `deposit`, `fumarole`, `pointOfInterest`, `nest`, `special`, `slot` (risorse segnaposto della mappa orbitale: `orbitMicrowave`, `miningSlot`, `thermalSlot`, `shipHullSlot`, `shipEngineSlot`, `shipFuelSlot`).
 - `color`: il segnalatore sulla minimappa.
 - I giacimenti sono inesauribili.
 - L'abbondanza di ogni tipo su ogni tipo di pianeta sta nei dati dei pianeti, non qui.
