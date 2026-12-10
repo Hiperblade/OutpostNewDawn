@@ -5,6 +5,8 @@
  * lavora con percorsi relativi a `data/`. Gli indici li aggiorna l'editor: chi crea contenuti non li tocca.
  */
 
+import { withCargoRules } from "../../core/editor.js";
+
 export const INDEX_PATH = "missions/index.json";
 export const CAMPAIGNS_PATH = "campaigns.json";
 export const missionPath = (id) => `missions/${id}.json`;
@@ -21,7 +23,8 @@ export async function loadLibrary(storage)
 	const index = JSON.parse(await storage.read(INDEX_PATH));
 	const campaigns = JSON.parse(await storage.read(CAMPAIGNS_PATH));
 	const ids = [...new Set([...index, ...campaigns.flatMap((campaign) => campaign.missions)])];
-	const missions = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, JSON.parse(await storage.read(missionPath(id)))])));
+	// Le missioni scritte prima delle regole del Carico si convertono; il file cambia al prossimo salvataggio.
+	const missions = Object.fromEntries(await Promise.all(ids.map(async (id) => [id, withCargoRules(JSON.parse(await storage.read(missionPath(id))))])));
 	return { index, campaigns, missions };
 }
 

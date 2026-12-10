@@ -7,7 +7,7 @@
  */
 
 /** Le categorie di risorse che la missione piazza come risorse; i punti di interesse hanno il loro elenco. */
-const PLACEABLE = ["deposit", "fumarole", "nest", "special"];
+export const PLACEABLE_CATEGORIES = ["deposit", "fumarole", "nest", "special"];
 
 const sizeOf = (data, mission) => data.sites[mission.site]?.size ?? data.rules.siteSize;
 const tileKey = ({ x, y }) => `${x}:${y}`;
@@ -40,7 +40,7 @@ export function checkMissionMap(mission, data, report)
 			report(where, `la risorsa "${resource.type}" non esiste`);
 			return;
 		}
-		if(!PLACEABLE.includes(type.category))
+		if(!PLACEABLE_CATEGORIES.includes(type.category))
 		{
 			report(where, `"${resource.type}" non si piazza sul sito`);
 			return;

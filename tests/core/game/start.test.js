@@ -5,6 +5,7 @@ import {
 	createGame, freeGameMission, FREE_GAME, cargoOptions, defaultCargo, cargoWeights, checkCargo, choosesCargo, campaignStatus, nextMission,
 	readCampaignProgress, sitePreview, LEVELING, stepCargo, canStepCargo
 } from "../../../core/game/game.js";
+import { validateMission, withCargoRules } from "../../../core/editor.js";
 import { readData } from "../../helpers/files.js";
 import { memoryStorage } from "../../helpers/storage.js";
 
@@ -22,7 +23,7 @@ test("la partita libera: una missione dalle scelte, obiettivi finali sempre atti
 		{ id: FREE_GAME, planet: "arida", site: "arida-dunes", events: false, stages: undefined, turnLimit: undefined }
 	);
 	assert.deepEqual(mission.always.map((objective) => objective.measure), ["terraformPoints", "shipsLaunched"]);
-	assert.deepEqual(mission.choosableCargo, ["population", "satellites", "materials", "robots"], "il carico si sceglie tutto");
+	assert.deepEqual(cargoOptions(data, mission).map(({ choosable }) => choosable), [true, true, true, true], "il carico si sceglie tutto");
 	const game = createGame({ mission, cargo: defaultCargo(data, mission), data, seed: 3 });
 	const objectives = game.getObjectives();
 	assert.deepEqual([objectives.stage, objectives.turnsLeft, objectives.objectives.length], [null, null, 2]);
@@ -38,7 +39,7 @@ test("il carico: categorie, proposta, pesi e controllo; il core fa i conti, la m
 {
 	const options = cargoOptions(data, trial);
 	assert.deepEqual(options.map(({ category, choosable }) => [category, choosable]), [["population", true], ["satellites", true], ["materials", true], ["robots", true]]);
-	assert.deepEqual(options[3].items[0], { item: "roboWorker", weight: 100, step: 5, min: 5, max: 25 });
+	assert.deepEqual(options[3].items[0], { item: "roboWorker", weight: 100, step: 5, min: 5, max: 25, amount: 10 });
 	const proposed = defaultCargo(data, trial);
 	assert.equal(checkCargo(data, trial, proposed), "ok");
 	assert.deepEqual(cargoWeights(data, proposed).find((each) => each.category === "robots"), { category: "robots", used: 3500, max: 4500 });
@@ -63,6 +64,56 @@ test("il carico: categorie, proposta, pesi e controllo; il core fa i conti, la m
 	assert.deepEqual(defaultCargo(data, tutorial), tutorial.cargo);
 	assert.equal(checkCargo(data, tutorial, tutorial.cargo), "ok");
 	assert.deepEqual(checkCargo(data, tutorial, { ...tutorial.cargo, dozer: 1 }), { reason: "notChoosable", data: { item: "dozer" } });
+});
+
+test("le regole del Carico della missione: per voce disponibile, minimo, massimo e proposta; il resto dai dati", () =>
+{
+	const mission = {
+		...trial,
+		cargo: {},
+		cargoRules: {
+			robots: { choosable: true, items: { roboWorker: { min: 10, max: 15, amount: 15 }, digger: { available: false } } },
+			satellites: { choosable: false }
+		}
+	};
+	const options = cargoOptions(data, mission);
+	assert.deepEqual(options.map(({ category, choosable }) => [category, choosable]), [["population", false], ["satellites", false], ["materials", false], ["robots", true]]);
+	const robots = options.find((each) => each.category === "robots");
+	assert.deepEqual(robots.items.map(({ item }) => item), ["roboWorker", "dozer", "miner"], "la voce non disponibile non c'è");
+	assert.deepEqual(robots.items[0], { item: "roboWorker", weight: 100, step: 5, min: 10, max: 15, amount: 15 });
+	assert.deepEqual(robots.items[1], { item: "dozer", weight: 500, step: 1, min: 1, max: 5, amount: 3 }, "senza regole valgono i dati");
+
+	const proposed = defaultCargo(data, mission);
+	assert.deepEqual(proposed, { roboWorker: 15, dozer: 3, miner: 1 });
+	assert.equal(checkCargo(data, mission, proposed), "ok");
+	assert.deepEqual(checkCargo(data, mission, { ...proposed, roboWorker: 20 }), { reason: "outOfRange", data: { item: "roboWorker" } });
+	assert.deepEqual(checkCargo(data, mission, { ...proposed, digger: 1 }), { reason: "notChoosable", data: { item: "digger" } });
+	assert.equal(canStepCargo(data, mission, proposed, "roboWorker", 1), false, "già al massimo della missione");
+	assert.equal(canStepCargo(data, mission, proposed, "digger", 1), false);
+	assert.equal(choosesCargo(mission), true);
+	assert.equal(choosesCargo({ ...mission, cargoRules: { robots: { choosable: false } } }), false);
+});
+
+test("le regole del Carico si controllano con la missione; una missione vecchia si converte", () =>
+{
+	const errors = validateMission({
+		...trial,
+		cargoRules: {
+			cargoBay: { choosable: true },
+			robots: { choosable: "sì", items: { teleporter: {}, dozer: { min: 4, max: 2 }, miner: { amount: -1, available: 1 } } }
+		}
+	}, data);
+	assert.deepEqual(errors, [
+		"cargoRules.cargoBay: la categoria del carico non esiste",
+		"cargoRules.robots: choosable è vero o falso",
+		"cargoRules.robots.teleporter: la voce non è della categoria",
+		"cargoRules.robots.dozer: il minimo supera il massimo",
+		"cargoRules.robots.miner: -1 non è una quantità",
+		"cargoRules.robots.miner: available è vero o falso"
+	]);
+	const old = { id: "old", choosableCargo: ["robots"], cargo: { dozer: 1 } };
+	assert.deepEqual(withCargoRules(old), { id: "old", cargo: { dozer: 1 }, cargoRules: { robots: { choosable: true } } });
+	assert.equal(withCargoRules(trial), trial, "una missione nuova resta com'è");
 });
 
 test("le campagne: la prima missione è aperta, le altre si aprono vincendo la precedente; la vittoria entra nell'avanzamento", () =>

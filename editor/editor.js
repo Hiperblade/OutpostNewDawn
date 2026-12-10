@@ -5,6 +5,7 @@
  */
 
 import { loadData } from "../core/data/load.js";
+import { withCargoRules } from "../core/editor.js";
 import { useTexts, getText } from "../ui/shared/texts.js";
 import { element, button } from "../ui/shared/dom.js";
 import { writeTestMission, TEST_URL } from "../ui/shared/test-mission.js";
@@ -44,6 +45,8 @@ const state = {
 	draft: null,
 	previous: null,
 	tab: "general",
+	// La casella scelta sulla scheda Mappa.
+	mapTile: null,
 	campaigns: null,
 	message: canOpenFolder() ? getText("editorReadOnly") : getText("editorReadOnlyBrowser"),
 	// La bozza non salvata trovata all'apertura, da riprendere o scartare.
@@ -137,6 +140,7 @@ function openMission(mission, previous)
 	state.draft = createDraft(mission);
 	state.previous = previous;
 	state.tab = "general";
+	state.mapTile = null;
 	render();
 }
 
@@ -211,6 +215,10 @@ const actions = {
 		if(!fits(state.mode, file))
 		{
 			throw new Error(getText(state.mode === "missions" ? "editorNotMission" : "editorNotCampaigns", { file: chosen.name }));
+		}
+		if(state.mode === "missions")
+		{
+			file = withCargoRules(file);
 		}
 		if(currentDraft())
 		{
@@ -305,7 +313,7 @@ function missionEditor()
 		return main;
 	}
 	const taken = Object.keys(state.library.missions).filter((id) => id !== state.previous);
-	const view = missionEditorView(state.draft, state.tab, data, { writable: writable(), taken });
+	const view = missionEditorView(state.draft, state.tab, data, { writable: writable(), taken, selected: state.mapTile });
 	const tabs = element("nav", "tabs");
 	for(const tab of view.tabs)
 	{
@@ -313,7 +321,7 @@ function missionEditor()
 		tabs.append(button(`${tab.selected ? "selected" : ""} ${tab.errors > 0 ? "has-errors" : ""}`, label, () => { state.tab = tab.id; render(); }));
 	}
 	main.append(toolbar(view, { missions: true }), errorList(view.errors), tabs,
-		tabContent(view, { mission: state.draft.file, data, getText, change }));
+		tabContent(view, { mission: state.draft.file, data, getText, change, select: (tile) => { state.mapTile = tile; render(); } }));
 	return main;
 }
 
@@ -335,7 +343,8 @@ function resumeBar()
 		button("", getText("editorResumeYes"), () =>
 		{
 			state.mode = mode;
-			setDraft(createDraft(file));
+			// Una bozza scritta prima delle regole del Carico si converte.
+			setDraft(createDraft(mode === "missions" ? withCargoRules(file) : file));
 			if(mode === "missions")
 			{
 				state.previous = knownId(state.resume.previous);

@@ -120,7 +120,7 @@ Metodi di `Game`, oltre ai comandi della tabella sopra:
 | `serialize({ state, mission, cargo, lastReport, savedAt })` | testo | con `FORMAT_VERSION` e il riepilogo per l'elenco |
 | `deserialize(text, data)` | `{ mission, cargo, lastReport, state }` oppure `{ reason, data }` | applica le migrazioni mancanti (ognuna riceve il salvataggio e i dati), poi controlla che gli id citati esistano nei dati |
 | `MIGRATIONS` | elenco ordinato di `(oldData) → newData` | uno per versione, ciascuno con il suo test |
-| `FORMAT_VERSION` | numero | 5: la versione 1 non aveva ambiente ed eventi nello stato, la 2 aveva l'orbita con il solo elenco dei satelliti, la 3 l'orbita di osservazione senza posti fissi ([orbit.md](orbit.md)), la 4 non aveva le Macerie ([map.md](map.md)) |
+| `FORMAT_VERSION` | numero | 6: la versione 1 non aveva ambiente ed eventi nello stato, la 2 aveva l'orbita con il solo elenco dei satelliti, la 3 l'orbita di osservazione senza posti fissi ([orbit.md](orbit.md)), la 4 non aveva le Macerie ([map.md](map.md)), la 5 aveva nella missione le categorie da scegliere al posto delle regole del Carico |
 | `SAVE_SLOTS`, `AUTOSAVE`, `isManualSlot(slot)` | gli slot | |
 | `writeSave(storage, slot, text)`, `readSave(storage, slot)`, `removeSave(storage, slot)` | | il testo di uno slot nello storage |
 | `listSaves(storage)` | `[{ slot, summary }]` | la Partita lo riesporta |
@@ -131,17 +131,23 @@ L'adapter di storage ha `read(key)`, `write(key, text)`, `remove(key)`, `list()`
 
 ### core/cargo
 
-Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le categorie che il giocatore sceglie (`choosableCargo`). Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla.
+Le categorie di `data/cargo.json`, ciascuna con il peso massimo e le voci (peso, passo, minimo, massimo, quantità proposta). La missione dà il carico fisso (`cargo`) e le regole del Carico (`cargoRules`, per categoria): se il giocatore la sceglie (`choosable`) e, per voce, `available`, `min`, `max` e `amount` al posto di quelli dei dati; ciò che manca vale come nei dati.
+
+```json
+"cargoRules": { "robots": { "choosable": true, "items": { "roboWorker": { "max": 15, "amount": 15 }, "digger": { "available": false } } } }
+```
+
+Una voce non disponibile non c'è nel Carico. Una voce del carico fisso in una categoria scelta fa da minimo: il giocatore può aggiungerne, non toglierla. Le regole si controllano con la missione (`checkCargoRules`); `withCargoRules` converte le missioni scritte prima, con `choosableCargo` (l'elenco delle categorie da scegliere).
 
 | Funzione | Restituisce |
 |---|---|
-| `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max }] }]` |
-| `defaultCargo(data, mission)` | le quantità dei dati nelle categorie da scegliere, con sopra il carico fisso |
+| `cargoOptions(data, mission)` | `[{ category, maxWeight, choosable, items: [{ item, weight, step, min, max, amount }] }]`, solo le voci disponibili, con le regole della missione |
+| `defaultCargo(data, mission)` | le quantità proposte nelle categorie da scegliere, con sopra il carico fisso |
 | `cargoWeights(data, cargo)` | `[{ category, used, max }]` |
 | `stepCargo(data, cargo, item, direction)` | il carico con la voce cambiata di un passo (1 aggiunge, −1 toglie) |
 | `choosesCargo(mission)` | se la missione lascia scegliere almeno una categoria (allora si passa dal Carico) |
-| `canStepCargo(data, mission, cargo, item, direction)` | se il passo si può fare: categoria da scegliere, dentro minimo, massimo e peso massimo |
-| `checkCargo(data, mission, cargo)` | `ok` oppure `notChoosable` `{ item }`, `outOfRange` `{ item }` (fuori da minimo e massimo o non a passi), `tooHeavy` `{ category }` |
+| `canStepCargo(data, mission, cargo, item, direction)` | se il passo si può fare: voce disponibile di una categoria da scegliere, dentro minimo, massimo e peso massimo |
+| `checkCargo(data, mission, cargo)` | `ok` oppure `notChoosable` `{ item }` (anche una voce non disponibile), `outOfRange` `{ item }` (fuori da minimo e massimo o non a passi), `tooHeavy` `{ category }` |
 
 `createGame` non controlla il carico: lo controllano la schermata del Carico e chi avvia una missione; i test e gli scenari passano carichi qualsiasi.
 

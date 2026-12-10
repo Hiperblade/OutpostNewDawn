@@ -9,13 +9,14 @@
  * Lo storage è un adapter (ADR 0004) con `read(key)` (il testo o null), `write(key, text)`, `remove(key)`, `list()`.
  */
 
+import { withCargoRules } from "../cargo/cargo.js";
 import { baseEnvironment } from "../events/environment.js";
 import { initialEvents, eventsOf } from "../events/events.js";
 import { createOrbit, putInOrbit, opensOrbit, groupsOpenedBy, refitFixedSlots, hasFixedSlots } from "../orbit/orbit.js";
 import { initialStudies } from "../research/research.js";
 
 /** La versione del formato che questo codice scrive. */
-export const FORMAT_VERSION = 5;
+export const FORMAT_VERSION = 6;
 
 /**
  * Le migrazioni, in ordine: la migrazione `i` porta un salvataggio dalla versione `i` alla `i + 1`; riceve il
@@ -43,7 +44,9 @@ export const MIGRATIONS = [
 		const migrated = structuredClone(save);
 		migrated.state.site.debris ??= [];
 		return migrated;
-	}
+	},
+	// 5 → 6: la missione dà le regole del Carico per categoria e per voce, al posto delle categorie da scegliere.
+	(save) => ({ ...save, mission: withCargoRules(save.mission) })
 ];
 
 /**

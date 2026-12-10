@@ -27,6 +27,6 @@ export function freeGameMission(data, { planet, site, objectives = [], events = 
 		always: objectives.map((id) => structuredClone(data.objectives[id])),
 		events,
 		cargo: {},
-		choosableCargo: Object.keys(data.cargo)
+		cargoRules: Object.fromEntries(Object.keys(data.cargo).map((category) => [category, { choosable: true }]))
 	};
 }

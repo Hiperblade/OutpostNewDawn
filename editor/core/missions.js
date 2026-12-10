@@ -16,7 +16,8 @@ const TAB_OF_FIELD = {
 	missionEvents: "events", events: "events",
 	environment: "environment",
 	orbitSlots: "map",
-	cargo: "cargo", choosableCargo: "cargo",
+	cargo: "cargo", cargoRules: "cargo",
+	siteResources: "map", pointsOfInterest: "map",
 	studies: "studies", excluded: "studies"
 };
 

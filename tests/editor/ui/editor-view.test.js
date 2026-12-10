@@ -67,11 +67,46 @@ test("Eventi, Ambiente, Mappa e Carico", () =>
 	assert.equal(typeof temperature.base, "number");
 	const map = view("map");
 	assert.deepEqual(map.orbits.map(({ orbit, value }) => [orbit, value]), [["orbitMicrowave", 4]], "l'orbita di osservazione ha posti fissi");
-	assert.ok(map.preview.leveling.length > 0);
+	assert.equal(map.photo, `images/planets/sites/${data.sites[trial.site].photo}`);
+	assert.ok(map.markers.length > 0, "le risorse generate in superficie");
 	const satellites = view("cargo").categories.find((each) => each.category === "satellites");
 	assert.ok(satellites.choosable);
-	assert.equal(satellites.items.find((each) => each.item === "miningSatellite").amount, 1);
-	assert.equal(satellites.used, 150);
+	assert.deepEqual(satellites.items.find((each) => each.item === "miningSatellite"),
+		{ item: "miningSatellite", fixed: 1, available: true, min: null, max: null, amount: null, base: { min: 0, max: 2, amount: 1 } });
+	assert.equal(satellites.used, 300, "il peso del carico proposto: un satellite fisso e uno proposto");
+});
+
+test("Mappa: la casella scelta con la sua risorsa o il suo punto della missione; quelle della missione segnate", () =>
+{
+	const mission = {
+		...trial,
+		siteResources: [{ type: "alienNest", x: 10, y: 20, known: true }],
+		pointsOfInterest: [{ x: 30, y: 40, aspect: "alienCity", name: "Città", content: { materials: { goods: 5 } } }]
+	};
+	const view = (selected) => missionEditorView(createDraft(mission), "map", data, { writable: true, selected }).content;
+	const map = view(null);
+	assert.equal(map.selected, null);
+	assert.deepEqual(map.missionTiles, [{ x: 10, y: 20, type: "alienNest" }, { x: 30, y: 40, type: "pointOfInterest" }]);
+	assert.ok(!map.markers.some((each) => (each.x === 10 && each.y === 20) || (each.x === 30 && each.y === 40)), "le generate lì se ne vanno");
+	assert.deepEqual(map.resourceTypes, ["metal", "mineral", "radioactive", "fumarole", "alienNest"]);
+	assert.deepEqual(map.aspects.slice(0, 2), ["meteorite", "crashedProbe"]);
+
+	assert.deepEqual(view({ x: 10, y: 20 }).selected, { x: 10, y: 20, resource: { index: 0, type: "alienNest", known: true }, point: null });
+	assert.deepEqual(view({ x: 30, y: 40 }).selected, {
+		x: 30, y: 40, resource: null,
+		point: { index: 0, aspect: "alienCity", name: "Città", text: "", content: "{\n\t\"materials\": {\n\t\t\"goods\": 5\n\t}\n}" }
+	});
+	assert.deepEqual(view({ x: 1, y: 2 }).selected, { x: 1, y: 2, resource: null, point: null }, "una casella libera: si aggiunge");
+});
+
+test("Carico: per voce fisso, disponibile, minimo, massimo e proposta della missione, con i valori dei dati accanto", () =>
+{
+	const mission = { ...trial, cargoRules: { ...trial.cargoRules, robots: { choosable: true, items: { roboWorker: { max: 15, amount: 15 }, digger: { available: false } } } } };
+	const robots = missionEditorView(createDraft(mission), "cargo", data, { writable: true }).content.categories.find((each) => each.category === "robots");
+	assert.deepEqual(robots.items.find((each) => each.item === "roboWorker"),
+		{ item: "roboWorker", fixed: 0, available: true, min: null, max: 15, amount: 15, base: { min: 5, max: 25, amount: 10 } });
+	assert.equal(robots.items.find((each) => each.item === "digger").available, false);
+	assert.equal(robots.used, 15 * 100 + 3 * 500 + 500, "il peso della proposta, senza la voce non disponibile");
 });
 
 test("con un sito che non è del pianeta Ambiente e Mappa non si mostrano, ma l'errore sì", () =>

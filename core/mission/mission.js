@@ -7,6 +7,7 @@
  */
 
 import { checkMissionMap } from "./mission-map.js";
+import { checkCargoRules } from "../cargo/cargo.js";
 import { MEASURES, checkMeasure } from "./measures/index.js";
 import { SCHEMAS, REQUIRED, checkSchema, checkRequired } from "../data/schema.js";
 import { checkEvent, checkEnvironment } from "../events/validate.js";
@@ -125,8 +126,7 @@ export function validateMission(mission, data)
 		objectives.forEach((objective, i) => checkObjective(`stages.${index}.objectives.${i}`, objective, data, report));
 	});
 	(mission.always ?? []).forEach((objective, i) => checkObjective(`always.${i}`, objective, data, report));
-	(mission.choosableCargo ?? []).filter((category) => !(category in data.cargo))
-		.forEach((category) => report("choosableCargo", `la categoria del carico "${category}" non esiste`));
+	checkCargoRules(mission, data, report);
 	if(mission.events !== undefined && typeof mission.events !== "boolean")
 	{
 		report("events", "gli eventi standard sono tutti accesi (true) o tutti spenti (false)");

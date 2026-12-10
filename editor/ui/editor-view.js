@@ -4,9 +4,10 @@
  */
 
 import {
-	MEASURES, COMPARES, OUTCOMES, START_STATES, validateMission, startStatuses, cargoWeights, eventsOf, modifiersOf,
-	baseEnvironment, defaultOrbitSlots, sitePreview, validateCampaigns, isSiteOf
+	MEASURES, COMPARES, OUTCOMES, START_STATES, validateMission, startStatuses, cargoWeights, defaultCargo, eventsOf, modifiersOf,
+	baseEnvironment, defaultOrbitSlots, sitePreview, validateCampaigns, isSiteOf, PLACEABLE_CATEGORIES
 } from "../../core/editor.js";
+import { sitePhoto } from "../../ui/shared/images.js";
 import { TABS, tabOfError } from "../core/missions.js";
 import { canUndo, canRedo } from "../core/draft.js";
 import { studyTree } from "../../ui/shared/study-tree.js";
@@ -95,27 +96,76 @@ const TAB_VIEWS = {
 		const base = baseEnvironment(data, { ...mission, environment: {} });
 		return { modifiers: modifiersOf(data).map((modifier) => ({ modifier, base: base[modifier], value: mission.environment?.[modifier] ?? null })) };
 	},
-	map: (mission, data) => {
+	map: (mission, data, { selected }) => {
 		const defaults = defaultOrbitSlots(data, mission.planet);
+		const resources = mission.siteResources ?? [];
+		const points = mission.pointsOfInterest ?? [];
+		const missionTiles = [...resources.map(({ x, y, type }) => ({ x, y, type })), ...points.map(({ x, y }) => ({ x, y, type: "pointOfInterest" }))];
+		const onMissionTile = (tile) => missionTiles.some((each) => each.x === tile.x && each.y === tile.y);
+		const site = sitePreview(data, mission.site);
 		return {
-			preview: sitePreview(data, mission.site),
+			size: site.size,
+			photo: sitePhoto(data.sites[mission.site].photo),
+			// Le risorse generate in superficie, senza quelle che la missione sostituisce.
+			markers: site.resources.filter((resource) => !onMissionTile(resource))
+				.map(({ x, y, type }) => ({ x, y, type, color: data.resources[type].color })),
+			missionTiles,
+			lists: { siteResources: resources, pointsOfInterest: points },
+			selected: selected ? selectedTile(selected, resources, points) : null,
+			resourceTypes: Object.keys(data.resources).filter((type) => PLACEABLE_CATEGORIES.includes(data.resources[type].category)),
+			aspects: Object.keys(data.resources.pointOfInterest.aspects),
 			// Solo le orbite con un numero di posti: quelle con posti fissi non si cambiano.
 			orbits: Object.keys(defaults).map((orbit) => ({ orbit, base: defaults[orbit], value: mission.orbitSlots?.[orbit] ?? null }))
 		};
 	},
 	cargo: (mission, data) => {
-		const cargo = mission.cargo ?? {};
-		const weights = cargoWeights(data, cargo);
+		const weights = cargoWeights(data, defaultCargo(data, mission));
 		return {
 			categories: Object.entries(data.cargo).map(([category, { items }]) => ({
 				category,
-				choosable: (mission.choosableCargo ?? []).includes(category),
-				items: Object.keys(items).map((item) => ({ item, amount: cargo[item] ?? 0 })),
+				choosable: mission.cargoRules?.[category]?.choosable ?? false,
+				items: Object.entries(items).map(([item, { min, max, amount }]) =>
+				{
+					const own = mission.cargoRules?.[category]?.items?.[item] ?? {};
+					return {
+						item,
+						fixed: mission.cargo?.[item] ?? 0,
+						available: own.available ?? true,
+						min: own.min ?? null,
+						max: own.max ?? null,
+						amount: own.amount ?? null,
+						base: { min, max, amount }
+					};
+				}),
 				...weights.find((each) => each.category === category)
 			}))
 		};
 	}
 };
+
+/**
+ * La casella scelta sulla Mappa: la risorsa o il punto di interesse della missione che ci sta, con il suo indice, o
+ * nessuno dei due (si può aggiungere). Il contenuto di un punto è il suo JSON, da modificare come testo.
+ */
+function selectedTile(tile, resources, points)
+{
+	const here = (each) => each.x === tile.x && each.y === tile.y;
+	const resourceIndex = resources.findIndex(here);
+	const pointIndex = points.findIndex(here);
+	const point = points[pointIndex];
+	return {
+		x: tile.x,
+		y: tile.y,
+		resource: resourceIndex < 0 ? null : { index: resourceIndex, type: resources[resourceIndex].type, known: resources[resourceIndex].known ?? false },
+		point: point ? {
+			index: pointIndex,
+			aspect: point.aspect ?? null,
+			name: point.name ?? "",
+			text: point.text ?? "",
+			content: point.content ? JSON.stringify(point.content, null, "\t") : ""
+		} : null
+	};
+}
 
 /** Le schede che hanno bisogno di un sito valido. */
 const NEEDS_SITE = ["environment", "map"];
@@ -125,10 +175,11 @@ const NEEDS_SITE = ["environment", "map"];
  * errori hanno, il contenuto di quella aperta, e cosa si può fare (salvare e provare solo senza errori).
  * @param {{ file: object, past: object[], future: object[] }} draft la bozza
  * @param {string} tab la scheda aperta
- * @param {{ writable: boolean, taken?: string[] }} options se i file si possono scrivere (cartella aperta) e gli id
- *   delle altre missioni, che questa non può prendere
+ * @param {{ writable: boolean, taken?: string[], selected?: { x: number, y: number } | null }} options se i file si
+ *   possono scrivere (cartella aperta), gli id delle altre missioni, che questa non può prendere, e la casella scelta
+ *   sulla Mappa
  */
-export function missionEditorView(draft, tab, data, { writable, taken = [] })
+export function missionEditorView(draft, tab, data, { writable, taken = [], selected = null })
 {
 	const mission = draft.file;
 	const texts = [...validateMission(mission, data), ...(taken.includes(mission.id) ? [`id: l'id "${mission.id}" è già di un'altra missione`] : [])];
@@ -139,7 +190,7 @@ export function missionEditorView(draft, tab, data, { writable, taken = [] })
 		errors,
 		tabs: TABS.map((id) => ({ id, selected: id === tab, errors: errors.filter((error) => error.tab === id).length })),
 		tab,
-		content: blocked ? null : TAB_VIEWS[tab](mission, data),
+		content: blocked ? null : TAB_VIEWS[tab](mission, data, { selected }),
 		canSave: valid && writable,
 		canTest: valid,
 		canUndo: canUndo(draft),

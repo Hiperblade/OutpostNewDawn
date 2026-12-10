@@ -857,7 +857,6 @@ html, body, #app
 .modifier-name { width: 80px; flex: none; }
 .modifier .fill-bar { flex: 1; }
 .modifier-fill { height: 100%; background: rgb(119, 207, 60); }
-.minimap { width: 200px; image-rendering: pixelated; border: 1px solid rgb(40, 70, 25); }
 .site-stats { display: flex; flex-direction: column; gap: 2px; font-size: 13px; }
 .site-stat { padding-left: 16px; }
 .start-check { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; cursor: pointer; }
