@@ -10,17 +10,22 @@ import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
 
+/** L'immagine del cantiere per le parti sotto lo strato più alto, per strato. */
+const LOWER_SITE_IMAGES = { underground: "site_underground.gif", deep: "site_deep.gif" };
+
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
  * @param {{ building: string, x: number, y: number, layer: string, construction?: object | null }} placed
- *   l'edificio com'è nello stato, o come sarebbe piazzato: un cantiere ha l'immagine del cantiere sulla parte di sopra
+ *   l'edificio com'è nello stato, o come sarebbe piazzato: un cantiere ha l'immagine del cantiere su ogni parte, quella
+ *   dei dati sulla parte di sopra e quella del cantiere del loro strato sulle altre
  * @param {string} [sides] i lati collegati: un condotto ha l'immagine della sua forma
  */
 function spritesOf(game, data, placed, shown, sides = "")
 {
 	const { placement, construction } = data.buildings[placed.building];
+	const siteImage = (part) => (part.top ? construction.image : LOWER_SITE_IMAGES[part.layer]);
 	return game.getParts(placed.building, placed, placed.layer)
-		.map((part, index) => ({ part, image: placed.construction && part.top ? construction.image : placement.parts[index].image }))
+		.map((part, index) => ({ part, image: placed.construction ? siteImage(part) : placement.parts[index].image }))
 		.filter(({ part }) => part.layer === shown)
 		.map(({ part, image }) => ({ x: part.x, y: part.y, image: buildingImage(image, sides) }));
 }
@@ -351,8 +356,10 @@ function panelOf(game, data, tile, layer, resources)
 			kind: "building",
 			id: building.id,
 			item: building.building,
-			// Un cantiere ha l'immagine del cantiere in ogni strato; un edificio quella della sua prima parte.
-			image: buildingImage(building.construction ? construction.image : placement.parts[0].image),
+			// Un cantiere ha l'immagine del cantiere dello strato guardato; un edificio quella della sua prima parte.
+			image: buildingImage(building.construction
+				? (layer === building.layer ? construction.image : LOWER_SITE_IMAGES[layer])
+				: placement.parts[0].image),
 			status: game.getBuildingStatus(building.id),
 			progress: building.construction ? { points: building.construction.points, work: construction.work } : null,
 			integrity: building.integrity,

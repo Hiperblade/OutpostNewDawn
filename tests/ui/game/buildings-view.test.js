@@ -65,6 +65,19 @@ test("il pannello di un edificio mostra immagine, nome, stato, avanzamento del c
 	assert.equal(module.progress, null);
 });
 
+test("un cantiere su più strati mostra in ogni strato l'immagine del cantiere di quello strato, anche nel pannello", () =>
+{
+	const { game, center } = landedGame({ mission, data });
+	const pipe = [[0, -2], [2, -1], [1, -2], [-2, 0], [-2, 1], [0, 2]].map(([dx, dy]) => offset(center, dx, dy))
+		.find((candidate) => game.canPlace("dozer", candidate, "surface") === "ok");
+	levelTiles(game, [pipe]);
+	assert.equal(game.place("verticalPipeSurface", pipe, "surface"), "ok");
+	const spriteAt = (layer) => buildGameView(game, data, { layer }).buildings.find((each) => each.x === pipe.x && each.y === pipe.y).image;
+	assert.equal(spriteAt("surface"), "images/buildings/site_surface.gif");
+	assert.equal(spriteAt("underground"), "images/buildings/site_underground.gif");
+	assert.equal(buildGameView(game, data, { layer: "underground", selected: pipe }).panel.image, "images/buildings/site_underground.gif");
+});
+
 test("il pannello di una casella mostra morfologia, turni di Ruspa e risorsa conosciuta; di una nascosta solo che lo è", () =>
 {
 	const { game, center } = landedGame({ mission, data });
