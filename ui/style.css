@@ -761,6 +761,8 @@ html, body, #app
 .mission-info { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; }
 .mission-text { font-size: 14px; line-height: 1.4; }
 .campaign { display: flex; flex-direction: column; gap: 8px; }
+.campaign-header { display: flex; gap: 12px; align-items: center; }
+.campaign-image { width: 72px; height: 72px; object-fit: contain; }
 .cargo-list { display: flex; flex-direction: column; gap: 14px; }
 .cargo-category { padding: 8px; border: 1px solid rgb(40, 70, 25); }
 .cargo-category.fixed { opacity: 0.6; }

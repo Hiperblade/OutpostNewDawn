@@ -5,9 +5,11 @@
  */
 
 export { MEASURES, COMPARES } from "./mission/measures/index.js";
-export { OUTCOMES, withDefaults, validateMission } from "./mission/mission.js";
+export { OUTCOMES, validateMission, isSiteOf } from "./mission/mission.js";
 export { validateCampaigns } from "./mission/campaign.js";
 export { START_STATES, startStatuses } from "./research/research.js";
-export { cargoOptions, cargoWeights } from "./cargo/cargo.js";
+export { cargoWeights } from "./cargo/cargo.js";
 export { eventsOf } from "./events/events.js";
-export { sitePreview, LAYERS, OK } from "./game/game.js";
+export { modifiersOf, baseEnvironment } from "./events/environment.js";
+export { defaultOrbitSlots } from "./orbit/orbit.js";
+export { sitePreview, OK } from "./game/game.js";

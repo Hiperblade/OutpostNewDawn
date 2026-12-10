@@ -82,7 +82,7 @@ export function studyStatus(state, data, study)
 }
 
 /** Se la missione ha rimosso la voce. @param {"building" | "recipe"} kind */
-export const isExcluded = (state, kind, id) => state.studies.excluded[UNLOCK_LISTS[kind]].includes(id);
+const isExcluded = (state, kind, id) => state.studies.excluded[UNLOCK_LISTS[kind]].includes(id);
 
 /**
  * Se uno studio completato sblocca la voce, e la missione non l'ha rimossa.

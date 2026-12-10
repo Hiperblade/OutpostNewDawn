@@ -64,12 +64,17 @@ export function missionCard(data, mission)
 	};
 }
 
-/** Le campagne con le schede delle loro missioni, aperte o chiuse dal lucchetto, e quelle già vinte. */
+/**
+ * Le campagne con presentazione e immagine (quella del loro pianeta, o null) e le schede delle loro missioni, aperte o
+ * chiuse dal lucchetto, e quelle già vinte.
+ */
 export function campaignsView(data, campaigns, missions, progress)
 {
 	return campaigns.map((campaign) => ({
 		id: campaign.id,
 		title: campaign.title ?? campaign.id,
+		presentation: campaign.presentation ?? "",
+		image: data.planets.planets.find((planet) => planet.id === campaign.image)?.image ?? null,
 		missions: campaignStatus(campaign, progress).map(({ mission, won, open }) => ({ ...missionCard(data, missions[mission]), won, open }))
 	}));
 }

@@ -58,13 +58,13 @@ export function savedMission(library, mission, previous = mission.id)
 	};
 }
 
-/** Eliminare una missione: il suo file, il suo posto nell'elenco e nelle campagne. */
+/** Eliminare una missione: il suo file, il suo posto nell'elenco e nelle campagne; una campagna rimasta vuota sparisce. */
 export function deletedMission(library, id)
 {
 	const missions = { ...library.missions };
 	delete missions[id];
 	const index = library.index.filter((each) => each !== id);
-	const campaigns = renamedIn(library.campaigns, id, null);
+	const campaigns = renamedIn(library.campaigns, id, null).filter((campaign) => campaign.missions.length > 0);
 	return {
 		library: { index, campaigns, missions },
 		writes: [{ path: INDEX_PATH, text: toJson(index) }, { path: CAMPAIGNS_PATH, text: toJson(campaigns) }],

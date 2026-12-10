@@ -7,33 +7,36 @@ Decisioni di progettazione sugli editor; i termini sono nel [glossario](../../GL
 - **`editor/editor.html`**: l'editor di missioni e campagne, per chi crea contenuti. Si apre dal menù del gioco.
 - **`editor/sites.html`**: lo strumento dei siti, per lo sviluppo. Non si apre né dal gioco né dall'editor delle missioni, perché i siti nuovi li aggiunge solo chi sviluppa il gioco.
 
-Le due pagine condividono `editor/core` e `editor/ui`, in particolare la vista della griglia del sito dall'alto.
+Le due pagine condividono `editor/core` e `editor/ui`. L'editor delle missioni entra nel core solo da `core/editor.js` e dal caricamento dei dati ([ADR 0004](../adr/0004-core-indipendente-dalla-pagina.md)); lo strumento dei siti usa il generatore direttamente. La Mappa dell'editor mostra il sito con la minimappa della partita libera.
 
 ## File
 
-- "Apri cartella" sceglie la cartella `data/` del progetto; l'editor legge e salva lì (Chrome, Edge).
-- Negli altri browser l'editor è in sola lettura, con Esporta e Importa per i singoli file.
-- Gli indici (`missions/index.json` e simili) li aggiorna l'editor.
+- "Apri cartella" sceglie la cartella `data/` del progetto (deve avere `missions/`); l'editor legge e salva lì (Chrome, Edge).
+- Finché non si apre la cartella, e negli altri browser, l'editor legge i file dal gioco in sola lettura: Esporta scarica il JSON della missione o di `campaigns.json`, Importa carica un JSON nella bozza (un passo da annullare), se è una missione o l'elenco delle campagne, secondo la vista aperta.
+- Gli indici li aggiorna l'editor: salvare una missione nuova la mette in fondo a `missions/index.json`; cambiarne l'id rinomina il file e la cambia nell'elenco e nelle campagne; eliminarla (con conferma) la toglie dal file, dall'elenco e dalle campagne, e una campagna che resta vuota sparisce. Due missioni non possono avere lo stesso id: è un errore della missione. Le campagne in modifica restano anche quando si salva una missione; si rileggono dai file solo se non hanno modifiche.
+- Le missioni si creano (una missione nuova passa già il controllo), si duplicano e si eliminano.
 
 ## Editor delle missioni
 
 | Scheda | Contenuto |
 |---|---|
-| Generale | titolo, presentazione, pianeta, sito, limite di turni |
-| Tappe | tappe con titolo, testo e obiettivi; obiettivi "sempre" |
-| Studi | l'albero degli studi (vedi [ui.md](../ui/ui.md)): stato iniziale di ogni studio (completato, disponibile, rimosso), edifici e ricette rimossi |
-| Eventi | eventi standard accesi o spenti, parametri cambiati, eventi propri |
-| Ambiente | modificatori ambientali della missione rispetto al pianeta |
-| Mappa | sulla griglia del sito, in sola lettura sul terreno: risorse speciali, punti di interesse (posizione, aspetto, nome, testo, contenuto); posti delle orbite |
-| Carico | la vista condivisa del Carico, in modalità editor |
+| Generale | id, titolo, presentazione, pianeta (sceglierlo prende il suo primo sito), sito, limite di turni |
+| Tappe | tappe con titolo, testo e obiettivi, riordinabili; obiettivi "sempre" |
+| Studi | l'albero degli studi (vedi [ui.md](../ui/ui.md)): per ogni studio lo stato iniziale (dai dati, completato, disponibile, rimosso) e lo stato che ne viene, irraggiungibile se richiede uno studio rimosso; edifici e ricette rimossi |
+| Eventi | eventi standard accesi o spenti; Modifica copia uno standard fra quelli della missione, che lo sostituisce; gli eventi della missione si scrivono in JSON, controllato dal core |
+| Ambiente | modificatori ambientali della missione, con il valore del pianeta e del sito accanto |
+| Mappa | il sito dall'alto, in sola lettura; i posti per orbita, con quelli del pianeta accanto |
+| Carico | le categorie che il giocatore sceglie, le quantità del carico fisso, il peso per categoria calcolato dal core |
+
+Risorse speciali e punti di interesse propri della missione, e le regole del Carico per singola voce, arrivano con il loro ticket (#29).
 
 - **Obiettivi:** misure e parametri vengono dalle misure del core (`core/mission/measures/`), con i loro valori predefiniti. L'editor non ha un elenco scritto a mano.
-- **Controllo:** l'editor usa lo stesso controllo del core mentre si scrive e mostra l'elenco degli errori, ognuno cliccabile per arrivare al campo. Una missione con errori non si salva né si prova.
-- **Prova missione:** apre il gioco in un'altra scheda con la missione in modifica, passata attraverso l'archivio del browser. La partita di prova non si salva e non tocca l'avanzamento delle campagne.
+- **Controllo:** l'editor usa lo stesso controllo del core (`validateMission`) a ogni modifica e mostra l'elenco degli errori "dove: problema"; un clic apre la scheda del campo (`tabOfError`), e le schede dicono quanti errori hanno. Una missione con errori non si salva e non si prova; si esporta, per mettere al sicuro il lavoro.
+- **Prova missione:** scrive la missione nell'archivio del browser (`editor.test`) e apre in un'altra scheda `index.html?test`: il gioco la fa partire (dal Carico, se si sceglie) senza storage, nemmeno nella schermata di gioco, quindi senza salvataggi, e senza campagna, quindi senza avanzamento. Menù riporta al menù normale (`ui/shared/test-mission.js`).
 
 ## Editor delle campagne
 
-Titolo, presentazione, immagine e l'elenco ordinato delle missioni, che si riordina trascinando. Le missioni si sbloccano una dopo l'altra.
+Id, titolo, presentazione, immagine (quella di un pianeta) e l'elenco ordinato delle missioni, che si riordina trascinando; le missioni si aggiungono dall'elenco. Le missioni si sbloccano una dopo l'altra. Il controllo è quello del core (`validateCampaigns`). Il menù del gioco mostra immagine e presentazione.
 
 ## Strumento dei siti
 
@@ -47,10 +50,10 @@ Se un giorno servisse un ritocco a mano, si aggiungerà al file un campo `overri
 
 ## Codice
 
-- **`editor/core`:** la logica propria dell'editor, pura e testata: la bozza con le sue modifiche, annulla e ripeti, gli indici.
-- **`editor/ui`:** le viste, con le stesse regole del gioco (`mount` e `update`).
+- **`editor/core`:** la logica propria dell'editor, pura e testata: la bozza (`draft.js`), i file e gli indici (`library.js`, con un archivio passato da fuori), missioni nuove e scheda degli errori (`missions.js`).
+- **`editor/ui`:** i costruttori di vista puri e testati (`editor-view.js`), le schede (`mission-tabs.js`), le campagne, i campi, gli archivi del browser (`files.js`: cartella o gioco in sola lettura). `editor/editor.js` tiene lo stato della pagina e ridisegna.
 - Le regole del gioco restano in `core/`.
-- **Annulla e ripeti:** Ctrl+Z e Ctrl+Y, per missioni e campagne. Ogni modifica salva una copia della bozza.
+- **Annulla e ripeti:** Ctrl+Z e Ctrl+Y (anche Ctrl+Maiusc+Z), per missioni e campagne, fino a 100 passi; dentro un campo di testo valgono quelli del campo, che si applica quando lo si lascia. Un evento in JSON non valido resta nel suo campo, segnato, senza entrare nella bozza. Ogni modifica salva una copia della bozza nell'archivio del browser (`editor.draft`); riaprendo l'editor si riprende o si scarta.
 
 ## Interfaccia
 
@@ -58,11 +61,14 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 
 | Modulo | Funzione | Restituisce |
 |---|---|---|
-| `editor/core` | `createDraft(file)` | una bozza |
-| `editor/core` | `applyChange(draft, change)` | la nuova bozza, con la copia per annulla |
+| `editor/core` | `createDraft(file)` | una bozza `{ file, past, future }` |
+| `editor/core` | `applyChange(draft, { path, value })` | la nuova bozza; `undefined` toglie il campo |
 | `editor/core` | `undo(draft)` / `redo(draft)` | la bozza |
+| `editor/core` | `savedMission(library, mission, previous)` / `deletedMission(library, id)` / `savedCampaigns(library, campaigns)` | `{ library, writes, removes }`; `commit(storage, change)` li scrive |
+| `editor/core` | `tabOfError(error)` | la scheda dove si corregge l'errore |
+| `editor/ui` | `missionEditorView(draft, tab, data, { writable })` / `campaignsEditorView(draft, library, data, { writable })` | errori, schede, contenuto e cosa si può fare |
 | `core/map/site-stats.js` | `siteStats(site, playableSite)` | `{ seed, terrain, resources, playable }` |
 | `editor/ui` | `toScreen(x, y, size)` | la cella della griglia del sito, sdraiata come la minimappa |
 | `editor/ui` | `mount` / `update` / `unmount` | come le viste del gioco |
 
-Il controllo di missioni e dati è quello del core (`validateMission`, `validateData`).
+Il controllo di missioni, campagne e dati è quello del core (`validateMission`, `validateCampaigns`, `validateData`), da `core/editor.js`.

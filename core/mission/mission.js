@@ -146,6 +146,9 @@ export function validateMission(mission, data)
 	return errors;
 }
 
+/** Se il sito è di quel pianeta (e il pianeta esiste). */
+export const isSiteOf = (data, planet, site) => data.planets.planets.find((each) => each.id === planet)?.sites.includes(site) ?? false;
+
 /** Id, testi, pianeta e sito (che deve essere del pianeta), carico (edifici o materiali, quantità intere). */
 function checkGeneral(mission, data, report)
 {
@@ -165,7 +168,7 @@ function checkGeneral(mission, data, report)
 	{
 		report("planet", `il pianeta "${mission.planet}" non esiste`);
 	}
-	else if(!planet.sites.includes(mission.site))
+	else if(!isSiteOf(data, mission.planet, mission.site))
 	{
 		report("site", `il sito "${mission.site}" non è del pianeta "${mission.planet}"`);
 	}

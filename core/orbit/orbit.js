@@ -27,9 +27,19 @@ export const orbitCenter = ({ size }) => ({ x: Math.floor(size.x / 2), y: Math.f
 /** I posti di un'orbita: la missione, poi il tipo di pianeta, poi `data/orbit.json`. */
 function slotCount(data, mission, orbit)
 {
-	const planet = data.planets.planets.find(({ id }) => id === mission.planet);
-	return mission.orbitSlots?.[orbit] ?? data.planets.planetTypes[planet.type].orbitSlots?.[orbit] ?? data.orbit.orbits[orbit].slots;
+	return mission.orbitSlots?.[orbit] ?? defaultSlotCount(data, mission.planet, orbit);
 }
+
+/** I posti di un'orbita senza la missione: il tipo di pianeta, poi `data/orbit.json`. */
+function defaultSlotCount(data, planetId, orbit)
+{
+	const planet = data.planets.planets.find(({ id }) => id === planetId);
+	return data.planets.planetTypes[planet.type].orbitSlots?.[orbit] ?? data.orbit.orbits[orbit].slots;
+}
+
+/** Per l'editor, i posti di ogni orbita sul pianeta senza la missione: { <orbita>: numero }. */
+export const defaultOrbitSlots = (data, planetId) =>
+	Object.fromEntries(Object.keys(data.orbit.orbits).map((orbit) => [orbit, defaultSlotCount(data, planetId, orbit)]));
 
 /**
  * La mappa orbitale di una nuova partita, senza satelliti: i posti di ogni anello ad angoli regolari, con una rotazione

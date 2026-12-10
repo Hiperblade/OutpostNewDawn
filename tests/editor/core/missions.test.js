@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { loadData } from "../../../core/data/load.js";
 import { validateMission } from "../../../core/editor.js";
-import { tabOfError, freeId, newMission, duplicateMission } from "../../../editor/core/missions.js";
+import { tabOfError, freeId, newMission, duplicateMission, newCampaign, withPlanet } from "../../../editor/core/missions.js";
 import { readData } from "../../helpers/files.js";
 
 const data = await loadData(readData);
@@ -30,4 +30,11 @@ test("una missione nuova passa il controllo del core; la copia ha un id libero",
 	assert.deepEqual(validateMission(newMission(data, id), data), []);
 	const copy = duplicateMission(newMission(data, "a"), "b");
 	assert.equal(copy.id, "b");
+});
+
+test("una campagna nuova ha un id libero; cambiare pianeta prende il suo primo sito", () =>
+{
+	assert.equal(newCampaign([{ id: "campaign" }, { id: "campaign2" }]).id, "campaign3");
+	const planet = data.planets.planets[1];
+	assert.equal(withPlanet(newMission(data, "a"), data, planet.id).site, planet.sites[0]);
 });

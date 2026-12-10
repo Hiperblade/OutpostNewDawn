@@ -64,3 +64,14 @@ test("salvare le campagne scrive campaigns.json", async () =>
 	await commit(storage, savedCampaigns(await loadLibrary(storage), [{ id: "other", title: "Altra", missions: ["trial"] }]));
 	assert.equal(JSON.parse(storage.texts["campaigns.json"])[0].id, "other");
 });
+
+test("una campagna che resta senza missioni sparisce con l'ultima", async () =>
+{
+	const storage = folder({
+		"missions/index.json": ["solo"],
+		"campaigns.json": [{ id: "alone", title: "Sola", missions: ["solo"] }],
+		"missions/solo.json": { id: "solo" }
+	});
+	const after = await commit(storage, deletedMission(await loadLibrary(storage), "solo"));
+	assert.deepEqual(after.campaigns, []);
+});

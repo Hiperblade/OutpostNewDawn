@@ -92,7 +92,7 @@ Una sola pagina con una sezione per argomento, una sotto l'altra. Ogni sezione �
   - **Continua**, che riprende il salvataggio automatico e c'è solo se esiste;
   - Partita libera, Missioni, Campagne, Tutorial;
   - Carica;
-  - Editor, che apre `editor/editor.html` (finché non c'è, lo strumento dei siti `editor/sites.html`);
+  - Editor, che apre `editor/editor.html`;
   - il pulsante della musica.
 - `ui/start/menu.js`; le schermate si scambiano in `ui/app.js`, una alla volta (`mount` e `unmount`). All'avvio si apre il menù; Torna al menù e Menù della fine partita ci tornano senza ricaricare la pagina.
 - Le missioni offerte sono in `data/missions/index.json`, le campagne in `data/campaigns.json`. Le viste delle schermate d'inizio sono funzioni pure in `ui/start/start-views.js`.

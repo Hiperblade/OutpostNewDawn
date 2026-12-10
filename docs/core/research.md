@@ -116,7 +116,7 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 |---|---|---|
 | `initialStudies(data, mission)` | `{ completed, removed, excluded, queue, progress }` | gli studi di inizio partita, con lo stato iniziale della missione prima di quello dei dati |
 | `startStatuses(data, mission)` | `{ <studio>: completed / available / removed / unreachable }` | per l'editor: `unreachable` se richiede, anche attraverso altri studi, uno studio rimosso |
-| `isExcluded(state, kind, id)` / `isAvailable(state, data, kind, id)` | sì/no | la voce rimossa dalla missione; disponibile: sempre disponibile o sbloccata, e non rimossa |
+| `isAvailable(state, data, kind, id)` | sì/no | sempre disponibile o sbloccata, e non rimossa dalla missione |
 | `studyStatus(state, data, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti; uno studio in coda è `available` |
 | `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`. Il riordino è comune alle due code, in `core/production/queues.js` |
 | `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |

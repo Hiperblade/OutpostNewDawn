@@ -35,8 +35,11 @@ test("schede delle missioni e campagne: le missioni chiuse finché non si vince 
 	assert.deepEqual(missionCard(data, trial), {
 		id: "trial", title: trial.title, image: "planet_desert.png", planet: "arida", site: "arida-canyon", stages: 3, turnLimit: 60, presentation: trial.presentation
 	});
-	const campaigns = [{ id: "c", title: "C", missions: ["tutorial", "trial"] }];
+	const campaigns = [{ id: "c", title: "C", presentation: "Due missioni", image: "arida", missions: ["tutorial", "trial"] }];
 	const missions = { tutorial, trial };
+	const [view] = campaignsView(data, campaigns, missions, {});
+	assert.equal(view.presentation, "Due missioni");
+	assert.equal(view.image, data.planets.planets.find((planet) => planet.id === "arida").image, "l'immagine del pianeta");
 	assert.deepEqual(campaignsView(data, campaigns, missions, {})[0].missions.map(({ open, won }) => [open, won]), [[true, false], [false, false]]);
 	assert.deepEqual(campaignsView(data, campaigns, missions, { c: ["tutorial"] })[0].missions.map(({ open, won }) => [open, won]), [[true, true], [true, false]]);
 });
