@@ -10,7 +10,8 @@ import { LEVELING } from "../../core/game/game.js";
 const SHADES = { [LEVELING.levelled]: 200, [LEVELING.clear]: 170, [LEVELING.rough]: 125, [LEVELING.impervious]: 80, [LEVELING.inaccessible]: 35 };
 
 /**
- * Dipinge il sito su un contesto grande quanto il sito: le caselle nascoste (`isShown` falso) restano nere.
+ * Dipinge il sito su un contesto grande quanto il sito: le caselle nascoste (`isShown` falso) o senza spianatura
+ * (null) restano nere.
  * @param {CanvasRenderingContext2D} context
  * @param {{ size: { x: number, y: number }, leveling: number[], markers: { x: number, y: number, color: string }[],
  *   isShown?: (index: number) => boolean }} site

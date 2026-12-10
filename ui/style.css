@@ -53,17 +53,17 @@ html, body, #app
 .colony-bar-value svg { width: 16px; height: 16px; }
 .colony-bar-number { font-size: 12px; white-space: nowrap; }
 
-.colony-bar-value.ok
+.colony-bar-number.ok
 {
 	color: rgb(119, 207, 60);
 }
 
-.colony-bar-value.warning
+.colony-bar-number.warning
 {
 	color: rgb(230, 200, 40);
 }
 
-.colony-bar-value.danger
+.colony-bar-number.danger
 {
 	color: rgb(220, 50, 40);
 }
@@ -233,6 +233,7 @@ html, body, #app
 	max-height: 120px;
 	margin: 0 auto 6px;
 }
+
 .building-panel-image { cursor: pointer; }
 
 .building-panel-title
@@ -307,11 +308,12 @@ html, body, #app
 	cursor: not-allowed;
 }
 
-/* La barra degli strumenti di destra: il pulsante Report. */
-/* Fine turno ha le sue immagini per ogni stato: spento non si sbiadisce, premuto cambia immagine. */
-.toolbar-turn:disabled { opacity: 1; }
-.toolbar-turn:active:not(:disabled) { background-image: var(--pressed) !important; }
+/* Fine turno ha le sue immagini per ogni stato (variabili messe da ui/game/toolbar.js): spento non si sbiadisce. */
+.toolbar-turn { background-image: var(--normal); }
+.toolbar-turn:disabled { opacity: 1; background-image: var(--disabled); }
+.toolbar-turn:active:not(:disabled) { background-image: var(--pressed); }
 
+/* La barra degli strumenti di destra: il pulsante Report. */
 .toolbar-right
 {
 	left: auto;

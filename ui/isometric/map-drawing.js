@@ -5,9 +5,8 @@
  */
 
 import { TILE, tileToWorld, toScreen, visibleTiles } from "./coordinates.js";
+import { INTERFACE_GREEN as GREEN } from "../shared/icons.js";
 
-/** Il verde dell'interfaccia di OutpostTLH (lo stesso di ui/style.css). */
-const GREEN = "rgb(119, 207, 60)";
 const GRID_COLOR = "rgba(119, 207, 60, 0.35)";
 const GRID_MIN_ZOOM = 0.5;
 const MISSING_TERRAIN = "rgb(10, 10, 10)";

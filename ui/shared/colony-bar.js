@@ -6,6 +6,8 @@
  * dell'atterraggio c'è solo il turno.
  */
 
+import { svgIcon } from "./icons.js";
+
 /** Le icone, 16 × 16, nel colore del testo. */
 const ICONS = {
 	turn: '<path fill-rule="evenodd" d="M8 1a7 7 0 1 0 0 14A7 7 0 0 0 8 1zm0 1.6a5.4 5.4 0 1 1 0 10.8A5.4 5.4 0 0 1 8 2.6z"/><path d="M8 4.2V8l2.6 1.6" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>',
@@ -56,7 +58,8 @@ const GROUPS = [
 function columnOf(icon)
 {
 	const column = document.createElement("span");
-	column.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${ICONS[icon]}</svg>`;
+	column.className = "colony-bar-value";
+	column.innerHTML = svgIcon(ICONS[icon]);
 	const value = document.createElement("span");
 	value.className = "colony-bar-number";
 	column.append(value);
@@ -82,11 +85,12 @@ export function mount(element, context)
 	element.append(bar);
 
 	/** Scrive un valore: il numero con la freccia dell'andamento, il colore del livello, il nome e il dettaglio. */
-	function show({ entry, column, value: number }, value)
+	function show({ entry, column, value: label }, value)
 	{
-		column.className = `colony-bar-value ${value.level ?? ""}`;
+		// Il colore del livello va solo sul valore, non sull'icona.
+		label.className = `colony-bar-number ${value.level ?? ""}`;
 		const trend = value.trend ? context.getText(`trend.${value.trend}`) : "";
-		number.textContent = `${entry.show(value)}${trend}`;
+		label.textContent = `${entry.show(value)}${trend}`;
 		// Senza turni di autonomia il cibo non cala.
 		const detail = entry.tooltip ? context.getText(entry.tooltip, { ...value, turnsLeft: value.turnsLeft ?? "—" }) : "";
 		column.title = [context.getText(entry.text, value), detail].filter(Boolean).join("\n");

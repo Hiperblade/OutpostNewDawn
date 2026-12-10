@@ -7,17 +7,17 @@
  */
 
 import { PRECEDENCES, SHORTAGES } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, interfaceImage } from "../shared/tools.js";
-import { STEP_BUTTONS } from "../shared/layers.js";
+import { TOOLS, BUTTON_BASES, PRECEDENCE_IMAGES, interfaceImage } from "../shared/tools.js";
+import { DASH_ICON, svgIcon } from "../shared/icons.js";
 
-/** Le icone SVG a un colore (quello del testo), 16 × 16: il trattino della precedenza normale e la Z dell'interruttore. */
-const SVG_ICONS = {
-	dash: '<rect x="3" y="7" width="10" height="2.2"/>',
-	sleep: '<path d="M3.5 3h9v2l-6.4 6h6.4v2h-9v-2l6.4-6H3.5z"/>'
-};
+/** La Z dell'interruttore. */
+const SLEEP_ICON = '<path d="M3.5 3h9v2l-6.4 6h6.4v2h-9v-2l6.4-6H3.5z"/>';
 
-/** Le icone della precedenza: un'immagine di OutpostTLH o un'icona SVG. */
-const PRECEDENCE_ICONS = { high: { image: STEP_BUTTONS.up.images.normal }, normal: { svg: "dash" }, low: { image: STEP_BUTTONS.down.images.normal } };
+/** Le icone della precedenza: un'immagine di OutpostTLH o, per la normale, il trattino. */
+const PRECEDENCE_ICONS = { high: { image: PRECEDENCE_IMAGES.high }, normal: { svg: DASH_ICON }, low: { image: PRECEDENCE_IMAGES.low } };
+
+/** Il fondo dei pulsanti con un'icona sopra, come nella barra degli strumenti. */
+const [BUTTON_BASE] = BUTTON_BASES;
 
 const STATUS_TEXTS = {
 	construction: "statusConstruction",
@@ -135,7 +135,7 @@ function controlsOf(panel, { getText, send })
 	return controls;
 }
 
-/** Un pulsante a icona del pannello: un'immagine dell'interfaccia (sopra il fondo, se `base`) o un'icona SVG. */
+/** Un pulsante a icona del pannello: un'immagine dell'interfaccia (sopra il fondo, se `base`) o un'icona SVG (i suoi tracciati). */
 function iconButton({ image, base = false, svg }, title)
 {
 	const button = document.createElement("button");
@@ -144,11 +144,11 @@ function iconButton({ image, base = false, svg }, title)
 	if(svg)
 	{
 		button.classList.add("building-panel-svg");
-		button.innerHTML = `<svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">${SVG_ICONS[svg]}</svg>`;
+		button.innerHTML = svgIcon(svg);
 	}
 	else
 	{
-		button.style.backgroundImage = [image, ...(base ? [BUTTON_BASES[0]] : [])].map((each) => `url("${interfaceImage(each)}")`).join(", ");
+		button.style.backgroundImage = [image, ...(base ? [BUTTON_BASE] : [])].map((each) => `url("${interfaceImage(each)}")`).join(", ");
 	}
 	return button;
 }
@@ -156,7 +156,7 @@ function iconButton({ image, base = false, svg }, title)
 /** L'interruttore, con la Z: premuto quando l'edificio (o il tipo di arrivo) è spento. */
 function switchButton(on, title, onClick)
 {
-	const button = iconButton({ svg: "sleep" }, title);
+	const button = iconButton({ svg: SLEEP_ICON }, title);
 	button.classList.toggle("pressed", !on);
 	button.addEventListener("click", onClick);
 	return button;
@@ -165,7 +165,8 @@ function switchButton(on, title, onClick)
 /** Il pulsante Demolisci, con l'icona della Ruspa: senza Ruspe libere o già in demolizione è spento, col motivo nel suggerimento. */
 function demolishButton({ x, y, layer, problem }, { getText, send })
 {
-	const button = iconButton({ image: TOOLS.dozer.icon, base: true }, problem ? getText(problem.reason, problem.data) : getText("demolish"));
+	const name = getText("demolish");
+	const button = iconButton({ image: TOOLS.dozer.icon, base: true }, problem ? `${name}: ${getText(problem.reason, problem.data)}` : name);
 	button.disabled = Boolean(problem);
 	button.addEventListener("click", () => send({ command: "demolish", args: [{ x, y }, layer] }));
 	return button;

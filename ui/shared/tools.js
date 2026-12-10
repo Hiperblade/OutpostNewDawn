@@ -31,6 +31,9 @@ export const PAGES = {
 /** Il pulsante Salvataggi, a destra delle pagine: apre e chiude la finestra dei salvataggi (F5 ricarica il browser). */
 export const SAVES_BUTTON = { key: "F4", icon: "button_save.gif", text: "toolSaves" };
 
+/** Le immagini della precedenza nel pannello dell'edificio: alta e bassa (la normale è un trattino SVG). */
+export const PRECEDENCE_IMAGES = { high: "button_up.gif", low: "button_down.gif" };
+
 /** Il pulsante Musica: l'icona con la musica che suona e con la musica ferma o senza brani. */
 export const MUSIC_ICONS = { on: "button_music.gif", off: "button_music_off.gif" };
 

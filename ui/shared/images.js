@@ -7,7 +7,7 @@
  */
 
 import { LAYERS, LEVELING, morphology } from "../../core/game/game.js";
-import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, MUSIC_ICONS, END_TURN_BUTTON, interfaceImage } from "./tools.js";
+import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, MUSIC_ICONS, END_TURN_BUTTON, PRECEDENCE_IMAGES, interfaceImage } from "./tools.js";
 import { STEP_BUTTONS } from "./layers.js";
 
 /**
@@ -73,10 +73,10 @@ export function robotImage(type)
 	return interfaceImage(ROBOT_IMAGES[type]);
 }
 
-/** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti, Su e Giù. */
 /** I bordi verdi lungo i due lati inferiori del sito, come in OutpostTLH. */
 export const MAP_BORDERS = { left: interfaceImage("tileBorder_left.gif"), right: interfaceImage("tileBorder_right.gif") };
 
+/** Immagini dell'interfaccia che non dipendono dai dati: robot, fondi e icone dei pulsanti, Su e Giù. */
 const INTERFACE_IMAGES = [
 	...Object.values(ROBOT_IMAGES),
 	...BUTTON_BASES,
@@ -86,6 +86,7 @@ const INTERFACE_IMAGES = [
 	SAVES_BUTTON.icon,
 	...Object.values(MUSIC_ICONS),
 	...Object.values(END_TURN_BUTTON.images),
+	...Object.values(PRECEDENCE_IMAGES),
 	...Object.values(STEP_BUTTONS).flatMap((button) => Object.values(button.images))
 ];
 

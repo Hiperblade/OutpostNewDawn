@@ -6,9 +6,7 @@
 
 import { TILE } from "./coordinates.js";
 import { paintSite } from "../shared/minimap.js";
-
-/** Il colore del riquadro della parte visibile, il verde dell'interfaccia. */
-const FRAME_COLOR = "rgb(119, 207, 60)";
+import { INTERFACE_GREEN } from "../shared/icons.js";
 
 /**
  * La forma della minimappa larga `width` pixel per un sito di `size` caselle: l'altezza, la trasformazione che porta
@@ -61,7 +59,7 @@ export function mountMinimap(element, onCenter)
 	/** L'immagine dall'alto, rifatta solo quando cambiano caselle, caselle rivelate o segnalatori. */
 	function paint(minimap)
 	{
-		const key = [minimap.leveling, minimap.revealed, minimap.markers.length];
+		const key = [minimap.leveling, minimap.revealed, minimap.markers.map(({ x, y, color }) => `${x},${y},${color}`).join(";")];
 		if(painted && painted.every((part, index) => part === key[index]))
 		{
 			return;
@@ -96,7 +94,7 @@ export function mountMinimap(element, onCenter)
 			ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
 			const corner = worldToMinimap(layout, camera);
 			const far = worldToMinimap(layout, { x: camera.x + viewport.width / camera.zoom, y: camera.y + viewport.height / camera.zoom });
-			ctx.strokeStyle = FRAME_COLOR;
+			ctx.strokeStyle = INTERFACE_GREEN;
 			ctx.lineWidth = 1;
 			ctx.strokeRect(corner.x, corner.y, far.x - corner.x, far.y - corner.y);
 		},

@@ -5,6 +5,7 @@
 
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
+import { INTERFACE_GREEN } from "../shared/icons.js";
 import { MAP_BORDERS, buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
 import { studyTree } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
@@ -16,7 +17,7 @@ const siteImage = (data, building, layer) => (layer === building.layer
 	: lowerSiteImage(layer));
 
 /** Il colore dei segnalatori della minimappa senza un colore loro: il verde dell'interfaccia. */
-const MARKER_COLOR = "rgb(119, 207, 60)";
+const MARKER_COLOR = INTERFACE_GREEN;
 
 /**
  * Le immagini di un edificio, una per parte nello strato `shown`.
@@ -449,10 +450,11 @@ function orbitMapOf(orbit, data, planet, selected)
 			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
 		},
 		resources: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
-		// Sulla minimappa dell'orbita i posti e gli oggetti, sul fondo del pianeta e dello spazio.
+		// Sulla minimappa dell'orbita i posti e gli oggetti sul pianeta, chiaro come un terreno, e sullo spazio, nero.
 		minimap: {
 			size: orbit.size,
-			leveling: new Array(orbit.size.x * orbit.size.y).fill(LEVELING.inaccessible),
+			leveling: Array.from({ length: orbit.size.x * orbit.size.y }, (_, index) =>
+				(Math.hypot(index % orbit.size.x - orbit.center.x, Math.floor(index / orbit.size.x) - orbit.center.y) <= orbit.planetRadius ? LEVELING.clear : null)),
 			revealed: null,
 			markers: [...orbit.slots, ...objects].map(({ x, y }) => ({ x, y, color: MARKER_COLOR }))
 		},
@@ -587,7 +589,7 @@ export function buildGameView(game, data, pointer = {})
 	const resources = onOrbit ? [] : visibleResources(game, data, layer);
 	const robots = game.getRobots();
 	const objectives = game.getObjectives();
-	const outcome = windowOf(objectives, state.turn, pointer);
+	const pendingWindow = windowOf(objectives, state.turn, pointer);
 	return {
 		turn: state.turn,
 		maintenance: landed ? coverageOf(game.getMaintenance()) : null,
@@ -641,11 +643,11 @@ export function buildGameView(game, data, pointer = {})
 		page: pointer.page ?? null,
 		reportSection: pointer.page === "report" ? pointer.reportSection ?? null : null,
 		objectives: objectivesOf(objectives),
-		window: outcome,
+		window: pendingWindow,
 		saves: pointer.savesOpen ? { ...game.getSaves(), inGame: true } : null,
 		dialog: pointer.dialog ?? null,
 		// Il pulsante Fine turno è spento mentre c'è una finestra aperta, come la tastiera.
-		canEndTurn: !outcome && !pointer.savesOpen && !pointer.dialog,
+		canEndTurn: !pendingWindow && !pointer.savesOpen && !pointer.dialog,
 		notices: noticesView(game),
 		report: pointer.page === "report" ? reportOf(game) : null,
 		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,

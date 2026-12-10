@@ -7,6 +7,7 @@
  */
 
 import { musicButton } from "../shared/sound.js";
+import { intentForKey } from "./keys.js";
 import { TOOLS, BUTTON_BASES, BUILDINGS_BUTTON, PAGES, SAVES_BUTTON, MUSIC_ICONS, END_TURN_BUTTON, interfaceImage } from "../shared/tools.js";
 
 /** Un pulsante della barra, con la sua icona sopra il fondo. */
@@ -44,13 +45,17 @@ export function mount(element, context)
 	bar.append(buildings);
 	const right = document.createElement("div");
 	right.className = "toolbar toolbar-right";
-	// Fine turno ha un'immagine sua per ogni stato, senza fondo; la premuta la mette il CSS.
+	// Fine turno ha un'immagine sua per ogni stato, senza fondo: le sceglie il CSS (--normal, --disabled, --pressed).
 	const endTurn = document.createElement("button");
 	endTurn.className = "toolbar-button toolbar-turn";
 	endTurn.title = context.getText(END_TURN_BUTTON.text);
-	// Un indirizzo intero: in una variabile CSS un indirizzo relativo partirebbe dal foglio di stile.
-	endTurn.style.setProperty("--pressed", `url("${new URL(interfaceImage(END_TURN_BUTTON.images.pressed), document.baseURI)}")`);
-	endTurn.addEventListener("click", () => context.send({ command: "advanceTurn", args: [] }));
+	for(const [state, image] of Object.entries(END_TURN_BUTTON.images))
+	{
+		// Un indirizzo intero: in una variabile CSS un indirizzo relativo partirebbe dal foglio di stile.
+		endTurn.style.setProperty(`--${state}`, `url("${new URL(interfaceImage(image), document.baseURI)}")`);
+	}
+	// Lo stesso comando del suo tasto.
+	endTurn.addEventListener("click", () => context.send(intentForKey(END_TURN_BUTTON.key)));
 	right.append(endTurn);
 	const pages = Object.entries(PAGES).map(([page, entry]) =>
 	{
@@ -83,7 +88,6 @@ export function mount(element, context)
 			pages.forEach(({ page, button }) => button.classList.toggle("pressed", view.page === page));
 			saves.classList.toggle("pressed", Boolean(view.saves));
 			endTurn.disabled = !view.canEndTurn;
-			endTurn.style.backgroundImage = `url("${interfaceImage(view.canEndTurn ? END_TURN_BUTTON.images.normal : END_TURN_BUTTON.images.disabled)}")`;
 		},
 		unmount()
 		{
