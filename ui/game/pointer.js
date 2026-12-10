@@ -12,6 +12,7 @@
  *   sezione del Report da espandere quando si apre, o null;
  * - `seenStage`: l'indice dell'ultima tappa di cui il giocatore ha chiuso la finestra, -1 all'inizio;
  * - `study` / `recipe`: lo studio scelto nel pannello degli studi e la ricetta scelta in quello della produzione, o null;
+ * - `collapsedStudies`: gli studi compressi nell'albero (solo nell'interfaccia, non nel salvataggio);
  * - `focus`: la casella su cui centrare la mappa, { x, y, serial }, o null; `serial` cresce a ogni richiesta;
  * - `savesOpen`: se la finestra dei salvataggi è aperta;
  * - `dialog`: il riquadro in sovrimpressione sopra tutto, o null: una conferma { kind: "confirm", action, slot } o
@@ -24,7 +25,7 @@ import { OK } from "../../core/game/game.js";
 
 export function createPointer()
 {
-	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, reportSection: null, study: null, recipe: null, seenStage: -1, focus: null, savesOpen: false, dialog: null };
+	return { layer: LAYERS[0], hover: null, tool: null, building: null, lineStart: null, pickerOpen: false, selected: null, page: null, reportSection: null, study: null, recipe: null, collapsedStudies: [], seenStage: -1, focus: null, savesOpen: false, dialog: null };
 }
 
 /** Apre o chiude la finestra dei salvataggi. */
@@ -52,6 +53,13 @@ export const withStageSeen = (pointer, index) => ({ ...pointer, seenStage: Math.
 
 /** Sceglie lo studio di cui il pannello degli studi mostra le informazioni. */
 export const withStudySelected = (pointer, study) => ({ ...pointer, study });
+
+/** Comprime uno studio dell'albero, o lo riapre se è compresso. */
+export function withStudyCollapsed(pointer, study)
+{
+	const collapsed = pointer.collapsedStudies ?? [];
+	return { ...pointer, collapsedStudies: collapsed.includes(study) ? collapsed.filter((each) => each !== study) : [...collapsed, study] };
+}
 
 /** Sceglie la ricetta di cui il pannello della produzione mostra le informazioni. */
 export const withRecipeSelected = (pointer, recipe) => ({ ...pointer, recipe });

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { studyTree } from "../../../ui/shared/study-tree.js";
+import { studyTree, collapseStudies } from "../../../ui/shared/study-tree.js";
 
 const study = (...studies) => ({ requires: { studies, discoveries: [] } });
 
@@ -44,4 +44,20 @@ test("i figli stanno vicini al loro padre, anche se nei dati vengono prima di qu
 		{ id: "y", column: 1, row: 1 },
 		{ id: "x", column: 1, row: 2 }
 	]);
+});
+
+test("comprimere uno studio nasconde quelli che dipendono solo da studi compressi o nascosti", () =>
+{
+	// d richiede c e b: resta finché b è visibile. e dipende da d.
+	const studies = { a: study(), b: study(), c: study("a"), d: study("c", "b"), e: study("d") };
+	const visible = Object.keys(studies);
+	assert.deepEqual(collapseStudies(studies, visible, ["a"]), { shown: ["a", "b", "d", "e"], hiddenUnder: { a: ["c"] } });
+	assert.deepEqual(collapseStudies(studies, visible, ["a", "b"]), { shown: ["a", "b"], hiddenUnder: { a: ["c", "d", "e"], b: ["d", "e"] } });
+	assert.deepEqual(collapseStudies(studies, visible, []), { shown: visible, hiddenUnder: {} });
+});
+
+test("uno studio compresso nascosto sotto un altro non ha nascosti suoi da segnare", () =>
+{
+	const studies = { a: study(), c: study("a"), d: study("c") };
+	assert.deepEqual(collapseStudies(studies, ["a", "c", "d"], ["a", "c"]), { shown: ["a"], hiddenUnder: { a: ["c", "d"] } });
 });

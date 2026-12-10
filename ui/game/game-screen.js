@@ -7,7 +7,7 @@
 
 import { buildGameView } from "./game-view.js";
 import { intentForKey, toolForKey, layerForKey, isPickerKey, pageForKey, CANCEL_KEY } from "./keys.js";
-import { createPointer, withSavesToggled, withDialog, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withPageToggled, withReportSection, withStageSeen, withStudySelected, withRecipeSelected, withFocus } from "./pointer.js";
+import { createPointer, withSavesToggled, withDialog, withTool, withBuilding, withPickerToggled, withLayer, cancelled, afterCommand, withPageToggled, withReportSection, withStageSeen, withStudySelected, withStudyCollapsed, withRecipeSelected, withFocus } from "./pointer.js";
 import * as mapView from "../isometric/map-view.js";
 import * as layerBar from "../isometric/layer-bar.js";
 import * as colonyBar from "../shared/colony-bar.js";
@@ -79,6 +79,7 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 	const setLineStart = (tile) => change({ ...pointer, lineStart: tile });
 	const togglePage = (page) => change(withPageToggled(pointer, page));
 	const selectStudy = (study) => change(withStudySelected(pointer, study));
+	const toggleStudyCollapse = (study) => change(withStudyCollapsed(pointer, study));
 	const selectRecipe = (recipe) => change(withRecipeSelected(pointer, recipe));
 	const focusBuilding = (id) => change(withFocus(pointer, game.getState().buildings.find((building) => building.id === id)));
 	const focusTile = (tile, layer) => change(withFocus(pointer, { ...tile, layer }));
@@ -129,7 +130,7 @@ export function mount(element, { game: startingGame, data, images, storage, cloc
 
 	const context = {
 		data, images, getText, send, hover, selectTool, selectBuilding, togglePicker, setLineStart, selectLayer, select, cancel,
-		togglePage, selectStudy, selectRecipe, focusBuilding, focusTile, openReportSection, seeStage, restart, toMenu,
+		togglePage, selectStudy, toggleStudyCollapse, selectRecipe, focusBuilding, focusTile, openReportSection, seeStage, restart, toMenu,
 		toggleSaves, ask, closeDialog, saveHere, confirm, saveToFile, music,
 		// La missione dopo nella campagna della Partita in corso, che un caricamento può cambiare.
 		nextMission: () => nextMission(game)

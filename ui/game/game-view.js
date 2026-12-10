@@ -7,7 +7,7 @@ import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
 import { INTERFACE_GREEN } from "../shared/icons.js";
 import { MAP_BORDERS, buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
-import { studyTree } from "../shared/study-tree.js";
+import { studyTree, collapseStudies } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
 
@@ -473,28 +473,46 @@ const unlockedBuildings = (data, study) => data.studies[study].unlocks.buildings
 const SHOWN_STUDIES = ["completed", "queued", "available"];
 
 /**
- * Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): l'albero con i soli studi completati, in coda e
- * disponibili, la coda con l'avanzamento e i turni stimati, le informazioni dello studio scelto e il riepilogo dei
- * laboratori.
+ * Il riepilogo di laboratori o industrie (docs/ui/ui.md): le unità come le dà la Partita, i tipi di edificio con la
+ * loro immagine.
  */
-function studiesOf(game, data, selected)
+const facilitiesView = ({ units, buildings }, data) => ({
+	units,
+	buildings: buildings.map(({ building, ...counts }) => ({ building, image: thumbnailOf(data, building), ...counts }))
+});
+
+/**
+ * Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): l'albero con i soli studi completati, in coda e
+ * disponibili, senza quelli nascosti dagli studi compressi; la coda con l'avanzamento e i turni stimati; le
+ * informazioni dello studio scelto, con i requisiti solo se è bloccato; il riepilogo dei laboratori. Uno studio
+ * disponibile o in coda ha i laboratori che gli mancano.
+ */
+function studiesOf(game, data, selected, collapsed)
 {
 	const studies = game.getStudies();
-	const shown = studies.filter((study) => SHOWN_STUDIES.includes(study.status));
-	const layout = studyTree(data.studies, shown.map((study) => study.id));
-	const chosen = studies.find((study) => study.id === selected);
+	const byId = Object.fromEntries(studies.map((study) => [study.id, study]));
+	const visible = studies.filter((study) => SHOWN_STUDIES.includes(study.status)).map((study) => study.id);
+	const { shown, hiddenUnder } = collapseStudies(data.studies, visible, collapsed);
+	// Si può comprimere uno studio che ha dopo di sé altri studi dell'albero.
+	const hasFollowers = (id) => visible.some((other) => data.studies[other].requires.studies.includes(id));
+	const layout = studyTree(data.studies, shown);
+	const chosen = byId[selected];
 	return {
 		tree: {
 			...layout,
 			nodes: layout.nodes.map((node) => ({
 				...node,
-				status: studies.find((study) => study.id === node.id).status,
+				status: byId[node.id].status,
 				image: illustrationImage(data.studies[node.id].image),
-				unlocks: unlockedBuildings(data, node.id)
+				unlocks: unlockedBuildings(data, node.id),
+				missing: byId[node.id].missing,
+				collapsible: hasFollowers(node.id),
+				collapsed: collapsed.includes(node.id),
+				alert: (hiddenUnder[node.id] ?? []).some((id) => byId[id].status === "available")
 			}))
 		},
-		queue: game.getResearchQueue().map(({ id, progress, points, turnsLeft }) => ({
-			id, progress, points, percent: percentOf(progress / points), turnsLeft
+		queue: game.getResearchQueue().map(({ id, progress, points, turnsLeft, missing }) => ({
+			id, image: illustrationImage(data.studies[id].image), progress, points, percent: percentOf(progress / points), turnsLeft, missing
 		})),
 		info: chosen
 			? {
@@ -505,11 +523,12 @@ function studiesOf(game, data, selected)
 				progress: chosen.progress,
 				turnsLeft: chosen.turnsLeft,
 				costPerPoint: chosen.costPerPoint,
-				requires: data.studies[chosen.id].requires,
+				// Di uno studio che si può già studiare, o studiato, i requisiti sono fatti: non servono.
+				requires: chosen.status === "locked" ? data.studies[chosen.id].requires : null,
 				unlocks: { buildings: unlockedBuildings(data, chosen.id), recipes: data.studies[chosen.id].unlocks.recipes }
 			}
 			: null,
-		labs: game.getLabs()
+		labs: facilitiesView(game.getLabs(), data)
 	};
 }
 
@@ -548,8 +567,8 @@ function productionOf(game, data, selected)
 	const image = (recipe) => illustrationImage(data.recipes[recipe].image);
 	const chosen = list.find((entry) => entry.recipe === selected);
 	return {
-		list: list.map(({ recipe, owned, quantity, progress, points, turnsLeft, blocked }) => ({
-			recipe, image: image(recipe), owned, quantity, progress, points, percent: percentOf(progress / points), turnsLeft, blocked
+		list: list.map(({ recipe, owned, quantity, progress, points, turnsLeft, blocked, missing }) => ({
+			recipe, image: image(recipe), owned, quantity, progress, points, percent: percentOf(progress / points), turnsLeft, blocked, missing
 		})),
 		info: chosen
 			? {
@@ -562,7 +581,7 @@ function productionOf(game, data, selected)
 				result: chosen.result
 			}
 			: null,
-		industries: game.getIndustries()
+		industries: facilitiesView(game.getIndustries(), data)
 	};
 }
 
@@ -650,7 +669,7 @@ export function buildGameView(game, data, pointer = {})
 		canEndTurn: !pendingWindow && !pointer.savesOpen && !pointer.dialog,
 		notices: noticesView(game),
 		report: pointer.page === "report" ? reportOf(game) : null,
-		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study) : null,
+		studies: pointer.page === "studies" ? studiesOf(game, data, pointer.study, pointer.collapsedStudies ?? []) : null,
 		production: pointer.page === "production" ? productionOf(game, data, pointer.recipe) : null,
 		focus: pointer.focus ?? null,
 		landingZones: landed ? [] : game.getLandingZones().map((zone) => ({ ...zone, radius: data.rules.landingZones.radius }))

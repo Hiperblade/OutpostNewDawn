@@ -63,19 +63,21 @@ La minimappa, e ogni vista del sito dall'alto (anche negli editor), mostra il si
 
 ### Pannello degli studi
 
-- **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Sotto ogni studio, le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
+- **In basso: l'albero degli studi**, calcolato da `studies.json` con una funzione pura (colonne per profondità dei requisiti, niente posizioni nei dati). Ogni studio è collegato ai suoi requisiti da una linea senza frecce. Ogni riquadro ha a sinistra l'illustrazione dello studio, alta quanto il riquadro (una provetta SVG se non ne ha), e accanto al nome le miniature degli edifici che sblocca. Doppio clic: mette lo studio in coda o lo toglie.
+- **Studi che non possono avanzare**: uno studio disponibile o in coda a cui manca un laboratorio (un'unità del costo che nessun laboratorio completato produce; uno fermo o a riposo conta) ha il contorno rosso, nell'albero e nella coda, e il suggerimento dice che cosa manca (`missing` della Partita).
+- **Comprimere**: uno studio con altri studi dopo di sé ha un pulsante −/+ che nasconde quelli che dipendono solo da studi compressi o nascosti (`collapseStudies` in `ui/shared/study-tree.js`); l'albero si ridispone senza di loro. Il pulsante diventa "+!", giallo, se fra i nascosti c'è uno studio disponibile. Gli studi compressi stanno nel puntatore (`collapsedStudies`), non nel salvataggio.
 - Nel gioco si vedono solo gli studi completati, in coda e disponibili. Completato uno studio, compaiono i successivi diventati disponibili, collegati a lui. Uno studio bloccato (requisiti mancanti) non si vede; uno rimosso non si vede mai.
-- **A sinistra: la coda**, che si riordina trascinando le righe. Ogni riga mostra la barra di avanzamento e i turni stimati dalla previsione.
-- **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati, requisiti e cosa sblocca. I requisiti si cliccano per passare a loro; gli edifici sbloccati sono miniature col nome.
-- **Sopra le informazioni: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca: unità prodotte e usate nel turno, e laboratori attivi, fermi o a riposo.
+- **Al centro: la coda**, che si riordina trascinando le righe. Ogni riga mostra l'illustrazione, il nome, la barra di avanzamento larga quanto la riga e i turni stimati dalla previsione.
+- **A destra: le informazioni dello studio selezionato**: illustrazione (se lo studio ne ha una), testo, costo per punto, punti, turni stimati e cosa sblocca; i requisiti solo per uno studio bloccato (per gli altri sono già fatti), e si cliccano per passare a loro. Gli edifici sbloccati hanno l'immagine grande (64 px) con il nome centrato sotto.
+- **A sinistra: il riepilogo dei laboratori.** Per ogni tipo di unità di ricerca una barra delle unità usate su quelle prodotte nel turno; sotto, per tipo di laboratorio, l'immagine, il nome e quanti sono attivi, fermi o a riposo (`facilitiesOf` di `ui/reports/page-parts.js`).
 - L'albero sta in `ui/shared/` (`studyTree(studies, visible)`: colonne per profondità, poi colonne e righe vuote compattate; ogni studio sta sotto il suo primo requisito visibile: gli studi senza figli prendono una riga ciascuno e ogni padre sta a metà altezza fra il primo e l'ultimo dei suoi figli), perché lo usa anche l'editor (vedi sotto). Il pannello è `ui/reports/studies-page.js`, la sua vista `studies` di `buildGameView`.
 
 ### Pannello della produzione
 
 - **A sinistra: una sola lista ordinabile** con tutti gli elementi producibili, cioè le ricette sbloccate. L'ordine della lista è l'ordine della coda; si cambia trascinando le righe. Ogni riga mostra immagine, nome, quantità posseduta, barra di avanzamento e quantità in coda, con i tasti + e −. Un elemento a 0 in coda resta nella lista, fermo.
 - **A destra: le informazioni dell'elemento selezionato**, come per gli studi.
-- **Sopra le informazioni: il riepilogo delle industrie**, per tipo di unità (standard, chimica, scalo).
-- I tasti − e + cambiano la quantità di uno, di dieci con Maiusc, senza scendere sotto zero. Una riga a 0 è sbiadita; una riga con il pezzo finito che non trova posto è bordata di rosso e dice quale spazio manca. Le ricette senza illustrazione lasciano il posto vuoto.
+- **Sopra le informazioni: il riepilogo delle industrie**, come quello dei laboratori: una barra per tipo di unità (standard, chimica, scalo) e le industrie per tipo di edificio.
+- I tasti − e + cambiano la quantità di uno, di dieci con Maiusc, senza scendere sotto zero. Una riga a 0 è sbiadita; una riga con il pezzo finito che non trova posto è bordata di rosso e dice quale spazio manca; una ricetta che non si può fare (un'unità che nessuna industria completata produce, o un materiale che in magazzino non basta per un punto) è bordata di rosso, con ciò che manca nel suggerimento. La barra di avanzamento è larga quanto la riga. Le ricette senza illustrazione lasciano il posto vuoto.
 - Il pannello è `ui/reports/production-page.js`, la sua vista `production` di `buildGameView`; il trascinamento delle righe è `sortable` di `ui/shared/dom.js`, lo stesso della coda di ricerca. Intestazione, turni stimati, quantità e riepilogo di laboratori e industrie sono comuni alle pagine, in `ui/reports/page-parts.js`.
 
 ### Report

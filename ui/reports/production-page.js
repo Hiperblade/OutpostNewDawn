@@ -6,7 +6,7 @@
 
 import { element, bar, sortable } from "../shared/dom.js";
 import { PRODUCTION_QUEUE } from "../../core/game/game.js";
-import { pageHeader, turnsText, amountsText, facilitiesOf } from "./page-parts.js";
+import { pageHeader, turnsText, amountsText, facilitiesOf, markMissing } from "./page-parts.js";
 
 /** Di quanto cambiano la quantità i tasti − e +: uno, dieci con Maiusc. */
 const step = (event) => (event.shiftKey ? 10 : 1);
@@ -54,6 +54,8 @@ function listOf(list, context)
 			quantityButton("+", getText("productionMore"), entry, 1, send)
 		);
 		row.append(image, details, quantity);
+		// Una ricetta che non si può fare è rossa: le manca un'industria o un materiale.
+		markMissing(row, entry.missing, getText);
 		row.addEventListener("click", () => context.selectRecipe(entry.recipe));
 		return row;
 	});

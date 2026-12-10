@@ -546,7 +546,7 @@ html, body, #app
 	background: rgb(220, 50, 40);
 }
 
-/* Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): coda a sinistra, laboratori e informazioni a destra, albero in basso. */
+/* Il pannello degli studi (docs/ui/ui.md, "Pannello degli studi"): laboratori a sinistra, coda al centro, informazioni a destra, albero in basso. */
 .studies-page
 {
 	position: absolute;
@@ -555,9 +555,9 @@ html, body, #app
 	right: 8px;
 	bottom: 50px;
 	display: grid;
-	grid-template-columns: 280px 1fr;
+	grid-template-columns: 240px 300px 1fr;
 	grid-template-rows: auto minmax(0, 1fr) minmax(0, 1.2fr);
-	grid-template-areas: "header header" "queue side" "tree tree";
+	grid-template-areas: "header header header" "labs queue side" "tree tree tree";
 	gap: 8px;
 	padding: 8px;
 	background: rgba(0, 0, 0, 0.92);
@@ -572,6 +572,16 @@ html, body, #app
 
 .studies-page > .report-header { grid-area: header; margin-bottom: 0; }
 .studies-queue { grid-area: queue; overflow-y: auto; }
+.studies-labs { grid-area: labs; overflow-y: auto; padding-right: 8px; border-right: 1px solid rgb(70, 120, 40); }
+
+/* Il riepilogo di laboratori e industrie: una barra per unità, poi gli edifici per tipo. */
+.facility-unit { margin-bottom: 6px; }
+.facility-unit .fill-bar { width: 100%; }
+.facility-building { display: flex; align-items: center; gap: 6px; margin-top: 4px; }
+.facility-building img { width: 40px; height: 30px; object-fit: contain; }
+
+/* Ciò che non può avanzare per mancanza di laboratori, industrie o materiali. */
+.missing { border-color: rgb(220, 50, 40) !important; }
 .page-side { grid-area: side; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
 .studies-tree { grid-area: tree; overflow: auto; border-top: 1px solid rgb(70, 120, 40); }
 
@@ -580,6 +590,9 @@ html, body, #app
 
 .studies-queue-row
 {
+	display: flex;
+	align-items: center;
+	gap: 8px;
 	padding: 4px;
 	margin-bottom: 4px;
 	border: 1px solid rgb(70, 120, 40);
@@ -587,6 +600,13 @@ html, body, #app
 }
 
 .queue-turns { font-size: 12px; color: rgb(190, 190, 190); }
+.queue-details { flex: 1; min-width: 0; }
+/* La barra di avanzamento occupa la larghezza libera della riga. */
+.queue-details .fill-bar,
+.production-details .fill-bar { width: 100%; }
+.queue-image { width: 48px; height: 36px; object-fit: contain; flex: none; }
+.study-icon { display: flex; align-items: center; justify-content: center; color: rgb(119, 207, 60); }
+.study-icon svg { width: 60%; height: 60%; }
 
 .page-info { display: grid; gap: 2px; }
 .page-illustration { max-width: 200px; max-height: 140px; }
@@ -607,6 +627,8 @@ html, body, #app
 
 .studies-link { cursor: pointer; border-color: rgb(119, 207, 60); }
 .studies-unlock img { height: 24px; }
+.studies-unlock-building { flex-direction: column; text-align: center; vertical-align: top; }
+.studies-unlock-building img { height: 64px; }
 
 .studies-tree-canvas { position: relative; }
 .studies-links { position: absolute; left: 0; top: 0; }
@@ -628,7 +650,27 @@ html, body, #app
 
 .studies-node.completed { background: rgb(40, 70, 25); }
 .studies-node.queued { border: 2px solid rgb(240, 200, 60); }
+.studies-node { display: flex; gap: 6px; }
+.studies-node-image { height: 100%; width: 56px; object-fit: cover; flex: none; }
+.studies-node-body { min-width: 0; }
 .studies-node-name { font-size: 13px; font-weight: bold; }
+.studies-collapse
+{
+	position: absolute;
+	top: 2px;
+	right: 2px;
+	min-width: 18px;
+	height: 18px;
+	padding: 0 3px;
+	color: rgb(119, 207, 60);
+	font: inherit;
+	font-size: 12px;
+	line-height: 1;
+	background: black;
+	border: 1px solid rgb(119, 207, 60);
+	cursor: pointer;
+}
+.studies-collapse.alert { color: rgb(240, 200, 60); border-color: rgb(240, 200, 60); }
 .studies-node-unlocks img { height: 26px; margin-right: 2px; }
 
 /* Il pannello della produzione (docs/ui/ui.md, "Pannello della produzione"): lista a sinistra, industrie e informazioni a destra. */

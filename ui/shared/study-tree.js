@@ -58,3 +58,46 @@ export function studyTree(studies, visible)
 	const links = ids.flatMap((id) => studies[id].requires.studies.filter((required) => shown.has(required)).map((required) => ({ from: id, to: required })));
 	return { nodes, links, columns: usedDepths.length, rows: nextRow };
 }
+
+/**
+ * Gli studi compressi nell'albero (docs/ui/ui.md, "Pannello degli studi"): uno studio sparisce quando tutti i suoi
+ * requisiti visibili sono compressi o spariti; uno senza requisiti visibili resta sempre.
+ * @param {Record<string, { requires: { studies: string[] } }>} studies gli studi dei dati
+ * @param {string[]} visible gli studi dell'albero
+ * @param {string[]} collapsed gli studi compressi
+ * @returns {{ shown: string[], hiddenUnder: Record<string, string[]> }} gli studi che restano, nell'ordine di `visible`,
+ *   e per ogni studio compresso che resta quelli che spariscono sotto di lui, nell'ordine dei dati
+ */
+export function collapseStudies(studies, visible, collapsed)
+{
+	const inTree = new Set(visible);
+	const folded = new Set(collapsed);
+	const depth = depths(studies);
+	const requiredOf = (id) => studies[id].requires.studies.filter((required) => inTree.has(required));
+	const hidden = new Set();
+	for(const id of [...visible].sort((a, b) => depth[a] - depth[b]))
+	{
+		const required = requiredOf(id);
+		if(required.length > 0 && required.every((each) => folded.has(each) || hidden.has(each)))
+		{
+			hidden.add(id);
+		}
+	}
+	const shown = visible.filter((id) => !hidden.has(id));
+	// Sotto uno studio compresso: gli spariti che lo richiedono, e quelli che richiedono loro.
+	const under = (id) =>
+	{
+		const found = new Set();
+		const visit = (parent) => Object.keys(studies)
+			.filter((child) => hidden.has(child) && !found.has(child) && requiredOf(child).includes(parent))
+			.forEach((child) =>
+			{
+				found.add(child);
+				visit(child);
+			});
+		visit(id);
+		return Object.keys(studies).filter((each) => found.has(each));
+	};
+	const hiddenUnder = Object.fromEntries(shown.filter((id) => folded.has(id)).map((id) => [id, under(id)]).filter(([, list]) => list.length > 0));
+	return { shown, hiddenUnder };
+}
