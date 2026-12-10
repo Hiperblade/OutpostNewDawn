@@ -46,6 +46,6 @@ test("una riga ha posseduti, avanzamento, quantità e turni; le informazioni del
 		costPerPoint: { labor: 1, standardUnit: 1, metalOre: 4 },
 		result: { dozer: 1, fusionWaste: 2, toxicWaste: 1 }
 	});
-	assert.deepEqual(production.industries.units, [{ unit: "standardUnit", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }]);
+	assert.deepEqual(production.industries.units, [{ unit: "standardUnit", produced: 1, used: 1 }]);
 	assert.deepEqual(production.industries.buildings.map((each) => each.building), ["industrialFactory"]);
 });

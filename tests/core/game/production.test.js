@@ -129,7 +129,7 @@ test("la Partita dà la lista con quantità posseduta e turni stimati, e le indu
 		costPerPoint: { labor: 1, standardUnit: 1, metalOre: 4 }, result: { dozer: 1, fusionWaste: 2, toxicWaste: 1 }
 	});
 	assert.deepEqual(game.getIndustries(), {
-		units: [{ unit: "standardUnit", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }],
+		units: [{ unit: "standardUnit", produced: 1, used: 1 }],
 		buildings: [{ building: "industrialFactory", active: 1, stopped: 0, idle: 0 }]
 	});
 });

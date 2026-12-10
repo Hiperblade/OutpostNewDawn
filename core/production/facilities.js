@@ -1,7 +1,9 @@
 /**
- * Il riepilogo di laboratori e industrie per i pannelli degli studi e della produzione (docs/ui/ui.md): per ogni unità
- * di una categoria (`research` per i laboratori, `production` per le industrie) prodotta da un edificio completato, le
- * unità prodotte e usate nel turno e gli edifici attivi, fermi o a riposo.
+ * Laboratori e industrie, comuni alla coda di ricerca e alla lista di produzione (docs/core/production.md):
+ * - il riepilogo per i pannelli degli studi e della produzione: per ogni unità di una categoria (`research` per i
+ *   laboratori, `production` per le industrie) le unità prodotte e usate nel turno, e per tipo di edificio quanti sono
+ *   attivi, fermi o a riposo;
+ * - che cosa manca a uno studio o a una ricetta per pagare un punto.
  */
 
 import { buildingStatus } from "../buildings/status.js";
@@ -24,12 +26,13 @@ const facilitiesOf = (state, data, category) => state.buildings.filter((building
  * Che cosa manca per pagare un punto di uno studio o di una ricetta (docs/core/production.md): le unità della categoria
  * che nessun edificio completato produce (`facility`; uno fermo o a riposo conta, basta rimetterlo in funzione) e i
  * materiali conservati che in magazzino non bastano (`stock`). La manodopera non è un materiale e non manca mai qui.
- * @returns {{ material: string, reason: "facility" | "stock" }[]} nell'ordine del costo
+ * Gli edifici si guardano una volta: la funzione restituita vale per tutti i costi della stessa coda.
+ * @returns {(costPerPoint: Record<string, number>) => { material: string, reason: "facility" | "stock" }[]} nell'ordine del costo
  */
-export function missingFor(state, data, costPerPoint, category)
+export function missingFor(state, data, category)
 {
 	const produced = new Set(facilitiesOf(state, data, category).flatMap((building) => unitsOf(data, building, category)));
-	return Object.entries(costPerPoint).flatMap(([material, amount]) =>
+	return (costPerPoint) => Object.entries(costPerPoint).flatMap(([material, amount]) =>
 	{
 		const info = data.materials[material];
 		if(info?.category === category)
@@ -53,7 +56,7 @@ function countStates(buildings, report)
  * @param {object} report il resoconto del turno, con `work`
  * @param {string} category la categoria delle unità
  * @param {Record<string, number>} used le unità usate nel turno dalla coda
- * @returns {{ units: { unit, produced, used, active, stopped, idle }[], buildings: { building, active, stopped, idle }[] }}
+ * @returns {{ units: { unit, produced, used }[], buildings: { building, active, stopped, idle }[] }}
  *   per unità nell'ordine dei materiali, per tipo di edificio nell'ordine dei dati
  */
 export function facilitiesSummary(state, data, report, category, used)
@@ -69,8 +72,7 @@ export function facilitiesSummary(state, data, report, category, used)
 			return {
 				unit,
 				produced: producers.reduce((total, each) => total + (report.work[each.id].production[unit] ?? 0), 0),
-				used: used[unit] ?? 0,
-				...countStates(producers, report)
+				used: used[unit] ?? 0
 			};
 		}),
 		buildings: types.map((building) => ({ building, ...countStates(facilities.filter((each) => each.building === building), report) }))

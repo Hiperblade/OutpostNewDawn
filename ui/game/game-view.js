@@ -492,9 +492,7 @@ function studiesOf(game, data, selected, collapsed)
 	const studies = game.getStudies();
 	const byId = Object.fromEntries(studies.map((study) => [study.id, study]));
 	const visible = studies.filter((study) => SHOWN_STUDIES.includes(study.status)).map((study) => study.id);
-	const { shown, hiddenUnder } = collapseStudies(data.studies, visible, collapsed);
-	// Si può comprimere uno studio che ha dopo di sé altri studi dell'albero.
-	const hasFollowers = (id) => visible.some((other) => data.studies[other].requires.studies.includes(id));
+	const { shown, collapsible, hiddenUnder } = collapseStudies(data.studies, visible, collapsed);
 	const layout = studyTree(data.studies, shown);
 	const chosen = byId[selected];
 	return {
@@ -506,7 +504,7 @@ function studiesOf(game, data, selected, collapsed)
 				image: illustrationImage(data.studies[node.id].image),
 				unlocks: unlockedBuildings(data, node.id),
 				missing: byId[node.id].missing,
-				collapsible: hasFollowers(node.id),
+				collapsible: collapsible.includes(node.id),
 				collapsed: collapsed.includes(node.id),
 				alert: (hiddenUnder[node.id] ?? []).some((id) => byId[id].status === "available")
 			}))

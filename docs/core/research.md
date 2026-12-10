@@ -119,10 +119,10 @@ Firme in inglese ([ADR 0006](../adr/0006-codice-in-inglese.md)); i tipi sono ind
 | `isAvailable(state, data, kind, id)` | sì/no | sempre disponibile o sbloccata, e non rimossa dalla missione |
 | `studyStatus(state, data, study)` | `completed`, `available`, `locked` o `removed` | `locked`: requisiti mancanti; uno studio in coda è `available` |
 | `checkEnqueue` / `enqueue`, `checkDequeue` / `dequeue` | | i comandi della coda; motivi `unknownStudy`, `studyNotAvailable`, `alreadyQueued`, `notQueued`. Il riordino è comune alle due code, in `core/production/queues.js` |
-| `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report` |
+| `studiesProgress(state, data, report)` | `[{ id, status, progress, points, costPerPoint, advance, turnsLeft, missing }]` | gli studi come li vede il giocatore: `status` "queued" per quelli in coda; `advance` e `turnsLeft` dal turno di `report`; `missing` ciò che manca per un punto (`missingFor` di `core/production/facilities.js`), solo per gli studi disponibili o in coda |
 | `researchDemand(state, data)` | insieme di unità | le unità chieste dagli studi in coda: chi le produce non sta a riposo |
 | `advanceResearch(state, data, addFact)` | `{ advanced, used }` | l'avanzamento del turno: i punti di ogni studio in coda e le unità usate; il resoconto lo ha in `research` |
-| `facilitiesSummary(state, data, report, "research", used)` | `{ units, buildings }` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca e per tipo di edificio |
+| `facilitiesSummary(state, data, report, "research", used)` | `{ units, buildings }` | in `core/production/facilities.js`: il riepilogo dei laboratori per unità di ricerca (prodotte e usate) e per tipo di edificio (attivi, fermi, a riposo) |
 | `isUnlocked(state, data, kind, id)` | sì/no | `kind` è `building` o `recipe`; uno studio completato la sblocca. Le rimozioni della missione arrivano con il loro ticket |
 | `addDiscovery(state, id)` | se la scoperta è nuova | le scoperte stanno in `state.discoveries`, in ordine di arrivo |
 

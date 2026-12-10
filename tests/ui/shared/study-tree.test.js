@@ -51,13 +51,13 @@ test("comprimere uno studio nasconde quelli che dipendono solo da studi compress
 	// d richiede c e b: resta finché b è visibile. e dipende da d.
 	const studies = { a: study(), b: study(), c: study("a"), d: study("c", "b"), e: study("d") };
 	const visible = Object.keys(studies);
-	assert.deepEqual(collapseStudies(studies, visible, ["a"]), { shown: ["a", "b", "d", "e"], hiddenUnder: { a: ["c"] } });
-	assert.deepEqual(collapseStudies(studies, visible, ["a", "b"]), { shown: ["a", "b"], hiddenUnder: { a: ["c", "d", "e"], b: ["d", "e"] } });
-	assert.deepEqual(collapseStudies(studies, visible, []), { shown: visible, hiddenUnder: {} });
+	assert.deepEqual(collapseStudies(studies, visible, ["a"]), { shown: ["a", "b", "d", "e"], collapsible: ["a", "b", "c", "d"], hiddenUnder: { a: ["c"] } });
+	assert.deepEqual(collapseStudies(studies, visible, ["a", "b"]), { shown: ["a", "b"], collapsible: ["a", "b", "c", "d"], hiddenUnder: { a: ["c", "d", "e"], b: ["d", "e"] } });
+	assert.deepEqual(collapseStudies(studies, visible, []), { shown: visible, collapsible: ["a", "b", "c", "d"], hiddenUnder: {} });
 });
 
 test("uno studio compresso nascosto sotto un altro non ha nascosti suoi da segnare", () =>
 {
 	const studies = { a: study(), c: study("a"), d: study("c") };
-	assert.deepEqual(collapseStudies(studies, ["a", "c", "d"], ["a", "c"]), { shown: ["a"], hiddenUnder: { a: ["c", "d"] } });
+	assert.deepEqual(collapseStudies(studies, ["a", "c", "d"], ["a", "c"]), { shown: ["a"], collapsible: ["a", "c"], hiddenUnder: { a: ["c", "d"] } });
 });

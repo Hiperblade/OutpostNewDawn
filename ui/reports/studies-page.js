@@ -7,7 +7,7 @@
 import { element, bar, sortable } from "../shared/dom.js";
 import { RESEARCH_QUEUE } from "../../core/game/game.js";
 import { svgIcon } from "../shared/icons.js";
-import { pageHeader, turnsText, amountsText, facilitiesOf, markMissing } from "./page-parts.js";
+import { pageHeader, turnsText, amountsText, facilitiesBox, markMissing } from "./page-parts.js";
 
 /** Le misure dell'albero, in pixel: una colonna e una riga per studio. */
 const COLUMN_WIDTH = 230;
@@ -35,7 +35,7 @@ function studyImage(image, className)
 /** Il pulsante che comprime uno studio dell'albero o lo riapre, con il segno se fra i nascosti c'è uno disponibile. */
 function collapseButton(node, context)
 {
-	const button = element("button", "studies-collapse", node.collapsed ? (node.alert ? "+!" : "+") : "−");
+	const button = element("button", "studies-collapse", node.collapsed ? (node.alert ? "+ (!)" : "+") : "−");
 	button.title = context.getText(node.collapsed ? "studyExpand" : "studyCollapse") + (node.alert ? `\n${context.getText("studyHiddenAvailable")}` : "");
 	button.classList.toggle("alert", node.alert);
 	button.addEventListener("click", (event) =>
@@ -221,7 +221,7 @@ export function mount(parent, context)
 		}
 		const side = element("div", "page-side");
 		side.append(infoOf(studies.info, context));
-		const labs = facilitiesOf(studies.labs, { heading: "studiesLabs", empty: "studiesNoLabs", row: "studiesLab" }, context.getText);
+		const labs = facilitiesBox(studies.labs, { heading: "studiesLabs", empty: "studiesNoLabs", counts: "studiesLabCounts" }, context.getText);
 		labs.classList.add("studies-labs");
 		const tree = treeOf(studies.tree, context);
 		page.replaceChildren(pageHeader("studies", "studiesTitle", context), labs, queueOf(studies.queue, context), side, tree);

@@ -65,8 +65,9 @@ export function studyTree(studies, visible)
  * @param {Record<string, { requires: { studies: string[] } }>} studies gli studi dei dati
  * @param {string[]} visible gli studi dell'albero
  * @param {string[]} collapsed gli studi compressi
- * @returns {{ shown: string[], hiddenUnder: Record<string, string[]> }} gli studi che restano, nell'ordine di `visible`,
- *   e per ogni studio compresso che resta quelli che spariscono sotto di lui, nell'ordine dei dati
+ * @returns {{ shown: string[], collapsible: string[], hiddenUnder: Record<string, string[]> }} gli studi che restano,
+ *   nell'ordine di `visible`; quelli che hanno dopo di sé altri studi dell'albero, e quindi si possono comprimere; per
+ *   ogni studio compresso che resta quelli che spariscono sotto di lui, nell'ordine dei dati
  */
 export function collapseStudies(studies, visible, collapsed)
 {
@@ -99,5 +100,6 @@ export function collapseStudies(studies, visible, collapsed)
 		return Object.keys(studies).filter((each) => found.has(each));
 	};
 	const hiddenUnder = Object.fromEntries(shown.filter((id) => folded.has(id)).map((id) => [id, under(id)]).filter(([, list]) => list.length > 0));
-	return { shown, hiddenUnder };
+	const collapsible = visible.filter((id) => visible.some((other) => requiredOf(other).includes(id)));
+	return { shown, collapsible, hiddenUnder };
 }

@@ -202,6 +202,7 @@ export function advanceResearch(state, data, addFact)
 export function studiesProgress(state, data, report)
 {
 	const advanced = report.research?.advanced ?? {};
+	const missing = missingFor(state, data, RESEARCH_CATEGORY);
 	return Object.entries(data.studies).map(([id, study]) =>
 	{
 		const progress = state.studies.progress[id] ?? 0;
@@ -216,7 +217,7 @@ export function studiesProgress(state, data, report)
 			advance,
 			turnsLeft: advance > 0 ? Math.ceil((study.points - progress) / advance) : null,
 			// Che cosa manca conta solo per ciò che si può studiare.
-			missing: status === "available" || status === "queued" ? missingFor(state, data, study.costPerPoint, RESEARCH_CATEGORY) : []
+			missing: status === "available" || status === "queued" ? missing(costOf(data, id)) : []
 		};
 	});
 }

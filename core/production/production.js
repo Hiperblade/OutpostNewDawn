@@ -146,6 +146,7 @@ export function advanceProduction(state, data, labor, { addFact, deliver })
 export function productionList(state, data, report)
 {
 	const { advanced = {}, completed = {}, blocked = {} } = report.production ?? {};
+	const missing = missingFor(state, data, PRODUCTION_CATEGORY);
 	return state.production.order.map((recipe) =>
 	{
 		const { points, costPerPoint, result } = data.recipes[recipe];
@@ -162,7 +163,7 @@ export function productionList(state, data, report)
 			advance,
 			turnsLeft,
 			blocked: blocked[recipe] ?? null,
-			missing: missingFor(state, data, costPerPoint, PRODUCTION_CATEGORY),
+			missing: missing(costPerPoint),
 			costPerPoint,
 			result
 		};

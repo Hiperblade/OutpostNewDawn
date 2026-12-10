@@ -6,7 +6,7 @@
 
 import { element, bar, sortable } from "../shared/dom.js";
 import { PRODUCTION_QUEUE } from "../../core/game/game.js";
-import { pageHeader, turnsText, amountsText, facilitiesOf, markMissing } from "./page-parts.js";
+import { pageHeader, turnsText, amountsText, facilitiesBox, markMissing } from "./page-parts.js";
 
 /** Di quanto cambiano la quantità i tasti − e +: uno, dieci con Maiusc. */
 const step = (event) => (event.shiftKey ? 10 : 1);
@@ -106,8 +106,8 @@ export function mount(parent, context)
 		// Il ridisegno dopo un + o un − non deve far perdere il punto della lista.
 		scroll = page.querySelector(".production-list")?.scrollTop ?? scroll;
 		const side = element("div", "page-side");
-		const industries = { heading: "productionIndustries", empty: "productionNoIndustries", row: "productionIndustry" };
-		side.append(facilitiesOf(production.industries, industries, context.getText), infoOf(production.info, context));
+		const industries = { heading: "productionIndustries", empty: "productionNoIndustries", counts: "productionIndustryCounts" };
+		side.append(facilitiesBox(production.industries, industries, context.getText), infoOf(production.info, context));
 		const list = listOf(production.list, context);
 		page.replaceChildren(pageHeader("production", "productionTitle", context), list, side);
 		list.scrollTop = scroll;

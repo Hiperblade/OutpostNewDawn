@@ -73,7 +73,7 @@ test("la coda ha avanzamento e turni stimati; le informazioni dello studio scelt
 		unlocks: { buildings: [{ item: "medicalStructure", image: "images/buildings/medical_structure.gif" }], recipes: [] }
 	});
 	assert.deepEqual(studies.labs, {
-		units: [{ unit: "researchAuto", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }],
+		units: [{ unit: "researchAuto", produced: 1, used: 1 }],
 		buildings: [{ building: "autoLab", image: "images/buildings/auto_lab.gif", active: 1, stopped: 0, idle: 0 }]
 	});
 });

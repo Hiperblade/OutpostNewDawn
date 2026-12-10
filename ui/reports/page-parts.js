@@ -26,9 +26,10 @@ export const amountsText = (amounts, getText) => Object.entries(amounts).map(([m
  * Il riepilogo di laboratori o industrie: per unità una barra delle usate sulle prodotte nel turno; per tipo di
  * edificio l'immagine, il nome e quanti sono attivi, fermi o a riposo.
  * @param {{ units: object[], buildings: object[] }} facilities
- * @param {{ heading: string, empty: string, row: string }} texts gli id dei testi; `row` quello degli edifici
+ * @param {{ heading: string, empty: string, counts: string }} texts gli id dei testi: il titolo, il riepilogo vuoto e
+ *   i conteggi di un tipo di edificio
  */
-export function facilitiesOf({ units, buildings }, texts, getText)
+export function facilitiesBox({ units, buildings }, texts, getText)
 {
 	const box = element("div", "page-facilities");
 	box.append(element("div", "page-heading", getText(texts.heading)));
@@ -41,7 +42,7 @@ export function facilitiesOf({ units, buildings }, texts, getText)
 		const row = element("div", "facility-unit");
 		// Più usate che prodotte non succede: la coda usa ciò che c'è.
 		row.append(element("div", "", getText(unit.unit)), bar(unit.produced > 0 ? unit.used / unit.produced : 0, "fill-ok"),
-			element("div", "queue-turns", getText("facilityUnits", unit)));
+			element("div", "facility-detail", getText("facilityUnits", unit)));
 		box.append(row);
 	}
 	for(const building of buildings)
@@ -50,7 +51,7 @@ export function facilitiesOf({ units, buildings }, texts, getText)
 		const image = element("img");
 		image.src = building.image;
 		const text = element("div");
-		text.append(element("div", "", getText(building.building)), element("div", "queue-turns", getText(texts.row, building)));
+		text.append(element("div", "", getText(building.building)), element("div", "facility-detail", getText(texts.counts, building)));
 		row.append(image, text);
 		box.append(row);
 	}

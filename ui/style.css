@@ -581,7 +581,9 @@ html, body, #app
 .facility-building img { width: 40px; height: 30px; object-fit: contain; }
 
 /* Ciò che non può avanzare per mancanza di laboratori, industrie o materiali. */
-.missing { border-color: rgb(220, 50, 40) !important; }
+/* Un anello rosso fuori dal bordo: il bordo giallo di uno studio in coda resta. */
+.missing { box-shadow: 0 0 0 2px rgb(220, 50, 40); }
+.production-row.missing { opacity: 1; }
 .page-side { grid-area: side; display: flex; flex-direction: column; gap: 6px; overflow-y: auto; }
 .studies-tree { grid-area: tree; overflow: auto; border-top: 1px solid rgb(70, 120, 40); }
 
@@ -599,7 +601,8 @@ html, body, #app
 	cursor: grab;
 }
 
-.queue-turns { font-size: 12px; color: rgb(190, 190, 190); }
+.queue-turns,
+.facility-detail { font-size: 12px; color: rgb(190, 190, 190); }
 .queue-details { flex: 1; min-width: 0; }
 /* La barra di avanzamento occupa la larghezza libera della riga. */
 .queue-details .fill-bar,
@@ -638,7 +641,7 @@ html, body, #app
 {
 	position: absolute;
 	box-sizing: border-box;
-	width: 150px;
+	width: 190px; /* NODE_WIDTH di ui/reports/studies-page.js */
 	height: 74px;
 	padding: 4px;
 	overflow: hidden;
@@ -651,8 +654,9 @@ html, body, #app
 .studies-node.completed { background: rgb(40, 70, 25); }
 .studies-node.queued { border: 2px solid rgb(240, 200, 60); }
 .studies-node { display: flex; gap: 6px; }
-.studies-node-image { height: 100%; width: 56px; object-fit: cover; flex: none; }
-.studies-node-body { min-width: 0; }
+/* L'illustrazione è alta quanto il riquadro: esce dal suo margine interno. */
+.studies-node-image { height: calc(100% + 8px); width: 56px; margin: -4px 0 -4px -4px; object-fit: cover; flex: none; }
+.studies-node-body { min-width: 0; padding-right: 18px; }
 .studies-node-name { font-size: 13px; font-weight: bold; }
 .studies-collapse
 {

@@ -113,7 +113,7 @@ test("la Partita dà gli studi con stato, punti e turni stimati, la coda in ordi
 	game.enqueue("physics");
 	assert.deepEqual(game.getResearchQueue().map((study) => study.id), ["medicine", "physics"]);
 	assert.deepEqual(game.getLabs(), {
-		units: [{ unit: "researchAuto", produced: 1, used: 1, active: 1, stopped: 0, idle: 0 }],
+		units: [{ unit: "researchAuto", produced: 1, used: 1 }],
 		buildings: [{ building: "autoLab", active: 1, stopped: 0, idle: 0 }]
 	});
 });
