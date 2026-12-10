@@ -6,7 +6,7 @@
 import { OK, LEVELING, morphology } from "../../core/game/game.js";
 import { LAYERS, ORBIT, stepLayer } from "../shared/layers.js";
 import { INTERFACE_GREEN } from "../shared/icons.js";
-import { MAP_BORDERS, buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
+import { sitePhoto, MAP_BORDERS, buildingImage, debrisImage, lowerSiteImage, robotImage, resourceImage, terrainImage, illustrationImage, planetImage, ORBIT_TERRAIN } from "../shared/images.js";
 import { studyTree, collapseStudies } from "../shared/study-tree.js";
 import { TOOLS, toolsForLayer } from "../shared/tools.js";
 import { noticesOf, toastsOf } from "../shared/notices.js";
@@ -450,13 +450,13 @@ function orbitMapOf(orbit, data, planet, selected)
 			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) }
 		},
 		resources: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, image: resourceImage(data.resources[type].image) })),
-		// Sulla minimappa dell'orbita i posti e gli oggetti sul pianeta, chiaro come un terreno, e sullo spazio, nero.
+		// Sulla minimappa dell'orbita il pianeta sullo spazio nero, i posti liberi come segnalatori e gli oggetti come edifici.
 		minimap: {
 			size: orbit.size,
-			leveling: Array.from({ length: orbit.size.x * orbit.size.y }, (_, index) =>
-				(Math.hypot(index % orbit.size.x - orbit.center.x, Math.floor(index / orbit.size.x) - orbit.center.y) <= orbit.planetRadius ? LEVELING.clear : null)),
-			revealed: null,
-			markers: [...orbit.slots, ...objects].map(({ x, y }) => ({ x, y, color: MARKER_COLOR }))
+			background: null,
+			planet: { ...orbit.center, radius: orbit.planetRadius, image: planetImage(planet.image) },
+			markers: orbit.slots.filter((each) => each.object === null).map(({ x, y, type }) => ({ x, y, type, color: MARKER_COLOR })),
+			buildings: objects.map(({ x, y }) => ({ x, y }))
 		},
 		buildings: objects,
 		panel
@@ -624,12 +624,15 @@ export function buildGameView(game, data, pointer = {})
 			// I bordi lungo i due lati inferiori del sito; la mappa orbitale non li ha.
 			borders: MAP_BORDERS
 		},
+		// La minimappa come in OutpostTLH: la foto del sito, le risorse visibili dello strato e gli edifici.
 		minimap: onOrbit?.minimap ?? {
 			size: state.site.size,
-			leveling: state.site.layers[layer],
-			revealed: layer === LAYERS[0] ? null : state.site.revealed[layer],
-			markers: resources.map(({ type, x, y }) => ({ x, y, color: data.resources[type].color ?? MARKER_COLOR }))
+			background: sitePhoto(data.sites[state.site.id].photo),
+			markers: resources.map(({ type, x, y }) => ({ x, y, type, color: data.resources[type].color ?? MARKER_COLOR })),
+			buildings: state.buildings.flatMap((building) => game.getParts(building.building, building, building.layer))
+				.filter((part) => part.layer === layer).map(({ x, y }) => ({ x, y }))
 		},
+
 		resources: onOrbit?.resources ?? resources.map(({ x, y, image }) => ({ x, y, image })),
 		buildings: onOrbit?.buildings ?? state.buildings.flatMap((building) =>
 		{

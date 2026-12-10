@@ -51,6 +51,12 @@ test("la mappa orbitale: terreno stellato, il pianeta al centro, i posti liberi,
 	assert.deepEqual(buildGameView(game, gameData, createPointer()).map.borders,
 		{ left: "images/interface/tileBorder_left.gif", right: "images/interface/tileBorder_right.gif" });
 	assert.deepEqual(view.map.planet, { x: 12, y: 12, radius: 4, image: "images/planets/planet_desert.png" });
+	assert.deepEqual(view.minimap.planet, view.map.planet, "sulla minimappa il pianeta sullo spazio nero");
+	assert.equal(view.minimap.background, null);
+	assert.deepEqual(view.minimap.buildings, game.getOrbit().satellites.map(({ x, y }) => ({ x, y })));
+	const site = buildGameView(game, gameData, createPointer()).minimap;
+	assert.equal(site.background, `images/planets/sites/${gameData.sites[trial.site].photo}`, "sul sito la sua foto, come in OutpostTLH");
+	assert.ok(site.buildings.length > 0, "gli edifici della superficie");
 	const orbit = game.getOrbit();
 	assert.equal(view.resources.length, orbit.slots.filter((slot) => slot.object === null).length);
 	assert.deepEqual(view.buildings.map(({ x, y, image }) => ({ x, y, image })),

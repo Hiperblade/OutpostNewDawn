@@ -82,11 +82,6 @@ export function zoomAt(camera, pointer, zoom)
 /** La telecamera che mette una casella al centro della finestra. */
 export function centerOn(tile, viewport, zoom)
 {
-	return centerOnPoint(tileToWorld(tile), viewport, zoom);
-}
-
-/** La telecamera che mette al centro della vista un punto del mondo. */
-export function centerOnPoint(world, viewport, zoom)
-{
+	const world = tileToWorld(tile);
 	return { x: world.x - viewport.width / 2 / zoom, y: world.y - viewport.height / 2 / zoom, zoom };
 }

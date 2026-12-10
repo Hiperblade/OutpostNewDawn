@@ -12,7 +12,7 @@
  * tre del sito resta dov'è; la prima volta sulla mappa orbitale è centrata sul pianeta.
  */
 
-import { toTile, zoomAt, centerOn, centerOnPoint, maxZoom } from "./coordinates.js";
+import { toTile, zoomAt, centerOn, maxZoom } from "./coordinates.js";
 import { ORBIT } from "../shared/layers.js";
 import { createDrawing } from "./map-drawing.js";
 import { mountMinimap } from "./minimap.js";
@@ -51,9 +51,9 @@ export function mount(element, context)
 
 	const viewport = () => ({ width: canvas.clientWidth, height: canvas.clientHeight });
 	// Un clic sulla minimappa mette al centro il punto scelto.
-	const minimap = mountMinimap(element, (world) =>
+	const minimap = mountMinimap(element, context, (tile) =>
 	{
-		camera = centerOnPoint(world, viewport(), camera.zoom);
+		camera = centerOn(tile, viewport(), camera.zoom);
 		redraw();
 	});
 

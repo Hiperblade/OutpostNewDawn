@@ -61,6 +61,9 @@ export const debrisImage = (layer) => buildingImage(DEBRIS_IMAGES[layer]);
 /** L'illustrazione di uno studio o di una ricetta, dal nome scritto nei dati; null se non ne ha. */
 export const illustrationImage = (image) => (image ? `images/illustrations/${image}` : null);
 
+/** La foto di un sito, dal nome scritto nei dati dei siti. */
+export const sitePhoto = (photo) => `images/planets/sites/${photo}`;
+
 /** L'immagine di un giacimento, dal nome scritto nei dati delle risorse. */
 export const resourceImage = (image) => `images/resources/${image}`;
 
